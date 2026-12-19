@@ -148,7 +148,7 @@ sub doit ($$) {
 
 	$cmd = "ccg $SEED $swarm --output $cfile";
     } else {
-        $cmd = "$CSMITH_HOME/src/csmith $SEED $SWARM_OPTS $PACK $XTRA --output $cfile";
+        $cmd = "$CSMITH_HOME/csmith $SEED $SWARM_OPTS $PACK $XTRA --output $cfile";
     }
 
     if ($PROVIDE_SEED) {

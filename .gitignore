@@ -17,6 +17,8 @@ CMakeUserPresets.json
 build.ninja
 
 # Files made by compilation.
+/build/
+/csmith
 .deps/
 .libs/
 *.a
