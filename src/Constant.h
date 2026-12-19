@@ -52,10 +52,6 @@ public:
   static Constant *make_random_upto(unsigned int limit);
   static Constant *make_random_nonzero(const Type *type);
 
-  virtual bool compatible(const Variable *v) const override;
-
-  virtual bool compatible(const Expression *exp) const override;
-
   // Factory method.
   static Constant *make_int(int v);
 

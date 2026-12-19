@@ -35,7 +35,6 @@
 #include <string>
 #include <vector>
 
-class Sequence;
 class Filter;
 
 // Singleton class for the implementation of default based random generator
@@ -43,12 +42,6 @@ class DefaultRndNumGenerator : public AbsRndNumGenerator {
 public:
   static DefaultRndNumGenerator *
   make_rndnum_generator(const unsigned long seed);
-
-  virtual std::string get_prefixed_name(const std::string &name) override;
-
-  virtual std::string &trace_depth() override;
-
-  virtual void get_sequence(std::string &sequence) override;
 
   virtual unsigned int rnd_upto(const unsigned int n, const Filter *f = nullptr,
                                 const std::string *where = nullptr) override;
@@ -62,22 +55,12 @@ public:
 
   virtual RNDNUM_GENERATOR kind() override { return RNDNUM_GENERATOR::rDefaultRndNumGenerator; }
 
-  void set_rand_depth(unsigned INT64 depth) { rand_depth_ = depth; }
-
   virtual ~DefaultRndNumGenerator() override;
 
 private:
-  DefaultRndNumGenerator(const unsigned long seed, Sequence *concrete_seq);
-
-  void add_number(int v, int bound, int k);
+  DefaultRndNumGenerator(const unsigned long seed);
 
   static DefaultRndNumGenerator *impl_;
-
-  unsigned INT64 rand_depth_;
-
-  std::string trace_string_;
-
-  Sequence *seq_;
 
   virtual unsigned long genrand(void) override;
 

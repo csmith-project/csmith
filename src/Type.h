@@ -47,7 +47,6 @@
 #include <string>
 #include <vector>
 
-template <class Name> class Enumerator;
 #include "StdLibAliases.h"
 inline constexpr unsigned int SIZE_UNKNOWN = 0xFFFFu;
 
@@ -114,9 +113,6 @@ public:
   // choose a random pointer type
   static const Type *choose_random_pointer_type(void);
 
-  static const Type *choose_random_struct_from_type(const Type *type,
-                                                    bool no_volatile);
-
   static void get_all_ok_struct_union_types(vector<Type *> &ok_types,
                                             bool no_const, bool no_volatile,
                                             bool need_int_field, bool bStruct);
@@ -137,53 +133,6 @@ public:
   static const Type *random_type_from_type(const Type *type,
                                            bool no_volatile = false,
                                            bool strict_simple_type = false);
-
-  static void copy_all_fields_types(vector<const Type *> &dest_types,
-                                    vector<const Type *> &src_types);
-
-  static void reset_accum_types(vector<const Type *> &accum_types);
-
-  static void delete_useless_structs(vector<const Type *> &all_types,
-                                     vector<const Type *> &accum_types);
-
-  static void init_is_bitfield_enumerator(Enumerator<string> &enumerator,
-                                          int bitfield_prob);
-
-  static void init_fields_enumerator(Enumerator<std::string> &enumerator,
-                                     Enumerator<string> &bitfield_enumerator,
-                                     int type_bound, int qual_bound,
-                                     int bitfield_qual_bound);
-
-  static bool make_one_normal_field_by_enum(Enumerator<string> &enumerator,
-                                            vector<const Type *> &all_types,
-                                            vector<CVQualifiers> &all_quals,
-                                            vector<const Type *> &fields,
-                                            vector<CVQualifiers> &quals,
-                                            vector<int> &fields_length, int i);
-
-  static bool make_one_bitfield_by_enum(
-      Enumerator<string> &enumerator, vector<CVQualifiers> &all_bitfield_quals,
-      vector<const Type *> &random_fields, vector<CVQualifiers> &qualifiers,
-      vector<int> &fields_length, int index, bool &last_is_zero);
-
-  static int get_bitfield_length(int length_flag);
-
-  static void make_all_struct_types_(Enumerator<string> &bitfields_enumerator,
-                                     vector<const Type *> &accum_types,
-                                     vector<const Type *> &all_types,
-                                     vector<CVQualifiers> &all_quals,
-                                     vector<CVQualifiers> &all_bitfield_quals);
-
-  static void make_all_struct_types_with_bitfields(
-      Enumerator<string> &enumerator, Enumerator<string> &bitfields_enumerator,
-      vector<const Type *> &accum_types, vector<const Type *> &all_types,
-      vector<CVQualifiers> &all_quals,
-      vector<CVQualifiers> &all_bitfield_quals);
-
-  static void make_all_struct_types(int level,
-                                    vector<const Type *> &accum_types);
-
-  static void make_all_struct_union_types();
 
   // make a random struct or union type
   static Type *make_random_struct_type(void);

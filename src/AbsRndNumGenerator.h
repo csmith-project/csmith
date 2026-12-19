@@ -36,11 +36,10 @@ class Filter;
 
 enum class RNDNUM_GENERATOR {
   rDefaultRndNumGenerator = 0,
-  rDFSRndNumGenerator,
 };
 
 inline constexpr unsigned int MAX_RNDNUM_GENERATOR =
-    static_cast<unsigned int>(RNDNUM_GENERATOR::rDFSRndNumGenerator) + 1;
+    static_cast<unsigned int>(RNDNUM_GENERATOR::rDefaultRndNumGenerator) + 1;
 
 // I could make AbsRndNumGenerator not pure, but want to force each subclass
 // implement it's own member functions, in case of forgetting something.
@@ -56,12 +55,6 @@ public:
   static const char *get_dec1();
 
   static unsigned int count(void) { return MAX_RNDNUM_GENERATOR; }
-
-  virtual std::string get_prefixed_name(const std::string &name) = 0;
-
-  virtual std::string &trace_depth(void) = 0;
-
-  virtual void get_sequence(std::string &sequence) = 0;
 
   virtual unsigned int rnd_upto(const unsigned int n, const Filter *f = nullptr,
                                 const std::string *where = nullptr) = 0;

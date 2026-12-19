@@ -54,7 +54,6 @@ inline constexpr int CGOPTIONS_DEFAULT_MAX_ARRAY_DIMENSIONS = 3;
 inline constexpr int CGOPTIONS_DEFAULT_MAX_ARRAY_LENGTH_PER_DIMENSION = 10;
 inline constexpr int CGOPTIONS_DEFAULT_MAX_ARRAY_LENGTH = 256;
 inline constexpr int CGOPTIONS_DEFAULT_MAX_ARRAY_NUM_IN_LOOP = 4;
-inline constexpr int CGOPTIONS_DEFAULT_MAX_EXHAUSTIVE_DEPTH = -1;
 // 0 means we output to the standard output
 inline constexpr int CGOPTIONS_DEFAULT_MAX_SPLIT_FILES = 0;
 inline constexpr const char CGOPTIONS_DEFAULT_SPLIT_FILES_DIR[] = "./output";
@@ -114,14 +113,8 @@ public:
   static int max_nested_struct_level();
   static int max_nested_struct_level(int p);
 
-  static std::string struct_output();
-  static std::string struct_output(const std::string &p);
-
   static bool fixed_struct_fields();
   static bool fixed_struct_fields(bool p);
-
-  static bool expand_struct();
-  static bool expand_struct(bool p);
 
   static bool use_struct();
   static bool use_struct(bool p);
@@ -159,21 +152,6 @@ public:
   static bool nomain(void);
   static bool nomain(bool p);
 
-  static bool random_based(void);
-  static bool random_based(bool p);
-
-  static bool dfs_exhaustive(void);
-  static bool dfs_exhaustive(bool p);
-
-  static std::string dfs_debug_sequence(void);
-  static std::string dfs_debug_sequence(const std::string &p);
-
-  static int max_exhaustive_depth(void);
-  static int max_exhaustive_depth(int p);
-
-  static bool compact_output(void);
-  static bool compact_output(bool p);
-
   static int func1_max_params(void);
   static int func1_max_params(int p);
 
@@ -192,23 +170,11 @@ public:
   static int coverage_test_size(void);
   static int coverage_test_size(int p);
 
-  static bool prefix_name(void);
-  static bool prefix_name(bool p);
-
-  static bool sequence_name_prefix(void);
-  static bool sequence_name_prefix(bool p);
-
-  static bool compatible_check(void);
-  static bool compatible_check(bool p);
-
   static bool packed_struct(void);
   static bool packed_struct(bool p);
 
   static bool bitfields(void);
   static bool bitfields(bool p);
-
-  static std::string partial_expand(void);
-  static std::string partial_expand(const std::string &p);
 
   static std::string delta_monitor(void);
   static std::string delta_monitor(const std::string &p);
@@ -357,10 +323,7 @@ public:
   static void set_default_settings(void);
 
   static bool has_conflict(void);
-  static bool has_random_based_conflict(void);
   static const std::string &conflict_msg(void);
-
-  static bool is_random(void);
 
   static bool has_extension_support();
 
@@ -484,8 +447,6 @@ private:
 
   static void set_default_builtin_kinds();
 
-  static bool resolve_exhaustive_options();
-
   static bool has_delta_conflict();
 
   static bool has_extension_conflict();
@@ -509,9 +470,7 @@ private:
   static int max_struct_fields_;
   static int max_union_fields_;
   static int max_nested_struct_level_;
-  static std::string struct_output_;
   static bool fixed_struct_fields_;
-  static bool expand_struct_;
   static bool use_struct_;
   static bool use_union_;
   static int max_indirect_level_;
@@ -527,11 +486,6 @@ private:
   static int stop_by_stmt_;
   static bool step_hash_by_stmt_;
   static bool blind_check_global_;
-  static bool random_based_;
-  static bool dfs_exhaustive_;
-  static std::string dfs_debug_sequence_;
-  static int max_exhaustive_depth_;
-  static bool compact_output_;
   static int func1_max_params_;
   static bool klee_;
   static bool crest_;
@@ -540,10 +494,6 @@ private:
   static int coverage_test_size_;
   static bool packed_struct_;
   static bool bitfields_;
-  static bool prefix_name_;
-  static bool sequence_name_prefix_;
-  static bool compatible_check_;
-  static std::string partial_expand_;
   static std::string delta_monitor_;
   static std::string delta_output_;
   static std::string go_delta_;

@@ -38,7 +38,6 @@
 #include "Bookkeeper.h"
 #include "CGContext.h"
 #include "CGOptions.h"
-#include "Error.h"
 #include "ExpressionVariable.h"
 #include "FactMgr.h"
 #include "Function.h"
@@ -68,7 +67,6 @@ Expression *ExpressionFuncall::make_random(CGContext &cg_context,
                                            const CVQualifiers *qfer) {
   Expression *e = 0;
   bool std_func = ExpressionFunctionProbability(cg_context);
-  ERROR_GUARD(nullptr);
   // unary/binary "functions" produce scalar types only
   if (type && (type->eType != eTypeDesc::eSimple || type->simple_type == eSimpleType::eVoid))
     std_func = false;
@@ -79,7 +77,6 @@ Expression *ExpressionFuncall::make_random(CGContext &cg_context,
   vector<const Fact *> facts_copy = fm->global_facts;
   FunctionInvocation *fi =
       FunctionInvocation::make_random(std_func, cg_context, type, qfer);
-  ERROR_GUARD(nullptr);
 
   if (fi->failed) {
     // if it's a invalid invocation, (see FunctionInvocationUser::revisit)
@@ -197,17 +194,6 @@ bool ExpressionFuncall::use_var(const Variable *v) const {
       return true;
     }
   }
-  return false;
-}
-
-/*
- *
- */
-bool ExpressionFuncall::compatible(const Variable *v) const {
-  return invoke.compatible(v);
-}
-
-bool ExpressionFuncall::compatible(const Expression * /*exp*/) const {
   return false;
 }
 

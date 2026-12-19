@@ -42,9 +42,6 @@
 #include "Bookkeeper.h"
 #include "CGOptions.h"
 #include "Common.h"
-#include "DepthSpec.h"
-#include "Enumerator.h"
-#include "Error.h"
 #include "Filter.h"
 #include "Probabilities.h"
 #include "Type.h"
@@ -523,7 +520,6 @@ const Type *Type::choose_random_struct_union_type(vector<Type *> &ok_types) {
   assert(sz > 0);
 
   int index = rnd_upto(ok_types.size());
-  ERROR_GUARD(0);
   assert(index >= 0);
   Type *rv_type = ok_types[index];
   if (!rv_type->used) {
@@ -535,44 +531,20 @@ const Type *Type::choose_random_struct_union_type(vector<Type *> &ok_types) {
 
 const Type *Type::choose_random_pointer_type(void) {
   unsigned int index = rnd_upto(derived_types.size());
-  ERROR_GUARD(nullptr);
   return derived_types[index];
 }
 
 bool Type::has_pointer_type(void) { return derived_types.size() > 0; }
 
-/* for exhaustive mode only */
-const Type *Type::choose_random_struct_from_type(const Type *type,
-                                                 bool no_volatile) {
-  if (!type)
-    return nullptr;
-
-  const Type *t = type;
-  vector<Type *> ok_struct_types;
-  get_all_ok_struct_union_types(ok_struct_types, no_volatile, false, true,
-                                true);
-
-  if (ok_struct_types.size() > 0) {
-    DEPTH_GUARD_BY_DEPTH_RETURN(1, nullptr);
-
-    t = Type::choose_random_struct_union_type(ok_struct_types);
-    ERROR_GUARD(nullptr);
-  }
-  return t;
-}
-
 const Type *Type::random_type_from_type(const Type *type, bool no_volatile,
                                         bool strict_simple_type) {
   const Type *t = type;
-  DEPTH_GUARD_BY_TYPE_RETURN(dtRandomTypeFromType, nullptr);
   if (type == 0) {
     t = no_volatile ? choose_random_nonvoid_nonvolatile()
                     : choose_random_nonvoid();
-    ERROR_GUARD(nullptr);
   }
   if (type->eType == eTypeDesc::eSimple && !strict_simple_type) {
     t = choose_random_simple();
-    ERROR_GUARD(nullptr);
   }
   if (t->eType == eTypeDesc::eSimple) {
     assert(t->simple_type != eSimpleType::eVoid);
@@ -615,17 +587,14 @@ void Type::make_one_bitfield(vector<const Type *> &random_fields,
                              vector<int> &fields_length) {
   int max_length = CGOptions::int_size() * 8;
   bool sign = rnd_flipcoin(BitFieldsSignedProb());
-  ERROR_RETURN();
 
   const Type *type =
       sign ? &Type::get_simple_type(eSimpleType::eInt) : &Type::get_simple_type(eSimpleType::eUInt);
   random_fields.push_back(type);
   CVQualifiers qual = CVQualifiers::random_qualifiers(type, FieldConstProb(),
                                                       FieldVolatileProb());
-  ERROR_RETURN();
   qualifiers.push_back(qual);
   int length = rnd_upto(max_length);
-  ERROR_RETURN();
 
   bool no_zero_len = fields_length.empty() || (fields_length.back() == 0);
   // force length to be non-zero is required
@@ -635,7 +604,6 @@ void Type::make_one_bitfield(vector<const Type *> &random_fields,
     else
       length = rnd_upto(max_length - 1) + 1;
   }
-  ERROR_RETURN();
   fields_length.push_back(length);
 }
 
@@ -661,12 +629,10 @@ void Type::make_one_struct_field(vector<const Type *> &random_fields,
                                  bool structHasAssignOps) {
   ChooseRandomTypeFilter f(/*for_field_var*/ true, structHasAssignOps);
   unsigned int i = rnd_upto(AllTypes.size(), &f);
-  ERROR_RETURN();
   const Type *type = AllTypes[i];
   random_fields.push_back(type);
   CVQualifiers qual = CVQualifiers::random_qualifiers(type, FieldConstProb(),
                                                       FieldVolatileProb());
-  ERROR_RETURN();
   qualifiers.push_back(qual);
   fields_length.push_back(-1);
 }
@@ -732,7 +698,6 @@ void Type::make_one_union_field(vector<const Type *> &fields,
     fields.push_back(type);
     CVQualifiers qual = CVQualifiers::random_qualifiers(type, FieldConstProb(),
                                                         FieldVolatileProb());
-    ERROR_RETURN();
     qfers.push_back(qual);
     lens.push_back(-1);
   }
@@ -752,280 +717,6 @@ void Type::make_normal_struct_fields(size_t field_cnt,
       make_one_struct_field(random_fields, qualifiers, fields_length,
                             structHasAssignOps);
     }
-  }
-}
-
-namespace {
-constexpr int kZeroBitfield = 0;
-constexpr int kRandomBitfield = 1;
-// constexpr int kMaxBitfield = 2;
-constexpr int kEnumBitfieldSize = 2;
-} // namespace
-
-void Type::init_is_bitfield_enumerator(Enumerator<string> &enumerator,
-                                       int bitfield_prob) {
-  int field_cnt = CGOptions::max_struct_fields();
-  for (int i = 0; i < field_cnt; ++i) {
-    std::ostringstream ss;
-    ss << "bitfield" << i;
-
-    if (CGOptions::bitfields()) {
-      enumerator.add_bool_elem(ss.str(), bitfield_prob);
-    } else {
-      enumerator.add_bool_elem(ss.str(), 0);
-    }
-  }
-}
-
-void Type::init_fields_enumerator(Enumerator<string> &enumerator,
-                                  Enumerator<string> &bitfield_enumerator,
-                                  int type_bound, int qual_bound,
-                                  int bitfield_qual_bound) {
-  int field_cnt = CGOptions::max_struct_fields();
-  for (int i = 0; i < field_cnt; ++i) {
-    std::ostringstream ss;
-    ss << "bitfield" << i;
-    bool is_bitfield = bitfield_enumerator.get_elem(ss.str()) != 0;
-    if (is_bitfield) {
-      std::ostringstream ss1, ss2, ss3;
-      ss1 << "bitfield_sign" << i;
-      ss2 << "bitfield_qualifier" << i;
-      ss3 << "bitfield_length" << i;
-      enumerator.add_bool_elem_of_bool(ss1.str(), false);
-      enumerator.add_elem(ss2.str(), bitfield_qual_bound);
-      enumerator.add_elem(ss3.str(), kEnumBitfieldSize);
-    } else {
-      std::ostringstream ss1, ss2;
-      ss1 << "field" << i;
-      ss2 << "qualifier" << i;
-      enumerator.add_elem(ss1.str(), type_bound);
-      enumerator.add_elem(ss2.str(), qual_bound);
-    }
-  }
-  enumerator.add_bool_elem_of_bool("packed", CGOptions::packed_struct());
-}
-
-int Type::get_bitfield_length(int length_flag) {
-  int max_length = CGOptions::int_size() * 8;
-  assert(max_length > 0);
-  int length = 0;
-  switch (length_flag) {
-  case kZeroBitfield:
-    length = 0;
-    break;
-#if 0
-	case kMaxBitfield:
-		length = max_length;
-		break;
-#endif
-  case kRandomBitfield:
-    length = pure_rnd_upto(max_length);
-    break;
-  default:
-    assert(0);
-    break;
-  }
-  return length;
-}
-
-bool Type::make_one_bitfield_by_enum(Enumerator<string> &enumerator,
-                                     vector<CVQualifiers> &all_bitfield_quals,
-                                     vector<const Type *> &random_fields,
-                                     vector<CVQualifiers> &qualifiers,
-                                     vector<int> &fields_length, int index,
-                                     bool &last_is_zero) {
-
-  std::ostringstream ss1, ss2, ss3;
-  ss1 << "bitfield_sign" << index;
-  ss2 << "bitfield_qualifier" << index;
-  ss3 << "bitfield_length" << index;
-
-  bool sign = enumerator.get_elem(ss1.str()) != 0;
-  // we cannot allow too many structs,
-  // so randomly choose the sign of fields.
-  if (pure_rnd_flipcoin(50))
-    sign = true;
-  const Type *type =
-      sign ? &Type::get_simple_type(eSimpleType::eInt) : &Type::get_simple_type(eSimpleType::eUInt);
-  random_fields.push_back(type);
-  int qual_index = enumerator.get_elem(ss2.str());
-  assert((qual_index >= 0) &&
-         ((static_cast<unsigned int>(qual_index)) < all_bitfield_quals.size()));
-  CVQualifiers qual = all_bitfield_quals[qual_index];
-  qualifiers.push_back(qual);
-
-  int length_flag = enumerator.get_elem(ss3.str());
-
-  int length = get_bitfield_length(length_flag);
-  if ((index == 0 || last_is_zero) && (length == 0)) {
-    return false;
-  }
-  last_is_zero = (length == 0) ? true : false;
-  fields_length.push_back(length);
-  return true;
-}
-
-bool Type::make_one_normal_field_by_enum(Enumerator<string> &enumerator,
-                                         vector<const Type *> &all_types,
-                                         vector<CVQualifiers> &all_quals,
-                                         vector<const Type *> &fields,
-                                         vector<CVQualifiers> &quals,
-                                         vector<int> &fields_length, int i) {
-  int types_size = all_types.size();
-  int quals_size = all_quals.size();
-  Filter *filter = SIMPLE_TYPES_PROB_FILTER();
-
-  std::ostringstream ss1, ss2;
-  ss1 << "field" << i;
-  int typ_index = enumerator.get_elem(ss1.str());
-  assert(typ_index >= 0 && typ_index < types_size);
-  Type *typ = const_cast<Type *>(all_types[typ_index]);
-  if (typ->eType == eTypeDesc::eSimple) {
-    assert(typ->simple_type != eSimpleType::eVoid);
-    if (filter->filter(static_cast<int>(typ->simple_type)))
-      return false;
-  }
-
-  assert(typ != nullptr);
-  fields.push_back(typ);
-
-  ss2 << "qualifier" << i;
-  int qual_index = enumerator.get_elem(ss2.str());
-  assert(qual_index >= 0 && qual_index < quals_size);
-  CVQualifiers qual = all_quals[qual_index];
-  quals.push_back(qual);
-
-  fields_length.push_back(-1);
-  return true;
-}
-
-void Type::make_all_struct_types_(Enumerator<string> &bitfields_enumerator,
-                                  vector<const Type *> &accum_types,
-                                  vector<const Type *> &all_types,
-                                  vector<CVQualifiers> &all_quals,
-                                  vector<CVQualifiers> &all_bitfield_quals) {
-  Enumerator<string> fields_enumerator;
-  init_fields_enumerator(fields_enumerator, bitfields_enumerator,
-                         all_types.size(), all_quals.size(),
-                         all_bitfield_quals.size());
-
-  for (auto i = fields_enumerator.begin(); i != fields_enumerator.end();
-       i = i->next()) {
-    make_all_struct_types_with_bitfields(*i, bitfields_enumerator, accum_types,
-                                         all_types, all_quals,
-                                         all_bitfield_quals);
-  }
-}
-
-void Type::make_all_struct_types_with_bitfields(
-    Enumerator<string> &enumerator, Enumerator<string> &bitfields_enumerator,
-    vector<const Type *> &accum_types, vector<const Type *> &all_types,
-    vector<CVQualifiers> &all_quals, vector<CVQualifiers> &all_bitfield_quals) {
-  vector<const Type *> fields;
-  vector<CVQualifiers> quals;
-  vector<int> fields_length;
-  int field_cnt = CGOptions::max_struct_fields();
-  bool last_is_zero = false;
-
-  int bitfields_cnt = 0;
-  int normal_fields_cnt = 0;
-  for (int i = 0; i < field_cnt; ++i) {
-    std::ostringstream ss;
-    ss << "bitfield" << i;
-    bool is_bitfield = bitfields_enumerator.get_elem(ss.str()) != 0;
-    bool rv = false;
-    if (is_bitfield) {
-      rv = make_one_bitfield_by_enum(enumerator, all_bitfield_quals, fields,
-                                     quals, fields_length, i, last_is_zero);
-      bitfields_cnt++;
-    } else {
-      rv = make_one_normal_field_by_enum(enumerator, all_types, all_quals,
-                                         fields, quals, fields_length, i);
-      last_is_zero = rv ? false : last_is_zero;
-      normal_fields_cnt++;
-    }
-    if (!rv)
-      return;
-  }
-  if ((ExhaustiveBitFieldsProb() > 0) && (ExhaustiveBitFieldsProb() < 100) &&
-      ((bitfields_cnt == field_cnt) || (normal_fields_cnt == field_cnt)))
-    return;
-
-  bool packed = enumerator.get_elem("packed") != 0;
-  bool hasAssignOps = if_struct_will_have_assign_ops();
-  bool hasImplicitNontrivialAssignOps =
-      hasAssignOps || checkImplicitNontrivialAssignOps(fields);
-  Type *new_type = new Type(fields, true, packed, quals, fields_length,
-                            hasAssignOps, hasImplicitNontrivialAssignOps);
-  new_type->used = true;
-  accum_types.push_back(new_type);
-}
-
-/*
- * level control's the nested level of struct
- */
-void Type::copy_all_fields_types(vector<const Type *> &dest_types,
-                                 vector<const Type *> &src_types) {
-  for (auto i = src_types.begin(); i != src_types.end(); ++i)
-    dest_types.push_back(*i);
-}
-
-void Type::reset_accum_types(vector<const Type *> &accum_types) {
-  accum_types.clear();
-  for (auto i = AllTypes.begin(); i != AllTypes.end(); ++i)
-    accum_types.push_back(*i);
-}
-
-void Type::delete_useless_structs(vector<const Type *> &all_types,
-                                  vector<const Type *> &accum_types) {
-  assert(all_types.size() <= accum_types.size());
-  for (size_t i = 0; i < all_types.size(); ++i) {
-    const Type *t = all_types[i];
-    if (t->eType == eTypeDesc::eStruct) {
-      const Type *t1 = accum_types[i];
-      delete t1;
-      accum_types[i] = t;
-    }
-  }
-}
-
-void Type::make_all_struct_types(int level, vector<const Type *> &accum_types) {
-
-  if (level > 0) {
-    make_all_struct_types(level - 1, accum_types);
-  }
-  vector<const Type *> all_types;
-  copy_all_fields_types(all_types, accum_types);
-  reset_accum_types(accum_types);
-
-  vector<CVQualifiers> all_quals;
-  CVQualifiers::get_all_qualifiers(all_quals, RegularConstProb(),
-                                   RegularVolatileProb());
-
-  vector<CVQualifiers> all_bitfield_quals;
-  CVQualifiers::get_all_qualifiers(all_bitfield_quals, FieldConstProb(),
-                                   FieldVolatileProb());
-
-  Enumerator<string> fields_enumerator;
-  init_is_bitfield_enumerator(fields_enumerator, ExhaustiveBitFieldsProb());
-
-  for (auto i = fields_enumerator.begin(); i != fields_enumerator.end();
-       i = i->next()) {
-    make_all_struct_types_(*i, accum_types, all_types, all_quals,
-                           all_bitfield_quals);
-  }
-  delete_useless_structs(all_types, accum_types);
-}
-
-void Type::make_all_struct_union_types(void) {
-  int level = CGOptions::max_nested_struct_level();
-  if (CGOptions::dfs_exhaustive()) {
-    vector<const Type *> accum_types;
-    reset_accum_types(accum_types);
-    make_all_struct_types(level, accum_types);
-    assert(accum_types.size() >= AllTypes.size());
-    for (size_t i = AllTypes.size(); i < accum_types.size(); ++i)
-      AllTypes.push_back(const_cast<Type *>(accum_types[i]));
   }
 }
 
@@ -1054,13 +745,11 @@ Type *Type::make_random_struct_type(void) {
     field_cnt = max_cnt;
   else
     field_cnt = rnd_upto(max_cnt) + 1;
-  ERROR_GUARD(nullptr);
   vector<const Type *> random_fields;
   vector<CVQualifiers> qualifiers;
   vector<int> fields_length;
   bool is_bitfields =
       CGOptions::bitfields() && rnd_flipcoin(BitFieldsCreationProb());
-  ERROR_GUARD(nullptr);
   bool hasAssignOps = if_struct_will_have_assign_ops();
   // if (CGOptions::bitfields())
   if (is_bitfields)
@@ -1070,8 +759,6 @@ Type *Type::make_random_struct_type(void) {
     make_normal_struct_fields(field_cnt, random_fields, qualifiers,
                               fields_length, hasAssignOps);
 
-  ERROR_GUARD(nullptr);
-
   // for now, no union type
   bool packed = false;
   if (CGOptions::packed_struct()) {
@@ -1080,7 +767,6 @@ Type *Type::make_random_struct_type(void) {
       // Nothing to do
     } else {
       packed = rnd_flipcoin(50);
-      ERROR_GUARD(nullptr);
     }
   }
   bool hasImplicitNontrivialAssignOps =
@@ -1094,7 +780,6 @@ Type *Type::make_random_struct_type(void) {
 Type *Type::make_random_union_type(void) {
   size_t max_cnt = CGOptions::max_union_fields();
   size_t field_cnt = rnd_upto(max_cnt) + 1;
-  ERROR_GUARD(nullptr);
 
   vector<const Type *> fields;
   vector<CVQualifiers> qfers;
@@ -1118,10 +803,8 @@ Type *Type::make_random_pointer_type(void) {
   // Type* ptr_type = 0;
   //  occasionally choose pointer to pointers
   if (rnd_flipcoin(20)) {
-    ERROR_GUARD(nullptr);
     if (derived_types.size() > 0) {
       unsigned int rnd_num = rnd_upto(derived_types.size());
-      ERROR_GUARD(nullptr);
       const Type *t = derived_types[rnd_num];
       if (t->get_indirect_level() < CGOptions::max_indirect_level()) {
         return find_pointer_type(t, true);
@@ -1131,12 +814,10 @@ Type *Type::make_random_pointer_type(void) {
 
   // choose a pointer to basic/aggregate types
   const Type *t = choose_random();
-  ERROR_GUARD(nullptr);
   // consolidate all integer pointer types into "int*", hopefully this increase
   // chance of pointer assignments and dereferences
   if (t->eType == eTypeDesc::eSimple) {
     t = get_int_type();
-    ERROR_GUARD(nullptr);
   }
   return find_pointer_type(t, true);
 }
@@ -1153,15 +834,6 @@ void Type::GenerateSimpleTypes(void) {
 // ---------------------------------------------------------------------
 void GenerateAllTypes(void) {
   InitializeTypeAttributes();
-  // In the exhaustive mode, we want to generate all type first.
-  // We don't support struct for now
-  if (CGOptions::dfs_exhaustive()) {
-    Type::GenerateSimpleTypes();
-    if (CGOptions::use_struct() && CGOptions::expand_struct())
-      Type::make_all_struct_union_types();
-    return;
-  }
-
   Type::GenerateSimpleTypes();
   if (CGOptions::use_struct()) {
     while (MoreTypesProbability()) {
@@ -1181,7 +853,6 @@ void GenerateAllTypes(void) {
 const Type *Type::choose_random() {
   ChooseRandomTypeFilter f(/*for_field_var*/ false);
   rnd_upto(AllTypes.size(), &f);
-  ERROR_GUARD(nullptr);
   Type *rv_type = f.get_type();
   if (!rv_type->used) {
     Bookkeeper::record_type_with_bitfields(rv_type);
@@ -1191,22 +862,18 @@ const Type *Type::choose_random() {
 }
 
 const Type *Type::choose_random_nonvoid(void) {
-  DEPTH_GUARD_BY_DEPTH_RETURN(1, nullptr);
   NonVoidTypeFilter f;
   rnd_upto(AllTypes.size(), &f);
 
-  ERROR_GUARD(nullptr);
   Type *typ = f.get_type();
   assert(typ);
   return typ;
 }
 
 const Type *Type::choose_random_nonvoid_nonvolatile(void) {
-  DEPTH_GUARD_BY_DEPTH_RETURN(1, nullptr);
   NonVoidNonVolatileTypeFilter f;
   rnd_upto(AllTypes.size(), &f);
 
-  ERROR_GUARD(nullptr);
   Type *typ = f.get_type();
   assert(typ);
   return typ;
@@ -1214,9 +881,7 @@ const Type *Type::choose_random_nonvoid_nonvolatile(void) {
 
 // ---------------------------------------------------------------------
 const Type *Type::choose_random_simple(void) {
-  DEPTH_GUARD_BY_TYPE_RETURN(dtTypeChooseSimple, nullptr);
   eSimpleType ty = choose_random_nonvoid_simple();
-  ERROR_GUARD(nullptr);
   assert(ty != eSimpleType::eVoid);
   return &get_simple_type(ty);
 }
@@ -1582,10 +1247,8 @@ const Type *Type::SelectLType(bool no_volatile, eAssignOps op) {
   // so choose pointer types iff we create simple assignment
   // (see Statement::make_random)
   if (op == eAssignOps::eSimpleAssign && rnd_flipcoin(PointerAsLTypeProb())) {
-    ERROR_GUARD(nullptr);
     type = Type::make_random_pointer_type();
   }
-  ERROR_GUARD(nullptr);
 
   // choose a struct type as LHS type
   if (!type && (op == eAssignOps::eSimpleAssign)) {

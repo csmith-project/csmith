@@ -49,8 +49,6 @@
 #include "CFGEdge.h"
 #include "CGContext.h"
 #include "CGOptions.h"
-#include "DepthSpec.h"
-#include "Error.h"
 #include "Expression.h"
 #include "FactMgr.h"
 #include "Function.h"
@@ -85,11 +83,7 @@ Block *find_block_by_id(int blk_id) {
  *
  */
 static unsigned int BlockProbability(Block &block) {
-  vector<unsigned int> v;
-  v.push_back(block.block_size() - 1);
-  VectorFilter filter(v, VectorFilter::Mode::Keep);
-  filter.disable(FilterKind::fDefault);
-  return rnd_upto(block.block_size(), &filter);
+  return rnd_upto(block.block_size());
 }
 
 Block *Block::make_dummy_block(CGContext &cg_context) {
@@ -114,7 +108,6 @@ Block *Block::make_dummy_block(CGContext &cg_context) {
  */
 Block *Block::make_random(CGContext &cg_context, bool looping) {
   // static int bid = 0;
-  DEPTH_GUARD_BY_TYPE_RETURN(dtBlock, nullptr);
 
   Function *const curr_func = cg_context.get_current_func();
   assert(curr_func);
@@ -138,26 +131,12 @@ Block *Block::make_random(CGContext &cg_context, bool looping) {
   const Effect pre_effect = cg_context.get_accum_effect();
 
   const unsigned int max = BlockProbability(*b);
-  if (Error::get_error() != SUCCESS) {
-    curr_func->stack.pop_back();
-    delete b;
-    return nullptr;
-  }
   for (unsigned int i = 0; i <= max; ++i) {
     Statement *s = Statement::make_random(cg_context);
-    // In the exhaustive mode, Statement::make_random could return nullptr;
-    if (!s)
-      break;
     b->stms.push_back(s);
     if (s->must_return()) {
       break;
     }
-  }
-
-  if (Error::get_error() != SUCCESS) {
-    curr_func->stack.pop_back();
-    delete b;
-    return nullptr;
   }
 
   // append nested loop if some must-read/write variables hasn't been accessed
@@ -169,22 +148,7 @@ Block *Block::make_random(CGContext &cg_context, bool looping) {
   // perform DFA analysis after creation
   b->post_creation_analysis(cg_context, pre_effect);
 
-  if (Error::get_error() != SUCCESS) {
-    curr_func->stack.pop_back();
-    delete b;
-    return nullptr;
-  }
-
   curr_func->stack.pop_back();
-  if (Error::get_error() != SUCCESS) {
-    // curr_func->stack.pop_back();
-    delete b;
-    return nullptr;
-  }
-
-  // ISSUE: in the exhaustive mode, do we need a return statement here
-  // if the last statement is not?
-  Error::set_error(SUCCESS);
   return b;
 }
 
@@ -303,7 +267,6 @@ Block *Block::random_parent_block(void) {
     tmp = tmp->parent;
   }
   const int index = rnd_upto(blks.size());
-  ERROR_GUARD(nullptr);
   return blks[index];
 }
 
@@ -376,7 +339,6 @@ Statement *Block::append_return_stmt(CGContext &cg_context) {
   FactVec pre_facts = fm->global_facts;
   cg_context.get_effect_stm().clear();
   Statement *sr = Statement::make_random(cg_context, eStatementType::eReturn);
-  ERROR_GUARD(nullptr);
   stms.push_back(sr);
   fm->makeup_new_var_facts(pre_facts, fm->global_facts);
   const bool visited = sr->visit_facts(fm->global_facts, cg_context);
@@ -422,7 +384,6 @@ Statement *Block::append_nested_loop(CGContext &cg_context) {
   cg_context.get_effect_stm().clear();
 
   Statement *const sf = Statement::make_random(cg_context, eStatementType::eFor);
-  ERROR_GUARD(nullptr);
   stms.push_back(sf);
   fm->makeup_new_var_facts(pre_facts, fm->global_facts);
   // assert(sf->visit_facts(fm->global_facts, cg_context));

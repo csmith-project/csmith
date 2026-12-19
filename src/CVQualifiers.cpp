@@ -32,10 +32,7 @@
 #include "CGContext.h"
 #include "CGOptions.h"
 #include "CVQualifiers.h"
-#include "DepthSpec.h"
 #include "Effect.h"
-#include "Enumerator.h"
-#include "Error.h"
 #include "Probabilities.h"
 #include "Type.h"
 #include "random.h"
@@ -206,17 +203,14 @@ CVQualifiers::random_qualifiers(bool no_volatile, Effect::Access access,
   } else {
     volatiles = !accept_stricter ? random_looser_volatiles()
                                  : random_stricter_volatiles();
-    ERROR_GUARD(CVQualifiers(consts, volatiles));
     if (!cg_context.get_effect_context().is_side_effect_free()) {
       volatiles[volatiles.size() - 1] = false;
     }
   }
 
-  ERROR_GUARD(CVQualifiers(consts, volatiles));
   make_scalar_volatiles(volatiles);
   consts = !accept_stricter ? random_looser_consts() : random_stricter_consts();
   make_scalar_consts(consts);
-  ERROR_GUARD(CVQualifiers(consts, volatiles));
   if (access == Effect::Access::WRITE) {
     consts[consts.size() - 1] = false;
   }
@@ -241,17 +235,14 @@ CVQualifiers::random_loose_qualifiers(bool no_volatile, Effect::Access access,
     }
   } else {
     volatiles = random_looser_volatiles();
-    ERROR_GUARD(CVQualifiers(consts, volatiles));
     if (!cg_context.get_effect_context().is_side_effect_free()) {
       volatiles[volatiles.size() - 1] = false;
     }
   }
-  ERROR_GUARD(CVQualifiers(consts, volatiles));
   make_scalar_volatiles(volatiles);
 
   consts = random_looser_consts();
   make_scalar_consts(consts);
-  ERROR_GUARD(CVQualifiers(consts, volatiles));
   if (access == Effect::Access::WRITE) {
     consts[consts.size() - 1] = false;
   }
@@ -387,9 +378,7 @@ vector<bool> CVQualifiers::random_stricter_consts(void) const {
     } else if (is_volatiles[i] && !CGOptions::allow_const_volatile()) {
       consts.push_back(false);
     } else {
-      DEPTH_GUARD_BY_DEPTH_RETURN(1, consts);
       bool index = rnd_flipcoin(StricterConstProb());
-      ERROR_GUARD(consts);
       consts.push_back(index);
     }
   }
@@ -409,9 +398,7 @@ vector<bool> CVQualifiers::random_stricter_volatiles(void) const {
     } else if (is_consts[i] && !CGOptions::allow_const_volatile()) {
       volatiles.push_back(false);
     } else {
-      DEPTH_GUARD_BY_DEPTH_RETURN(1, volatiles);
       bool index = rnd_flipcoin(RegularVolatileProb());
-      ERROR_GUARD(volatiles);
       volatiles.push_back(index);
     }
   }
@@ -429,9 +416,7 @@ vector<bool> CVQualifiers::random_looser_consts(void) const {
     if (!is_consts[i] || (depth - i > 2)) {
       consts.push_back(is_consts[i]);
     } else {
-      DEPTH_GUARD_BY_DEPTH_RETURN(1, consts);
       bool index = rnd_flipcoin(LooserConstProb());
-      ERROR_GUARD(consts);
       consts.push_back(index);
     }
   }
@@ -447,9 +432,7 @@ vector<bool> CVQualifiers::random_looser_volatiles(void) const {
     if (!is_volatiles[i] || (i == 0 && depth > 1) || (depth - i > 2)) {
       volatiles.push_back(is_volatiles[i]);
     } else {
-      DEPTH_GUARD_BY_DEPTH_RETURN(1, volatiles);
       bool index = rnd_flipcoin(RegularVolatileProb());
-      ERROR_GUARD(volatiles);
       volatiles.push_back(index);
     }
   }
@@ -470,18 +453,11 @@ CVQualifiers CVQualifiers::random_add_qualifiers(bool no_volatile) const {
     return qfer;
   }
   // bool is_const = rnd_upto(50);
-  if (no_volatile) {
-    DEPTH_GUARD_BY_DEPTH_RETURN(1, qfer);
-  } else {
-    DEPTH_GUARD_BY_DEPTH_RETURN(2, qfer);
-  }
-
   bool is_const;
   if (!CGOptions::const_pointers())
     is_const = false;
   else
     is_const = rnd_flipcoin(RegularConstProb());
-  ERROR_GUARD(qfer);
   // bool is_volatile = no_volatile ? false : rnd_upto(RegularVolatileProb());
   bool is_volatile;
   if (no_volatile || !CGOptions::volatile_pointers())
@@ -489,7 +465,6 @@ CVQualifiers CVQualifiers::random_add_qualifiers(bool no_volatile) const {
   else
     is_volatile = rnd_flipcoin(RegularVolatileProb());
 
-  ERROR_GUARD(qfer);
   qfer.add_qualifiers(is_const, is_volatile);
   return qfer;
 }
@@ -606,33 +581,6 @@ void CVQualifiers::restrict(Effect::Access access,
   }
   if (!cg_context.get_effect_context().is_side_effect_free()) {
     set_volatile(false);
-  }
-}
-
-/*
- * For now, only used to generate all qualifiers for struct fields.
- * Also, since we don't support fields with pointer types, we only
- * enumerate the first level of qualifiers.
- */
-void CVQualifiers::get_all_qualifiers(vector<CVQualifiers> &quals,
-                                      unsigned int const_prob,
-                                      unsigned int volatile_prob) {
-  Enumerator<string> qual_enumerator;
-  qual_enumerator.add_bool_elem("const_prob", const_prob);
-  qual_enumerator.add_bool_elem("volatile_prob", volatile_prob);
-  for (auto i = qual_enumerator.begin(); i != qual_enumerator.end();
-       i = i->next()) {
-    bool isConst = i->get_elem("const_prob") != 0;
-    bool isVolatile = i->get_elem("volatile_prob") != 0;
-
-    vector<bool> consts;
-    vector<bool> volatiles;
-
-    consts.push_back(isConst);
-    volatiles.push_back(isVolatile);
-    CVQualifiers qual(consts, volatiles);
-
-    quals.push_back(qual);
   }
 }
 

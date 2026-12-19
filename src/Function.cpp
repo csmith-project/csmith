@@ -51,9 +51,7 @@
 #include "CGOptions.h"
 #include "Common.h"
 #include "Constant.h"
-#include "DepthSpec.h"
 #include "Effect.h"
-#include "Error.h"
 #include "ExtensionMgr.h"
 #include "Fact.h"
 #include "FactMgr.h"
@@ -367,7 +365,6 @@ static void GenerateParameterListFromString(Function &currFunc,
  */
 static void GenerateParameterList(Function &curFunc) {
   const unsigned int max = ParamListProbability();
-  ERROR_RETURN();
 
   for (unsigned int i = 0; i <= max; i++) {
     // With some probability, choose a new random variable, or one from
@@ -377,7 +374,6 @@ static void GenerateParameterList(Function &curFunc) {
     // it onto the back.
     //
     VariableSelector::GenerateParameterVariable(curFunc);
-    ERROR_RETURN();
   }
 }
 
@@ -404,8 +400,6 @@ Function *Function::make_random_signature(const CGContext &cg_context,
   if (type == 0)
     type = RandomReturnType();
 
-  DEPTH_GUARD_BY_TYPE_RETURN(dtFunction, nullptr);
-  ERROR_GUARD(nullptr);
   Function *f = new Function(RandomFunctionName(), type);
 
   // dummy variable representing return variable, we don't care about the type,
@@ -416,7 +410,6 @@ Function *Function::make_random_signature(const CGContext &cg_context,
       qfer == 0 ? CVQualifiers::random_qualifiers(type, Effect::Access::READ,
                                                   cg_context, true)
                 : qfer->random_qualifiers(true, Effect::Access::READ, cg_context);
-  ERROR_GUARD(nullptr);
   f->rv = Variable::CreateVariable(rvname, type, nullptr, &ret_qfer);
   GenerateParameterList(*f);
   FMList.push_back(new FactMgr(f));
@@ -431,9 +424,7 @@ Function *Function::make_random_signature(const CGContext &cg_context,
 Function *Function::make_random(const CGContext &cg_context, const Type *type,
                                 const CVQualifiers *qfer) {
   Function *f = make_random_signature(cg_context, type, qfer);
-  ERROR_GUARD(nullptr);
   f->GenerateBody(cg_context);
-  ERROR_GUARD(nullptr);
   return f;
 }
 
@@ -442,7 +433,6 @@ Function *Function::make_random(const CGContext &cg_context, const Type *type,
  */
 Function *Function::make_first(void) {
   const Type *ty = RandomReturnType();
-  ERROR_GUARD(nullptr);
 
   Function *f = new Function(RandomFunctionName(), ty);
   // dummy variable representing return variable, we don't care about the type,
@@ -450,7 +440,6 @@ Function *Function::make_first(void) {
   string rvname = f->name + "_" + "rv";
   f->alias_name = f->name + "_alias";
   CVQualifiers ret_qfer = CVQualifiers::random_qualifiers(ty);
-  ERROR_GUARD(nullptr);
   f->rv = Variable::CreateVariable(rvname, ty, nullptr, &ret_qfer);
 
   // create a fact manager for this function, with empty global facts
@@ -525,7 +514,7 @@ void Function::OutputHeader(std::ostream &out) {
     out << "static ";
   }
   rv->qfer.output_qualified_type(return_type, out);
-  out << " " << get_prefixed_name(name) << "(";
+  out << " " << name << "(";
   OutputFormalParamList(out);
   out << ")";
 }
@@ -535,9 +524,9 @@ void Function::OutputHeaderAlias(std::ostream &out) {
     out << "static ";
   }
   rv->qfer.output_qualified_type(return_type, out);
-  out << " " << get_prefixed_name(alias_name) << "(";
+  out << " " << alias_name << "(";
   OutputFormalParamList(out);
-  out << ") __attribute__((alias(\"" << get_prefixed_name(name) << "\")))";
+  out << ") __attribute__((alias(\"" << name << "\")))";
 }
 
 /*
@@ -610,7 +599,6 @@ void Function::make_return_const() {
     if (return_type->eType == eTypeDesc::eSimple)
       assert(return_type->simple_type != eSimpleType::eVoid);
     Constant *c = Constant::make_random(return_type);
-    ERROR_RETURN();
     this->ret_c = c;
   }
 }
@@ -644,7 +632,6 @@ void Function::GenerateBody(const CGContext &prev_context) {
     body = Block::make_dummy_block(cg_context);
   else
     body = Block::make_random(cg_context);
-  ERROR_RETURN();
   body->set_depth_protect(true);
 
   // compute the pointers that are statically referenced in the function
@@ -657,7 +644,6 @@ void Function::GenerateBody(const CGContext &prev_context) {
   feffect.add_external_effect(fm->map_stm_effect[body]);
 
   make_return_const();
-  ERROR_RETURN();
 
   // Mark this function as built.
   build_state = BuildState::Built;
@@ -685,13 +671,11 @@ void Function::generate_body_with_known_params(const CGContext &prev_context,
 
   // Fill in the Function body.
   body = Block::make_random(cg_context);
-  ERROR_RETURN();
   body->set_depth_protect(true);
 
   compute_summary();
 
   make_return_const();
-  ERROR_RETURN();
 
   // Mark this function as built.
   build_state = BuildState::Built;
@@ -794,7 +778,6 @@ void GenerateFunctions(void) {
   // -----------------
   // Create a basic first function, then generate a random graph from there.
   /* Function *first = */ Function::make_first();
-  ERROR_RETURN();
 
   // -----------------
   // Create body of each function, continue until no new functions are created.
@@ -802,7 +785,6 @@ void GenerateFunctions(void) {
     // Dynamically adds new functions to the end of the list..
     if (FuncList[cur_func_idx]->is_built() == false) {
       FuncList[cur_func_idx]->GenerateBody(CGContext::get_empty_context());
-      ERROR_RETURN();
     }
   }
   FactPointTo::aggregate_all_pointto_sets();

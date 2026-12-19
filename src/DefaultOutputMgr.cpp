@@ -35,7 +35,6 @@
 #include "CGContext.h"
 #include "CGOptions.h"
 #include "Common.h"
-#include "Error.h"
 #include "Function.h"
 #include "FunctionInvocation.h"
 #include "Type.h"

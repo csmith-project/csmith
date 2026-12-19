@@ -38,7 +38,6 @@
 #include "Bookkeeper.h"
 #include "CGContext.h"
 #include "CGOptions.h"
-#include "Error.h"
 #include "Expression.h"
 #include "FactMgr.h"
 #include "Function.h"
@@ -73,7 +72,6 @@ StatementBreak *StatementBreak::make_random(CGContext &cg_context) {
   cg_context.get_effect_stm().clear();
   Expression *expr = Expression::make_random(cg_context, get_int_type(), 0,
                                              true, true, eTermType::eVariable);
-  ERROR_GUARD(nullptr);
   StatementBreak *sc =
       new StatementBreak(cg_context.get_current_block(), *expr, *b);
   b->break_stms.push_back(sc);

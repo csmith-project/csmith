@@ -87,40 +87,6 @@ AbsRndNumGenerator *RandomNumber::GetRndNumGenerator(void) {
   return instance_->curr_generator_;
 }
 
-/*
- * Currently we can't switch to SeqRandom mode from other mode,
- * because we need a way to specify sequence numbers anyway.
- */
-RNDNUM_GENERATOR
-RandomNumber::SwitchRndNumGenerator(RNDNUM_GENERATOR rImpl) {
-  unsigned int count = AbsRndNumGenerator::count();
-  AbsRndNumGenerator *generator = instance_->generators_[rImpl];
-  if (generator == nullptr) {
-    generator =
-        AbsRndNumGenerator::make_rndnum_generator(rImpl, instance_->seed_);
-    assert(generator);
-    instance_->generators_[rImpl] = generator;
-  }
-
-  RNDNUM_GENERATOR old = instance_->curr_generator_->kind();
-  assert(static_cast<unsigned int>(old) < count);
-
-  instance_->curr_generator_ = generator;
-  return old;
-}
-
-std::string RandomNumber::get_prefixed_name(const std::string &name) {
-  return curr_generator_->get_prefixed_name(name);
-}
-
-std::string &RandomNumber::trace_depth() {
-  return curr_generator_->trace_depth();
-}
-
-void RandomNumber::get_sequence(std::string &sequence) {
-  curr_generator_->get_sequence(sequence);
-}
-
 unsigned int RandomNumber::rnd_upto(const unsigned int n, const Filter *f,
                                     const std::string *where) {
   return curr_generator_->rnd_upto(n, f, where);

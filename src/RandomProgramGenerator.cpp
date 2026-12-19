@@ -421,38 +421,8 @@ static void print_advanced_help() {
        << endl
        << endl;
 
-  // dfs-exhaustive mode options
-  cout << "  --dfs-exhaustive: enable depth first exhaustive random generation "
-          "(disabled by default)."
-       << endl
-       << endl;
-  cout << "  --expand-struct: enable the expansion of struct in the exhaustive "
-          "mode. ";
-  cout << "Only works in the exhaustive mode and cannot used with --no-structs."
-       << endl
-       << endl;
-
-  cout << "  --compact-output: print generated programs in compact way. ";
-  cout << "Only works in the exhaustive mode." << endl << endl;
-
   cout << "  --max-nested-struct-level <num>: limit maximum nested level of "
-          "structs to <num>(default 0). ";
-  cout << "Only works in the exhaustive mode." << endl << endl;
-
-  cout << "  --struct-output <file>: dump structs declarations to <file>. ";
-  cout << "Only works in the exhaustive mode." << endl << endl;
-
-  cout << "  --prefix-name: prefix names of global functions and variables "
-          "with increasing numbers. ";
-  cout << "Only works in the exhaustive mode." << endl << endl;
-
-  cout << "  --sequence-name-prefix: prefix names of global functions and "
-          "variables with sequence numbers.";
-  cout << "Only works in the exhaustive mode." << endl << endl;
-
-  cout << "  --compatible-check: disallow trivial code such as i = i in random "
-          "programs. ";
-  cout << "Only works in the exhaustive mode." << endl << endl;
+          "structs to <num>(default 0)." << endl << endl;
 
   // target platforms
   cout << "  --ccomp: generate compcert-compatible code" << endl << endl;
@@ -565,15 +535,6 @@ static void print_advanced_help() {
       << endl;
 
   cout << "  --strict-const-arrays: restrict array elements to constants."
-       << endl
-       << endl;
-
-  cout << "  --partial-expand "
-          "<assignment[,for[,block[,if-else[,invoke[,return]]]]]: ";
-  cout << "partial-expand controls which what kind of statements should be "
-          "generated first. ";
-  cout << "For example, it could make Csmith start to generate if-else without "
-          "go over assignment or for."
        << endl
        << endl;
 
@@ -808,17 +769,6 @@ int main(int argc, char **argv) {
       continue;
     }
 
-    if (strcmp(argv[i], "--dfs-exhaustive") == 0) {
-      CGOptions::dfs_exhaustive(true);
-      CGOptions::random_based(false);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--compact-output") == 0) {
-      CGOptions::compact_output(true);
-      continue;
-    }
-
     if (strcmp(argv[i], "--packed-struct") == 0) {
       CGOptions::packed_struct(true);
       continue;
@@ -836,33 +786,6 @@ int main(int argc, char **argv) {
 
     if (strcmp(argv[i], "--no-bitfields") == 0) {
       CGOptions::bitfields(false);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--prefix-name") == 0) {
-      CGOptions::prefix_name(true);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--sequence-name-prefix") == 0) {
-      CGOptions::sequence_name_prefix(true);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--compatible-check") == 0) {
-      CGOptions::compatible_check(true);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--partial-expand") == 0) {
-      string s;
-      i++;
-      arg_check(argc, i);
-      if (!parse_string_arg(argv[i], s)) {
-        cout << "--partial-expand needs options" << std::endl;
-        exit(-1);
-      }
-      CGOptions::partial_expand(s);
       continue;
     }
 
@@ -930,11 +853,6 @@ int main(int argc, char **argv) {
       continue;
     }
 
-    if (strcmp(argv[i], "--expand-struct") == 0) {
-      CGOptions::expand_struct(true);
-      continue;
-    }
-
     if (strcmp(argv[i], "--fixed-struct-fields") == 0) {
       CGOptions::fixed_struct_fields(true);
       continue;
@@ -967,36 +885,6 @@ int main(int argc, char **argv) {
       if (!parse_int_arg(argv[i], &ret))
         exit(-1);
       CGOptions::max_nested_struct_level(ret);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--struct-output") == 0) {
-      string s;
-      i++;
-      arg_check(argc, i);
-      if (!parse_string_arg(argv[i], s))
-        exit(-1);
-      CGOptions::struct_output(s);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--dfs-debug-sequence") == 0) {
-      string s;
-      i++;
-      arg_check(argc, i);
-      if (!parse_string_arg(argv[i], s))
-        exit(-1);
-      CGOptions::dfs_debug_sequence(s);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--max-exhaustive-depth") == 0) {
-      unsigned long ret;
-      i++;
-      arg_check(argc, i);
-      if (!parse_int_arg(argv[i], &ret))
-        exit(-1);
-      CGOptions::max_exhaustive_depth(ret);
       continue;
     }
 

@@ -82,10 +82,6 @@ public:
   static CVQualifiers random_qualifiers(const Type *t, unsigned int const_prob,
                                         unsigned int volatile_prob);
 
-  static void get_all_qualifiers(std::vector<CVQualifiers> &quals,
-                                 unsigned int const_prob,
-                                 unsigned int volatile_prob);
-
   void add_qualifiers(bool is_const, bool is_volatile);
   CVQualifiers random_add_qualifiers(bool no_volatile) const;
   void remove_qualifiers(int len);

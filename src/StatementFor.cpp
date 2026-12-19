@@ -44,13 +44,10 @@
 #include "ArrayVariable.h"
 #include "Bookkeeper.h"
 #include "CFGEdge.h"
-#include "DepthSpec.h"
-#include "Error.h"
 #include "FactMgr.h"
 #include "FunctionInvocation.h"
 #include "FunctionInvocationBinary.h"
 #include "Lhs.h"
-#include "PartialExpander.h"
 #include "SafeOpFlags.h"
 #include "StatementBreak.h"
 #include "VariableSelector.h"
@@ -76,10 +73,8 @@ static void make_random_loop_control(int &init, int &limit, int &incr,
 
   eBinaryOps t_ops[] = {eBinaryOps::eCmpLt, eBinaryOps::eCmpLe, eBinaryOps::eCmpGt, eBinaryOps::eCmpGe, eBinaryOps::eCmpEq, eBinaryOps::eCmpNe};
   test_op = t_ops[pure_rnd_upto(sizeof(t_ops) / sizeof(*t_ops))];
-  ERROR_RETURN();
 
   if (pure_rnd_flipcoin(50)) {
-    ERROR_RETURN();
     // Do `+=' or `-=' by an increment between 0 and 9 inclusive.
     // make sure the limit can be reached without wrap-around
     incr = pure_rnd_upto(10);
@@ -99,7 +94,6 @@ static void make_random_loop_control(int &init, int &limit, int &incr,
       limit = (incr_op == eAssignOps::eAddAssign) ? limit + 1 : limit - 1;
     }
   } else {
-    ERROR_RETURN();
     // Do `++' or `--', pre- or post-.
     // make sure the limit can be reached without wrap-around
     if ((limit < init) || ((limit == init) && (test_op == eBinaryOps::eCmpGe))) {
@@ -119,7 +113,6 @@ static void make_random_loop_control(int &init, int &limit, int &incr,
     }
     incr = 1;
   }
-  ERROR_RETURN();
 }
 
 /*
@@ -180,7 +173,6 @@ const Variable *StatementFor::make_iteration(CGContext &cg_context,
   Variable *var = nullptr;
   do {
     var = VariableSelector::SelectLoopCtrlVar(cg_context, invalid_vars);
-    ERROR_GUARD(nullptr);
     if (var->is_volatile()) {
       invalid_vars.push_back(var);
     } else {
@@ -223,24 +215,19 @@ const Variable *StatementFor::make_iteration(CGContext &cg_context,
     make_random_loop_control(init_n, limit_n, incr_n, test_op, incr_op,
                              var->type->is_signed());
   }
-  ERROR_GUARD(nullptr);
 
   // Build the IR for the subparts of the loop.
   Constant *c_init = Constant::make_int(init_n);
-  ERROR_GUARD(nullptr);
 
   // if we chose control variable wisely, this should never return false
   assert(var);
   Lhs *lhs = new Lhs(*var);
-  ERROR_GUARD_AND_DEL1(nullptr, c_init);
   eBinaryOps bop = StatementAssign::compound_to_binary_ops(incr_op);
   SafeOpFlags *flags1 = SafeOpFlags::make_random_binary(
       var->type, var->type, var->type, SafeOpKind::sOpAssign, bop);
-  ERROR_GUARD_AND_DEL2(nullptr, c_init, lhs);
 
   init = new StatementAssign(cg_context.get_current_block(), *lhs, *c_init,
                              eAssignOps::eSimpleAssign, flags1);
-  ERROR_GUARD_AND_DEL3(nullptr, c_init, lhs, flags1);
   bool visited = init->visit_facts(fm->global_facts, cg_context);
   assert(visited);
 
@@ -252,11 +239,9 @@ const Variable *StatementFor::make_iteration(CGContext &cg_context,
                                      true);
 
   Constant *c_limit = Constant::make_int(limit_n);
-  ERROR_GUARD_AND_DEL2(nullptr, init, v);
 
   FunctionInvocation *invocation =
       FunctionInvocation::make_binary(cg_context, test_op, v, c_limit);
-  ERROR_GUARD_AND_DEL3(nullptr, init, v, c_limit);
 
   test = new ExpressionFuncall(*invocation);
 
@@ -266,10 +251,8 @@ const Variable *StatementFor::make_iteration(CGContext &cg_context,
   // const ExpressionFuncall funcall(fb);
   Lhs *lhs1 = dynamic_cast<Lhs *>(lhs->clone());
   // SafeOpFlags *flags2 = SafeOpFlags::make_random(SafeOpKind::sOpAssign);
-  ERROR_GUARD_AND_DEL3(nullptr, init, test, lhs1);
 
   Constant *c_incr = Constant::make_int(incr_n);
-  ERROR_GUARD_AND_DEL3(nullptr, init, test, lhs1);
 
   if (bound != INVALID_BOUND) {
     incr = new StatementAssign(cg_context.get_current_block(), *lhs1, *c_incr,
@@ -301,7 +284,6 @@ StatementFor *StatementFor::make_random(CGContext &cg_context) {
   // create CGContext for body
   CGContext body_cg_context(cg_context, cg_context.rw_directive, iv, bound);
   Block *body = Block::make_random(body_cg_context, true);
-  ERROR_GUARD_AND_DEL3(nullptr, init, test, incr);
 
   StatementFor *sf = new StatementFor(cg_context.get_current_block(), *init,
                                       *test, *incr, *body);

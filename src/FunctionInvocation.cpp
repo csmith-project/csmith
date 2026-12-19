@@ -48,11 +48,8 @@
 #include "CGOptions.h"
 #include "CVQualifiers.h"
 #include "Common.h"
-#include "CompatibleChecker.h"
 #include "Constant.h"
-#include "DepthSpec.h"
 #include "Effect.h"
-#include "Error.h"
 #include "Expression.h"
 #include "ExpressionFuncall.h"
 #include "ExpressionVariable.h"
@@ -130,7 +127,6 @@ FunctionInvocation *FunctionInvocation::make_random(Function *target,
   FunctionInvocationUser *fi =
       new FunctionInvocationUser(target, true, nullptr);
   fi->build_invocation(target, cg_context);
-  ERROR_GUARD_AND_DEL1(nullptr, fi);
   assert(!fi->failed);
   return fi;
 }
@@ -140,16 +136,13 @@ FunctionInvocation *FunctionInvocation::make_random(Function *target,
  */
 FunctionInvocation *FunctionInvocation::make_random_unary(CGContext &cg_context,
                                                           const Type *type) {
-  DEPTH_GUARD_BY_TYPE_RETURN(dtFunctionInvocationRandomUnary, nullptr);
   assert(type);
   eUnaryOps op;
   do {
     op = (eUnaryOps)(rnd_upto(MAX_UNARY_OP, UNARY_OPS_PROB_FILTER()));
   } while (type->is_float() && !UnaryOpWorksForFloat(op));
-  ERROR_GUARD(nullptr);
   SafeOpFlags *flags = nullptr;
   flags = SafeOpFlags::make_random_unary(type, nullptr, op);
-  ERROR_GUARD(nullptr);
   type = flags->get_lhs_type();
   assert(type);
 
@@ -158,7 +151,6 @@ FunctionInvocation *FunctionInvocation::make_random_unary(CGContext &cg_context,
                                                              flags);
 
   Expression *operand = Expression::make_random(cg_context, type);
-  ERROR_GUARD_AND_DEL1(nullptr, fi);
 
   fi->param_value.push_back(operand);
   return fi;
@@ -170,9 +162,7 @@ FunctionInvocation *FunctionInvocation::make_random_unary(CGContext &cg_context,
 FunctionInvocation *
 FunctionInvocation::make_random_binary(CGContext &cg_context,
                                        const Type *type) {
-  DEPTH_GUARD_BY_TYPE_RETURN(dtFunctionInvocationRandomBinary, nullptr);
   if (rnd_flipcoin(10) && Type::has_pointer_type()) {
-    ERROR_GUARD(nullptr);
     return make_random_binary_ptr_comparison(cg_context);
   }
 
@@ -182,12 +172,10 @@ FunctionInvocation::make_random_binary(CGContext &cg_context,
         rnd_upto(static_cast<unsigned int>(MAX_BINARY_OP),
                  BINARY_OPS_PROB_FILTER()));
   } while (type->is_float() && !BinaryOpWorksForFloat(op));
-  ERROR_GUARD(nullptr);
   assert(type);
   SafeOpFlags *flags =
       SafeOpFlags::make_random_binary(type, nullptr, nullptr, SafeOpKind::sOpBinary, op);
   assert(flags);
-  ERROR_GUARD(nullptr);
   FunctionInvocationBinary *fi =
       FunctionInvocationBinary::CreateFunctionInvocationBinary(cg_context, op,
                                                                flags);
@@ -206,7 +194,6 @@ FunctionInvocation::make_random_binary(CGContext &cg_context,
   }
 
   Expression *lhs = Expression::make_random(lhs_cg_context, lhs_type);
-  ERROR_GUARD_AND_DEL1(nullptr, fi);
   Expression *rhs = 0;
 
   cg_context.merge_param_context(lhs_cg_context, true);
@@ -261,18 +248,9 @@ FunctionInvocation::make_random_binary(CGContext &cg_context,
     cg_context.merge_param_context(rhs_cg_context, true);
   }
 
-  ERROR_GUARD_AND_DEL2(nullptr, fi, lhs);
   if (!BinaryOpWorksForFloat(op)) {
     assert(!lhs->get_type().is_float() && "lhs is of float!");
     assert(!rhs->get_type().is_float() && "rhs is of float!");
-  }
-
-  if (CompatibleChecker::compatible_check(lhs, rhs)) {
-    Error::set_error(COMPATIBLE_CHECK_ERROR);
-    delete lhs;
-    delete rhs;
-    delete fi;
-    return nullptr;
   }
 
   // ordered operators such as "||" or "&&" may skip the 2nd parameter
@@ -293,23 +271,19 @@ FunctionInvocation::make_random_binary(CGContext &cg_context,
 FunctionInvocation *
 FunctionInvocation::make_random_binary_ptr_comparison(CGContext &cg_context) {
   eBinaryOps op = rnd_flipcoin(50) ? eBinaryOps::eCmpEq : eBinaryOps::eCmpNe;
-  ERROR_GUARD(nullptr);
   SafeOpFlags *flags = SafeOpFlags::make_random_binary(get_int_type(), nullptr,
                                                        nullptr, SafeOpKind::sOpBinary, op);
-  ERROR_GUARD(nullptr);
 
   FunctionInvocation *fi =
       FunctionInvocationBinary::CreateFunctionInvocationBinary(cg_context, op,
                                                                flags);
   const Type *type = Type::choose_random_pointer_type();
-  ERROR_GUARD_AND_DEL1(nullptr, fi);
 
   Effect lhs_eff_accum;
   CGContext lhs_cg_context(cg_context, cg_context.get_effect_context(),
                            &lhs_eff_accum);
   lhs_cg_context.flags |= NO_DANGLING_PTR;
   Expression *lhs = Expression::make_random(lhs_cg_context, type, 0, true);
-  ERROR_GUARD_AND_DEL1(nullptr, fi);
   cg_context.merge_param_context(lhs_cg_context, true);
 
   // now focus on RHS ...
@@ -343,7 +317,6 @@ FunctionInvocation::make_random_binary_ptr_comparison(CGContext &cg_context) {
     rhs = Expression::make_random(rhs_cg_context, type, 0, true, false, tt);
     cg_context.merge_param_context(rhs_cg_context, true);
   }
-  ERROR_GUARD_AND_DEL2(nullptr, fi, lhs);
 
   // typecast, if needed.
   rhs->check_and_set_cast(&lhs->get_type());
@@ -562,10 +535,8 @@ FunctionInvocation *FunctionInvocation::make_binary(CGContext &cg_context,
                                                     eBinaryOps op,
                                                     Expression *lhs,
                                                     Expression *rhs) {
-  DEPTH_GUARD_BY_TYPE_RETURN(dtFunctionInvocationBinary, nullptr);
   SafeOpFlags *flags = SafeOpFlags::make_random_binary(
       nullptr, &(lhs->get_type()), &(rhs->get_type()), SafeOpKind::sOpBinary, op);
-  ERROR_GUARD(nullptr);
   FunctionInvocation *fi =
       FunctionInvocationBinary::CreateFunctionInvocationBinary(cg_context, op,
                                                                flags);

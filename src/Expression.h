@@ -155,10 +155,6 @@ public:
 
   static void record_dereference_level(int level);
 
-  virtual bool compatible(const Expression *) const { return false; }
-
-  virtual bool compatible(const Variable *) const { return false; }
-
   void check_and_set_cast(const Type *t);
   void output_cast(std::ostream &out) const;
 

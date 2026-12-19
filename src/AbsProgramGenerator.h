@@ -51,8 +51,6 @@ public:
 
   virtual OutputMgr *getOutputMgr() = 0;
 
-  virtual std::string get_count_prefix(const std::string &name) = 0;
-
 protected:
   virtual void initialize() = 0;
 

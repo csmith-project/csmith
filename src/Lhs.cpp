@@ -33,8 +33,6 @@
 #include "Bookkeeper.h"
 #include "CGContext.h"
 #include "CGOptions.h"
-#include "DepthSpec.h"
-#include "Error.h"
 #include "ExpressionVariable.h"
 #include "Fact.h"
 #include "FactMgr.h"
@@ -68,7 +66,6 @@ Lhs *Lhs::make_random(CGContext &cg_context, const Type *t,
   Effect effect_stm = cg_context.get_effect_stm();
 
   do {
-    DEPTH_GUARD_BY_TYPE_RETURN(dtLhs, nullptr);
     const Variable *var = 0;
     // try to use one of the "must_use" variables
     var = VariableSelector::select_must_use_var(Effect::Access::WRITE, cg_context, t,
@@ -78,7 +75,6 @@ Lhs *Lhs::make_random(CGContext &cg_context, const Type *t,
       if (flag) {
         var = VariableSelector::select_deref_pointer(Effect::Access::WRITE, cg_context,
                                                      t, qfer, dummy);
-        ERROR_GUARD(nullptr);
         if (var) {
           int deref_level =
               var->type->get_indirect_level() - t->get_indirect_level();
@@ -93,12 +89,10 @@ Lhs *Lhs::make_random(CGContext &cg_context, const Type *t,
       }
       var = VariableSelector::select(Effect::Access::WRITE, cg_context, t, &new_qfer,
                                      dummy, eMatchType::eDerefExact);
-      ERROR_GUARD(nullptr);
       int deref_level =
           var->type->get_indirect_level() - t->get_indirect_level();
       assert(!var->qfer.is_const_after_deref(deref_level));
     }
-    ERROR_GUARD(nullptr);
     assert(var);
     bool valid =
         FactPointTo::opportunistic_validate(var, t, fm->global_facts) &&
@@ -355,13 +349,6 @@ bool Lhs::visit_facts(vector<const Fact *> &inputs,
     return log_analysis_fail(v->name + " with Lhs.");
   return valid;
 }
-
-bool Lhs::compatible(const Expression *exp) const {
-  assert(exp);
-  return exp->compatible(&var);
-}
-
-bool Lhs::compatible(const Variable *v) const { return var.compatible(v); }
 
 ///////////////////////////////////////////////////////////////////////////////
 

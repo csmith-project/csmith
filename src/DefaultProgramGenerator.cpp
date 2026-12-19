@@ -59,11 +59,6 @@ void DefaultProgramGenerator::initialize() {
   ExtensionMgr::CreateExtension();
 }
 
-std::string DefaultProgramGenerator::get_count_prefix(const std::string &) {
-  assert(0);
-  return "";
-}
-
 void DefaultProgramGenerator::goGenerator() {
   output_mgr_->OutputHeader(argc_, argv_, seed_);
 

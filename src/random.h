@@ -45,18 +45,12 @@ unsigned int rnd_upto(const unsigned int n, const Filter *f = nullptr,
                       const std::string *where = nullptr);
 bool rnd_flipcoin(const unsigned int p, const Filter *f = nullptr,
                   const std::string *where = nullptr);
-// return pure random numbers even if csmith is in other mode, e.g., exhaustive
-// mode
-std::string PureRandomHexDigits(int num);
-std::string PureRandomDigits(int num);
+// historical aliases for rnd_upto/rnd_flipcoin; pure_rnd_upto also accepts n == 0
 unsigned int pure_rnd_upto(const unsigned int n, const Filter *f = nullptr,
                            const std::string *where = nullptr);
 bool pure_rnd_flipcoin(const unsigned int p, const Filter *f = nullptr,
                        const std::string *where = nullptr);
 
-std::string get_prefixed_name(const std::string &name);
-std::string &trace_depth();
-void get_sequence(std::string &sequence);
 #if 0
 // Deprecated
 unsigned int*   rnd_shuffle(unsigned int n);

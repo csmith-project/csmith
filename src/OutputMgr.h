@@ -64,8 +64,6 @@ public:
 
   virtual void OutputHeader(int argc, char *argv[], unsigned long seed) = 0;
 
-  virtual void OutputStructUnions(ostream & /* out */) {};
-
   virtual void Output() = 0;
 
   virtual void outputln(ostream &out) { out << std::endl; }

@@ -68,33 +68,20 @@ set(csmith_SOURCES
   CVQualifiers.cpp
   CVQualifiers.h
   Common.h
-  CompatibleChecker.cpp
-  CompatibleChecker.h
   Constant.cpp
   Constant.h
   CoverageTestExtension.cpp
   CoverageTestExtension.h
   CrestExtension.cpp
   CrestExtension.h
-  DFSOutputMgr.cpp
-  DFSOutputMgr.h
-  DFSProgramGenerator.cpp
-  DFSProgramGenerator.h
-  DFSRndNumGenerator.cpp
-  DFSRndNumGenerator.h
   DefaultOutputMgr.cpp
   DefaultOutputMgr.h
   DefaultProgramGenerator.cpp
   DefaultProgramGenerator.h
   DefaultRndNumGenerator.cpp
   DefaultRndNumGenerator.h
-  DepthSpec.cpp
-  DepthSpec.h
   Effect.cpp
   Effect.h
-  Enumerator.h
-  Error.cpp
-  Error.h
   Expression.cpp
   Expression.h
   ExpressionAssign.cpp
@@ -135,12 +122,8 @@ set(csmith_SOURCES
   KleeExtension.h
   Lhs.cpp
   Lhs.h
-  LinearSequence.cpp
-  LinearSequence.h
   OutputMgr.cpp
   OutputMgr.h
-  PartialExpander.cpp
-  PartialExpander.h
   Probabilities.cpp
   Probabilities.h
   ProbabilityTable.h
@@ -149,11 +132,6 @@ set(csmith_SOURCES
   RandomProgramGenerator.cpp
   SafeOpFlags.cpp
   SafeOpFlags.h
-  Sequence.cpp
-  Sequence.h
-  SequenceFactory.cpp
-  SequenceFactory.h
-  SequenceLineParser.h
   Statement.cpp
   Statement.h
   StatementArrayOp.cpp

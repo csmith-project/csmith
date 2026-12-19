@@ -125,8 +125,6 @@ public:
   virtual std::string get_actual_name() const;
   std::string to_string(void) const;
 
-  // ISSUE: we treat volatiles specially
-  bool compatible(const Variable *v) const;
   const Variable *get_named_var(void) const;
   const Variable *match_var_name(const string &vname) const;
   virtual void hash(std::ostream &out) const;

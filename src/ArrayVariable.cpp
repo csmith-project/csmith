@@ -43,7 +43,6 @@
 #include "Block.h"
 #include "Constant.h"
 #include "Effect.h"
-#include "Error.h"
 #include "Expression.h"
 #include "ExpressionFuncall.h"
 #include "ExpressionVariable.h"
@@ -129,7 +128,6 @@ ArrayVariable *ArrayVariable::CreateArrayVariable(
 
   // quick way to choose a random array dimension: 1d 60%, 2d 30%, and son on
   int num = rnd_upto(99) + 1;
-  ERROR_GUARD(nullptr);
   int dimension = 0;
   int step = 100;
   for (; num > 0; num -= step) {
@@ -146,7 +144,6 @@ ArrayVariable *ArrayVariable::CreateArrayVariable(
   for (int i = 0; i < dimension; i++) {
     unsigned int dimen_size =
         rnd_upto(CGOptions::max_array_length_per_dimension()) + 1;
-    ERROR_GUARD(nullptr);
     if (total_size * dimen_size > (unsigned int)CGOptions::max_array_length()) {
       dimen_size = CGOptions::max_array_length() / total_size;
     }
@@ -157,7 +154,6 @@ ArrayVariable *ArrayVariable::CreateArrayVariable(
   }
   ArrayVariable *var =
       new ArrayVariable(blk, name, type, init, qfer, sizes, isFieldVarOf);
-  ERROR_GUARD_AND_DEL1(nullptr, var);
   if (type->is_aggregate()) {
     var->create_field_vars(type);
   }
@@ -321,7 +317,6 @@ ArrayVariable::itemize(const std::vector<const Expression *> &indices,
 ArrayVariable *ArrayVariable::rnd_mutate(void) {
   assert(0 && "invalid call to rnd_mutate");
   bool use_existing = rnd_flipcoin(20);
-  ERROR_GUARD(nullptr);
   if (use_existing) {
     vector<Variable *> ok_vars;
     for (size_t i = 0; i < parent->local_vars.size(); i++) {
@@ -330,7 +325,6 @@ ArrayVariable *ArrayVariable::rnd_mutate(void) {
       }
     }
     Variable *v = VariableSelector::choose_ok_var(ok_vars);
-    ERROR_GUARD(nullptr);
     if (v) {
       ArrayVariable *av = dynamic_cast<ArrayVariable *>(v);
       return av;
@@ -341,7 +335,6 @@ ArrayVariable *ArrayVariable::rnd_mutate(void) {
   bool no_mutate = true;
   for (size_t i = 0; i < get_dimension(); i++) {
     bool mutate = rnd_flipcoin(10);
-    ERROR_GUARD(0);
     mutate_flags.push_back(mutate);
     if (mutate) {
       no_mutate = false;
@@ -363,7 +356,6 @@ ArrayVariable *ArrayVariable::rnd_mutate(void) {
       int offset = rnd_upto(sizes[i]);
       if (offset == 0)
         offset = 1; // give offset 1 more chance
-      ERROR_GUARD(nullptr);
       ostringstream oss;
       oss << offset;
       fi->add_operand(new Constant(get_int_type(), oss.str()));

@@ -35,7 +35,6 @@
 #include <cstdlib>
 #include <iostream>
 
-#include "DFSRndNumGenerator.h"
 #include "DefaultRndNumGenerator.h"
 
 using namespace std;
@@ -71,9 +70,6 @@ AbsRndNumGenerator::make_rndnum_generator(RNDNUM_GENERATOR impl,
   switch (impl) {
   case RNDNUM_GENERATOR::rDefaultRndNumGenerator:
     rImpl = DefaultRndNumGenerator::make_rndnum_generator(seed);
-    break;
-  case RNDNUM_GENERATOR::rDFSRndNumGenerator:
-    rImpl = DFSRndNumGenerator::make_rndnum_generator();
     break;
   default:
     assert(!"unknown random generator");

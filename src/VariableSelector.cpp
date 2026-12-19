@@ -45,9 +45,7 @@
 #include "CGOptions.h"
 #include "Common.h"
 #include "Constant.h"
-#include "DepthSpec.h"
 #include "Effect.h"
-#include "Error.h"
 #include "ExpressionFuncall.h"
 #include "ExpressionVariable.h"
 #include "Fact.h"
@@ -142,7 +140,6 @@ Variable *VariableSelector::new_variable(const std::string &name,
                                          const Expression *init,
                                          const CVQualifiers *qfer) {
   Variable *var = Variable::CreateVariable(name, type, init, qfer);
-  ERROR_GUARD(nullptr);
   AllVars.push_back(var);
   return var;
 }
@@ -318,9 +315,7 @@ Variable *VariableSelector::choose_ok_var(const vector<Variable *> &vars) {
   if (len == 1) {
     v = vars[0];
   } else if (len > 1) {
-    DEPTH_GUARD_BY_DEPTH_RETURN(1, nullptr);
     const unsigned int index = rnd_upto(len);
-    ERROR_GUARD(nullptr);
     v = vars[index];
   }
   // if v is "collective" array variable, return a "itemized" array member
@@ -340,9 +335,7 @@ VariableSelector::choose_ok_var(const vector<const Variable *> &vars) {
   if (len == 1) {
     v = vars[0];
   } else if (len > 1) {
-    DEPTH_GUARD_BY_DEPTH_RETURN(1, nullptr);
     const unsigned int index = rnd_upto(len);
-    ERROR_GUARD(nullptr);
     v = vars[index];
   }
   // if v is "collective" array variable, return a "itemized" array member
@@ -521,12 +514,10 @@ Variable *VariableSelector::GenerateNewGlobal(Effect::Access access,
                                               const CGContext &cg_context,
                                               const Type *t,
                                               const CVQualifiers *qfer) {
-  ERROR_GUARD(nullptr);
   CVQualifiers var_qfer =
       (!qfer || qfer->wildcard)
           ? CVQualifiers::random_qualifiers(t, access, cg_context, false)
           : *qfer;
-  ERROR_GUARD(nullptr);
   string name = RandomGlobalName();
   tmp_count++;
   Variable *var =
@@ -551,18 +542,15 @@ Variable *VariableSelector::GenerateNewGlobal(Effect::Access access,
 Variable *VariableSelector::GenerateNewNonArrayGlobal(
     Effect::Access access, const CGContext &cg_context, const Type *t,
     const CVQualifiers *qfer) {
-  ERROR_GUARD(nullptr);
   CVQualifiers var_qfer =
       (!qfer || qfer->wildcard)
           ? CVQualifiers::random_qualifiers(t, access, cg_context, false)
           : *qfer;
-  ERROR_GUARD(nullptr);
   string name = RandomGlobalName();
   tmp_count++;
 
   const Expression *init =
       make_init_value(access, cg_context, t, qfer, nullptr);
-  ERROR_GUARD(nullptr);
   Variable *var = new_variable(name, t, init, qfer);
 
   GlobalList.push_back(var);
@@ -578,65 +566,6 @@ Variable *VariableSelector::GenerateNewNonArrayGlobal(
   return var;
 }
 
-Variable *VariableSelector::eager_create_global_struct(
-    Effect::Access access, const CGContext &cg_context, const Type *type,
-    const CVQualifiers *qfer, eMatchType mt,
-    const vector<const Variable *> &invalid_vars) {
-  // We will choose a struct with all of its qualifiers.
-  // choose_var() will rule out invalid field vars.
-  assert(type);
-  int level = type->get_indirect_level();
-  const Type *t = 0;
-  if (level == 0) {
-    t = Type::choose_random_struct_from_type(type, false);
-    GenerateNewGlobal(access, cg_context, t, qfer);
-  } else if (level == 1) {
-    t = Type::choose_random_struct_from_type(t->ptr_type, false);
-    if (qfer) {
-      CVQualifiers qfer1 = qfer->indirect_qualifiers(level);
-      GenerateNewGlobal(access, cg_context, t, &qfer1);
-    } else {
-      GenerateNewGlobal(access, cg_context, t, qfer);
-    }
-  } else
-    return nullptr;
-
-  ERROR_GUARD(nullptr);
-  return choose_var(GlobalList, access, cg_context, type, qfer, mt,
-                    invalid_vars);
-}
-
-Variable *VariableSelector::eager_create_local_struct(
-    Block &block, Effect::Access access, const CGContext &cg_context,
-    const Type *type, const CVQualifiers *qfer, eMatchType mt,
-    const vector<const Variable *> &invalid_vars) {
-  // We will choose a struct with all of its qualifiers.
-  // choose_var() will rule out invalid field vars.
-  assert(type);
-  int level = type->get_indirect_level();
-  const Type *t = 0;
-  if (level == 0) {
-    t = Type::choose_random_struct_from_type(type, true);
-    GenerateNewParentLocal(block, access, cg_context, t, qfer);
-  } else if (level == 1) {
-    t = Type::choose_random_struct_from_type(t->ptr_type, true);
-    if (qfer) {
-      CVQualifiers qfer1 = qfer->indirect_qualifiers(level);
-      GenerateNewParentLocal(block, access, cg_context, t, &qfer1);
-    } else {
-      GenerateNewParentLocal(block, access, cg_context, t, qfer);
-    }
-  } else
-    return nullptr;
-  ERROR_GUARD(nullptr);
-  if (!t)
-    return nullptr;
-
-  ERROR_GUARD(nullptr);
-  return choose_var(block.local_vars, access, cg_context, type, qfer, mt,
-                    invalid_vars);
-}
-
 // --------------------------------------------------------------
 // Select a random global variable.
 Variable *
@@ -646,23 +575,12 @@ VariableSelector::SelectGlobal(Effect::Access access,
                                const vector<const Variable *> &invalid_vars) {
   Variable *var =
       choose_var(GlobalList, access, cg_context, type, qfer, mt, invalid_vars);
-  ERROR_GUARD(nullptr);
   if (var == 0) {
-    if (CGOptions::expand_struct()) {
-      var = VariableSelector::eager_create_global_struct(
-          access, cg_context, type, qfer, mt, invalid_vars);
-      ERROR_GUARD(nullptr);
-      if (var)
-        return var;
-    }
-
-    DEPTH_GUARD_BY_TYPE_RETURN(dtSelectGlobal, nullptr);
     bool no_volatile = false;
     if (qfer && !qfer->wildcard && !qfer->is_volatile()) {
       no_volatile = true;
     }
     const Type *t = Type::random_type_from_type(type, no_volatile);
-    ERROR_GUARD(nullptr);
     return GenerateNewGlobal(access, cg_context, t, qfer);
   }
   return var;
@@ -808,12 +726,10 @@ Expression *VariableSelector::make_init_value(Effect::Access access,
   qfer.accept_stricter = false;
 
   if (t->eType != eTypeDesc::ePointer || rnd_flipcoin(20)) {
-    ERROR_GUARD(nullptr);
     if (t->eType == eTypeDesc::eSimple)
       assert(t->simple_type != eSimpleType::eVoid);
     return Constant::make_random(t);
   }
-  ERROR_GUARD(nullptr);
   // for pointers, take address of a random visible local variable
   const Type *type = t->ptr_type;
   assert(type);
@@ -835,11 +751,9 @@ Expression *VariableSelector::make_init_value(Effect::Access access,
     var = choose_var(vars, access, cg_context, type, &qfer, eMatchType::eExact,
                      dummy, true, false, no_union);
   }
-  ERROR_GUARD(nullptr);
 
   // if no such var, create a new one
   if (var == 0) {
-    DEPTH_GUARD_BY_TYPE_RETURN(dtInitPointerValue, nullptr);
     // current context has no impact on variable initialization, which happens
     // at declare time?
     bool no_volatile =
@@ -855,13 +769,11 @@ Expression *VariableSelector::make_init_value(Effect::Access access,
          (b != 0 && type->eType == eTypeDesc::ePointer && !qfer_deref.is_volatile()));
     const Type *tt = use_local ? Type::random_type_from_type(type, true, true)
                                : Type::random_type_from_type(type, false, true);
-    ERROR_GUARD(nullptr);
     // create a local if it's not a volatile, and it's a pointer, and block is
     // specified
     if (CGOptions::addr_taken_of_locals() && use_local) {
       var =
           GenerateNewParentLocal(*b, Effect::Access::READ, cg_context, tt, &qfer_deref);
-      ERROR_GUARD(nullptr);
       Bookkeeper::record_volatile_access(
           var, var->type->get_indirect_level() - tt->get_indirect_level(),
           false);
@@ -872,7 +784,6 @@ Expression *VariableSelector::make_init_value(Effect::Access access,
       } else {
         var = GenerateNewGlobal(Effect::Access::READ, cg_context, tt, &qfer_deref);
       }
-      ERROR_GUARD(nullptr);
     }
     Bookkeeper::record_address_taken(var);
   } else {
@@ -891,7 +802,6 @@ Variable *VariableSelector::GenerateNewParentLocal(Block &block,
                                                    const CGContext &cg_context,
                                                    const Type *t,
                                                    const CVQualifiers *qfer) {
-  ERROR_GUARD(nullptr);
   assert(t);
   // if this is for a struct/union with volatile field(s), create a global
   // variable instead
@@ -908,7 +818,6 @@ Variable *VariableSelector::GenerateNewParentLocal(Block &block,
       (!qfer || qfer->wildcard)
           ? CVQualifiers::random_qualifiers(t, access, cg_context, true)
           : *qfer;
-  ERROR_GUARD(nullptr);
   var_qfer.restrict(access, cg_context);
   assert(var_qfer.sanity_check(t));
   string name = RandomLocalName();
@@ -938,20 +847,16 @@ void VariableSelector::GenerateParameterVariable(Function &curFunc) {
   // Add this type to our parameter list.
   const Type *t = 0;
   bool rnd = rnd_flipcoin(40);
-  ERROR_RETURN();
   if (Type::has_pointer_type() && rnd) {
     t = Type::choose_random_pointer_type();
   } else {
     t = Type::choose_random_nonvoid_nonvolatile();
   }
-  ERROR_RETURN();
   if (t->eType == eTypeDesc::eSimple)
     assert(t->simple_type != eSimpleType::eVoid);
 
   CVQualifiers qfer = CVQualifiers::random_qualifiers(t);
-  ERROR_RETURN();
   Variable *param = new_variable(RandomParamName(), t, 0, &qfer);
-  ERROR_RETURN();
   curFunc.param.push_back(param);
 }
 
@@ -960,7 +865,6 @@ Variable *VariableSelector::SelectParentLocal(
     Effect::Access access, const CGContext &cg_context, const Type *type,
     const CVQualifiers *qfer, eMatchType mt,
     const vector<const Variable *> &invalid_vars) {
-  DEPTH_GUARD_BY_TYPE_RETURN(dtSelectParentLocal, nullptr);
   // Select from the local variables of the parent OR any of its block stack.
   Function &parent = *cg_context.get_current_func();
   if (parent.stack.empty()) {
@@ -971,21 +875,12 @@ Variable *VariableSelector::SelectParentLocal(
   }
 
   unsigned int index = rnd_upto(parent.stack.size());
-  ERROR_GUARD(nullptr);
   Block *block = parent.stack[index];
 
   // Should be "generate new block local"...
   const Type *t = nullptr;
   if (block->local_vars.empty()) {
-    if (CGOptions::expand_struct()) {
-      Variable *var = VariableSelector::eager_create_local_struct(
-          *block, access, cg_context, type, qfer, mt, invalid_vars);
-      ERROR_GUARD(nullptr);
-      if (var)
-        return var;
-    }
     const Type *t = Type::random_type_from_type(type, true, false);
-    ERROR_GUARD(nullptr);
     return GenerateNewParentLocal(*block, access, cg_context, t, qfer);
   }
 
@@ -993,21 +888,11 @@ Variable *VariableSelector::SelectParentLocal(
     t = get_int_type();
   } else {
     t = Type::random_type_from_type(type, true, false);
-    ERROR_GUARD(nullptr);
   }
 
   Variable *var = choose_var(block->local_vars, access, cg_context, t, qfer, mt,
                              invalid_vars);
-  ERROR_GUARD(nullptr);
   if (var == 0) {
-#if 0
-		if (CGOptions::expand_struct()) {
-			var = VariableSelector::eager_create_local_struct(*block, access, cg_context, type, qfer, mt, invalid_vars);
-			ERROR_GUARD(nullptr);
-			if (var)
-				return var;
-		}
-#endif
     var = GenerateNewParentLocal(*block, access, cg_context, t, qfer);
   }
   return var;
@@ -1024,7 +909,6 @@ VariableSelectionProbability(eVariableScope upper = eVariableScope::MAX_VAR_SCOP
   VariableSelector::InitScopeTable();
   do {
     int i = rnd_upto(100, filter);
-    ERROR_GUARD(eVariableScope::MAX_VAR_SCOPE);
     eVariableScope scope = VariableSelector::scopeTable_->get_value(i);
     if (scope < upper) {
       return scope;
@@ -1036,7 +920,6 @@ VariableSelectionProbability(eVariableScope upper = eVariableScope::MAX_VAR_SCOP
 // --------------------------------------------------------------
 static eVariableScope VariableCreationProbability(void) {
   bool flag = CGOptions::global_variables() && rnd_flipcoin(10);
-  ERROR_GUARD(eVariableScope::MAX_VAR_SCOPE);
   if (flag) // 10% chance to create new global var
     return eVariableScope::eGlobal;
   else
@@ -1053,7 +936,6 @@ Variable *VariableSelector::SelectParentParam(
     return SelectParentLocal(access, cg_context, type, qfer, mt, invalid_vars);
   Variable *var = choose_var(parent.param, access, cg_context, type, qfer, mt,
                              invalid_vars);
-  ERROR_GUARD(nullptr);
   return var ? var
              : SelectParentLocal(access, cg_context, type, qfer, mt,
                                  invalid_vars);
@@ -1064,41 +946,19 @@ Variable *VariableSelector::GenerateNewVariable(Effect::Access access,
                                                 const CGContext &cg_context,
                                                 const Type *type,
                                                 const CVQualifiers *qfer) {
-  DEPTH_GUARD_BY_TYPE_RETURN(dtGenerateNewVariable, nullptr);
   Variable *var = 0;
   Function &func = *cg_context.get_current_func();
   eVariableScope scope = VariableCreationProbability();
-  ERROR_GUARD(nullptr);
   switch (scope) {
   case eVariableScope::eGlobal: {
-    DEPTH_GUARD_BY_TYPE_RETURN(dtGenerateNewGlobal, nullptr);
-    // TODO: it's ugly. For dfs_exhaustive mode, we've generate the first
-    // variable by SelectGlobal. To reduce the redundant code, we don't
-    // re-generate the first variable there.
-    if (!CGOptions::is_random() && GlobalList.empty()) {
-      Error::set_error(ERROR);
-      return nullptr;
-    }
     const Type *t = Type::random_type_from_type(type);
-    ERROR_GUARD(nullptr);
     var = GenerateNewGlobal(access, cg_context, t, qfer);
     break;
   }
   case eVariableScope::eParentLocal: {
-    DEPTH_GUARD_BY_DEPTH_RETURN(
-        static_cast<int>(dType::dtGenerateNewParentLocal), nullptr);
     unsigned int index = rnd_upto(func.stack.size());
-    ERROR_GUARD(nullptr);
 
-    // TODO: it's ugly. For dfs_exhaustive mode, we've generate the first
-    // variable by SelectGlobal. To reduce the redundant code, we don't
-    // re-generate the first variable there.
-    if (!CGOptions::is_random() && (*(func.stack[index])).local_vars.empty()) {
-      Error::set_error(ERROR);
-      return nullptr;
-    }
     const Type *t = Type::random_type_from_type(type, true, false);
-    ERROR_GUARD(nullptr);
     var = GenerateNewParentLocal(*(func.stack[index]), access, cg_context, t,
                                  qfer);
     break;
@@ -1106,7 +966,6 @@ Variable *VariableSelector::GenerateNewVariable(Effect::Access access,
   default:
     break;
   }
-  ERROR_GUARD(nullptr);
   var_created = true;
   return var;
 }
@@ -1141,7 +1000,6 @@ Variable *VariableSelector::SelectLoopCtrlVar(
   }
   Variable *var = choose_var(vars, Effect::Access::WRITE, cg_context, type, 0,
                              eMatchType::eConvert, invalid_vars, true);
-  ERROR_GUARD(nullptr);
   if (var == nullptr) {
     if (CGOptions::global_variables()) {
       var = GenerateNewGlobal(Effect::Access::WRITE, cg_context, type, 0);
@@ -1161,13 +1019,10 @@ Variable *VariableSelector::select(Effect::Access access,
                                    const Type *type, const CVQualifiers *qfer,
                                    const vector<const Variable *> &invalid_vars,
                                    eMatchType mt, eVariableScope scope) {
-  DEPTH_GUARD_BY_TYPE_RETURN_WITH_FLAG(dtSelectVariable,
-                                       static_cast<int>(scope), nullptr);
   VariableSelectFilter filter(cg_context);
   if (scope == eVariableScope::MAX_VAR_SCOPE) {
     scope = VariableSelectionProbability(scope, &filter);
   }
-  ERROR_GUARD(nullptr);
   Variable *var = 0;
   var_created = false;
 
@@ -1189,13 +1044,10 @@ Variable *VariableSelector::select(Effect::Access access,
     // Must decide where to put the new variable (global or parent
     // local)?
     var = GenerateNewVariable(access, cg_context, type, qfer);
-    if (CGOptions::expand_struct())
-      Error::set_error(ERROR);
     break;
   case eVariableScope::MAX_VAR_SCOPE:
     assert(0);
   }
-  ERROR_GUARD(nullptr);
   if (var && !cg_context.get_effect_context().is_side_effect_free()) {
     assert(!var->is_volatile());
   }
@@ -1252,44 +1104,18 @@ Variable *VariableSelector::select_deref_pointer(
             //: qfer->indirect_qualifiers(-1);
             : qfer->random_add_qualifiers(
                   !cg_context.get_effect_context().is_side_effect_free());
-    ERROR_GUARD(nullptr);
     ptr_qfer.accept_stricter = false;
     if (access == Effect::Access::WRITE) {
       ptr_qfer.set_const(false, 1);
     }
     if (ptr_qfer.is_volatile()) {
-      if (CGOptions::expand_struct()) {
-        var = VariableSelector::eager_create_global_struct(
-            access, cg_context, ptr_type, &ptr_qfer, eMatchType::eDereference,
-            invalid_vars);
-        ERROR_GUARD(nullptr);
-        if (var)
-          return var;
-        else {
-          Error::set_error(ERROR);
-          return nullptr;
-        }
-      }
       var = GenerateNewGlobal(access, cg_context, ptr_type, &ptr_qfer);
     } else {
       Block *block = cg_context.get_current_block();
-      if (CGOptions::expand_struct()) {
-        Variable *var = VariableSelector::eager_create_local_struct(
-            *block, access, cg_context, ptr_type, &ptr_qfer,
-            eMatchType::eDereference, invalid_vars);
-        ERROR_GUARD(nullptr);
-        if (var)
-          return var;
-        else {
-          Error::set_error(ERROR);
-          return nullptr;
-        }
-      }
       var = GenerateNewParentLocal(*block, access, cg_context, ptr_type,
                                    &ptr_qfer);
     }
   }
-  ERROR_GUARD(nullptr);
   return var;
 }
 
@@ -1301,7 +1127,6 @@ ArrayVariable *VariableSelector::create_array_and_itemize(
     const Expression *init, const CVQualifiers *qfer) {
   ArrayVariable *av = ArrayVariable::CreateArrayVariable(
       cg_context, blk, name, t, init, qfer, nullptr);
-  ERROR_GUARD(nullptr);
   AllVars.push_back(av);
   return av->itemize();
 }
@@ -1313,7 +1138,6 @@ ArrayVariable *VariableSelector::create_array_and_itemize(
 ArrayVariable *
 VariableSelector::create_random_array(const CGContext &cg_context) {
   const bool as_global = CGOptions::global_variables() && rnd_flipcoin(25);
-  ERROR_GUARD(nullptr);
   string name;
   Block *blk = 0;
   Function *func = cg_context.get_current_func();
@@ -1322,7 +1146,6 @@ VariableSelector::create_random_array(const CGContext &cg_context) {
   } else {
     name = RandomLocalName();
     const size_t index = rnd_upto(func->stack.size());
-    ERROR_GUARD(nullptr);
     blk = func->stack[index];
     blk = expand_block_for_goto(blk, cg_context);
   }
@@ -1331,7 +1154,6 @@ VariableSelector::create_random_array(const CGContext &cg_context) {
     // don't make life complicated, restrict local variables to non-volatile
     type = as_global ? Type::choose_random_nonvoid()
                      : Type::choose_random_nonvoid_nonvolatile();
-    ERROR_GUARD(nullptr);
   } while (type->is_const_struct_union() || !cg_context.accept_type(type));
   CVQualifiers qfer;
   qfer.add_qualifiers(false, false);
@@ -1388,7 +1210,6 @@ ArrayVariable *VariableSelector::select_array(const CGContext &cg_context) {
   if (len == 1)
     return array_vars[0];
   size_t index = rnd_upto(len);
-  ERROR_GUARD(nullptr);
   return array_vars[index];
 }
 

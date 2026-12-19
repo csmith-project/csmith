@@ -354,7 +354,8 @@ void Probabilities::set_single_name_maps() {
   set_single_name("scalar_field_in_full_bitfields_struct_prob",
                   ProbName::pScalarFieldInFullBitFieldsProb);
 
-  // for single field in exhaustive mode
+  // Unused. Kept because removing it would reject existing probability
+  // configuration files and change --random-random output for a given seed.
   set_single_name("exhaustive_bitfield_prob", ProbName::pExhaustiveBitFieldsProb);
 
   // for signed flag of struct/union fields.

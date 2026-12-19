@@ -81,10 +81,6 @@ public:
 
   virtual const Type &get_type(void) const override;
 
-  virtual bool compatible(const Expression *exp) const override;
-
-  virtual bool compatible(const Variable *v) const override;
-
   virtual bool use_var(const Variable *v) const override { return v == &var; }
 
   virtual void Output(std::ostream &) const override;

@@ -34,10 +34,7 @@
 #include "CGContext.h"
 #include "CGOptions.h"
 #include "Common.h"
-#include "CompatibleChecker.h"
 #include "Constant.h"
-#include "DepthSpec.h"
-#include "Error.h"
 #include "Expression.h"
 #include "ExpressionFuncall.h"
 #include "ExpressionVariable.h"
@@ -145,7 +142,6 @@ StatementAssign *StatementAssign::make_random(CGContext &cg_context,
       return nullptr;
 
     e = Expression::make_random(rhs_cg_context, type, qf);
-    ERROR_GUARD_AND_DEL1(nullptr, e);
     if (!qf) {
       qfer = e->get_qualifiers();
       // lhs should not has "const" qualifier
@@ -165,7 +161,6 @@ StatementAssign *StatementAssign::make_random(CGContext &cg_context,
       qfer.set_volatile(false);
   } else {
     e = Expression::make_random(rhs_cg_context, type, qf);
-    ERROR_GUARD_AND_DEL1(nullptr, e);
     if (!qf) {
       qfer = e->get_qualifiers();
       // lhs should not has "const" qualifier
@@ -201,7 +196,6 @@ StatementAssign *StatementAssign::make_random(CGContext &cg_context,
 
   if (qf)
     CGOptions::match_exact_qualifiers(prev_flag); // restore flag
-  ERROR_GUARD_AND_DEL2(nullptr, e, lhs);
 
   // typecast, if needed.
   e->check_and_set_cast(type);
@@ -215,18 +209,9 @@ StatementAssign *StatementAssign::make_random(CGContext &cg_context,
     op = eAssignOps::eSimpleAssign;
   }
 
-  if (CompatibleChecker::compatible_check(e, lhs)) {
-    Error::set_error(COMPATIBLE_CHECK_ERROR);
-    delete e;
-    delete lhs;
-    return nullptr;
-  }
-
   cg_context.merge_param_context(lhs_cg_context, true);
-  ERROR_GUARD_AND_DEL2(nullptr, e, lhs);
   StatementAssign *stmt_assign =
       make_possible_compound_assign(cg_context, type, *lhs, op, *e);
-  ERROR_GUARD_AND_DEL2(nullptr, e, lhs);
   return stmt_assign;
 }
 
@@ -259,7 +244,6 @@ StatementAssign *StatementAssign::make_possible_compound_assign(
     } else {
       local_fs = SafeOpFlags::make_random_binary(
           type, &(l.get_type()), &(l.get_type()), SafeOpKind::sOpAssign, bop);
-      ERROR_GUARD(nullptr);
       fi = FunctionInvocationBinary::CreateFunctionInvocationBinary(
           cg_context, bop, local_fs);
       tmp1 = dynamic_cast<FunctionInvocationBinary *>(fi)->get_tmp_var1();
@@ -295,7 +279,6 @@ StatementAssign *StatementAssign::make_possible_compound_assign(
 
       tmp1 = blk->create_new_tmp_var(type1);
       tmp2 = blk->create_new_tmp_var(type2);
-      ERROR_GUARD(nullptr);
     }
   }
   StatementAssign *sa = new StatementAssign(cg_context.get_current_block(), l,

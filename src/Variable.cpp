@@ -55,7 +55,6 @@
 #include "Common.h"
 #include "Constant.h"
 #include "Effect.h"
-#include "Error.h"
 #include "ExpressionVariable.h"
 #include "Fact.h"
 #include "FactMgr.h"
@@ -394,11 +393,9 @@ Variable *Variable::CreateVariable(const std::string &name, const Type *type,
     top = top->field_var_of;
   var->init = (top->type->eType == eTypeDesc::eUnion) ? 0 : Constant::make_random(type);
 
-  ERROR_GUARD_AND_DEL1(nullptr, var);
   if (type->is_aggregate()) {
     var->create_field_vars(type);
   }
-  ERROR_GUARD_AND_DEL1(nullptr, var);
   return var;
 }
 
@@ -417,7 +414,6 @@ Variable *Variable::CreateVariable(const std::string &name, const Type *type,
   if (type->is_aggregate()) {
     var->create_field_vars(type);
   }
-  ERROR_GUARD_AND_DEL1(nullptr, var);
   return var;
 }
 
@@ -677,12 +673,7 @@ void Variable::OutputDecl(std::ostream &out) const {
 }
 
 std::string Variable::get_actual_name() const {
-  std::string s = name;
-
-  if (is_global())
-    return get_prefixed_name(s);
-  else
-    return s;
+  return name;
 }
 
 // --------------------------------------------------------------
@@ -873,17 +864,6 @@ void OutputVariableDeclList(const vector<Variable *> &var, std::ostream &out,
     out << ";";
     outputln(out);
   }
-}
-
-bool Variable::compatible(const Variable *v) const {
-  if (is_volatile() || v->is_volatile())
-    return false;
-  else if (this == v)
-    return true;
-  else if (CGOptions::expand_struct())
-    return (!v->is_field_var() && !is_field_var());
-  else
-    return false;
 }
 
 void Variable::hash(std::ostream &out) const {

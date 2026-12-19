@@ -40,7 +40,6 @@
 
 #include "CGContext.h"
 #include "CGOptions.h"
-#include "Error.h"
 #include "StringUtils.h"
 #include "Type.h"
 #include "Variable.h"
@@ -226,9 +225,7 @@ static string GenerateRandomConstantInRange(const Type *type, int bound) {
   if (type->simple_type == eSimpleType::eInt) {
     int b = static_cast<int>(pow(2, static_cast<double>(bound) / 2));
     int num = pure_rnd_upto(b);
-    ERROR_GUARD("");
     bool flag = pure_rnd_flipcoin(50);
-    ERROR_GUARD("");
     if (flag)
       oss << num;
     else
@@ -238,7 +235,6 @@ static string GenerateRandomConstantInRange(const Type *type, int bound) {
     if (b < 0)
       b = INT_MAX;
     int num = pure_rnd_upto(b);
-    ERROR_GUARD("");
     oss << num;
   } else {
     assert(0);
@@ -262,14 +258,12 @@ static string GenerateRandomStructConstant(const Type *type) {
       if (bound == 0)
         continue;
       string v = GenerateRandomConstantInRange(type->fields[i], bound);
-      ERROR_GUARD("");
       if (i > 0) {
         value += ",";
       }
       value += v;
     } else {
       string v = GenerateRandomConstant(type->fields[i]);
-      ERROR_GUARD("");
       if (i > 0) {
         value += ",";
       }
@@ -299,10 +293,8 @@ static string GenerateRandomConstant(const Type *type) {
     v = "0";
   } else if (type->eType == eTypeDesc::eStruct) {
     v = GenerateRandomStructConstant(type);
-    ERROR_GUARD("");
   } else if (type->eType == eTypeDesc::eUnion) {
     v = GenerateRandomUnionConstant(type);
-    ERROR_GUARD("");
   }
   // the only possible constant for a pointer is "0"
   else if (type->eType == eTypeDesc::ePointer) {
@@ -312,13 +304,10 @@ static string GenerateRandomConstant(const Type *type) {
     assert(st != eSimpleType::eVoid);
     // assert((eType >= 0) && (eType <= MAX_SIMPLE_TYPES));
     if (pure_rnd_flipcoin(50)) {
-      ERROR_GUARD("");
       int num = 0;
       if (pure_rnd_flipcoin(50)) {
-        ERROR_GUARD("");
         num = pure_rnd_upto(3) - 1;
       } else {
-        ERROR_GUARD("");
         num = pure_rnd_upto(20) - 10;
       }
       // don't use negative number for unsigned type, as this causes
@@ -422,20 +411,17 @@ static string GenerateRandomConstant(const Type *type) {
  */
 Constant *Constant::make_random(const Type *type) {
   string v = GenerateRandomConstant(type);
-  ERROR_GUARD(nullptr);
   return new Constant(type, v);
 }
 
 Constant *Constant::make_random_upto(unsigned int limit) {
   ostringstream oss;
   oss << rnd_upto(limit);
-  ERROR_GUARD(nullptr);
   return new Constant(&Type::get_simple_type(eSimpleType::eUInt), oss.str());
 }
 
 Constant *Constant::make_random_nonzero(const Type *type) {
   string v = GenerateRandomConstant(type);
-  ERROR_GUARD(nullptr);
   while (StringUtils::str2int(v) == 0) {
     v = GenerateRandomConstant(type);
   }
@@ -456,7 +442,6 @@ Constant *Constant::make_int(int v) {
 #endif
 
   const Type &int_type = Type::get_simple_type(eSimpleType::eInt);
-  ERROR_GUARD(nullptr);
 
 #if 0
 		// Initialize our cache of small-number constants.
@@ -483,19 +468,6 @@ Constant *Constant::make_int(int v) {
   string s =
       CGOptions::mark_mutable_const() ? ("(" + oss.str() + ")") : oss.str();
   return new Constant(&int_type, s);
-}
-
-bool Constant::compatible(const Variable *v) const {
-  assert(v);
-  if (CGOptions::expand_struct())
-    return true;
-  // return !v->is_field_var();
-  return false;
-}
-
-bool Constant::compatible(const Expression *exp) const {
-  assert(exp);
-  return false;
 }
 
 bool Constant::less_than(int num) const {

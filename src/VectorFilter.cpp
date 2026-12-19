@@ -56,9 +56,6 @@ VectorFilter::~VectorFilter(void) {
 }
 
 bool VectorFilter::filter(int v) const {
-  if (!this->valid_filter())
-    return false;
-
   v = lookup(v);
   bool re = std::find(vs_.begin(), vs_.end(), static_cast<unsigned int>(v)) !=
             vs_.end();
@@ -77,7 +74,7 @@ int VectorFilter::get_max_prob(void) const {
 }
 
 int VectorFilter::lookup(int v) const {
-  if (!this->valid_filter() || ptable == nullptr)
+  if (ptable == nullptr)
     return v;
   return v = ptable->rnd_num_to_key(v);
 }

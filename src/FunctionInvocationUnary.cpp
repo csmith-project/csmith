@@ -131,15 +131,6 @@ const Type &FunctionInvocationUnary::get_type(void) const {
   return Type::get_simple_type(eSimpleType::eInt);
 }
 
-/*
- *
- */
-bool FunctionInvocationUnary::compatible(const Variable *v) const {
-  if (!param_value.empty())
-    return param_value[0]->compatible(v);
-  return false;
-}
-
 /* do some constant folding */
 bool FunctionInvocationUnary::equals(int num) const {
   assert(!param_value.empty());

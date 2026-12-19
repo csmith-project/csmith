@@ -36,8 +36,6 @@
 #include "Bookkeeper.h"
 #include "CGContext.h"
 #include "CGOptions.h"
-#include "DepthSpec.h"
-#include "Error.h"
 #include "Fact.h"
 #include "FactMgr.h"
 #include "FactPointTo.h"
@@ -56,7 +54,6 @@ ExpressionVariable *ExpressionVariable::make_random(CGContext &cg_context,
                                                     const CVQualifiers *qfer,
                                                     bool as_param,
                                                     bool as_return) {
-  DEPTH_GUARD_BY_TYPE_RETURN(dtExpressionVariable, nullptr);
   Function *curr_func = cg_context.get_current_func();
   FactMgr *fm = get_fact_mgr_for_func(curr_func);
   vector<const Variable *> dummy;
@@ -75,7 +72,6 @@ ExpressionVariable *ExpressionVariable::make_random(CGContext &cg_context,
       var = VariableSelector::select(Effect::Access::READ, cg_context, type, qfer,
                                      dummy, eMatchType::eFlexible);
     }
-    ERROR_GUARD(nullptr);
     if (!var)
       continue;
     if (!type->is_float() && var->type->is_float())
@@ -255,27 +251,6 @@ bool ExpressionVariable::visit_facts(vector<const Fact *> &inputs,
                                " with ExpressionVariable. reason invalid read");
     return valid;
   }
-}
-
-/*
- *
- */
-bool ExpressionVariable::compatible(const Expression *exp) const {
-  assert(exp);
-
-  // if (!(exp->term_type == eTermType::eVariable))
-  // return false;
-
-  return exp->compatible(&var);
-}
-
-/*
- *
- */
-bool ExpressionVariable::compatible(const Variable *v) const {
-  assert(v);
-
-  return this->var.compatible(v);
 }
 
 ///////////////////////////////////////////////////////////////////////////////

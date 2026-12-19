@@ -50,7 +50,6 @@
 #include "Block.h"
 #include "CGContext.h"
 #include "Common.h"
-#include "Error.h"
 #include "Expression.h"
 #include "ExpressionFuncall.h"
 #include "ExpressionVariable.h"
@@ -256,7 +255,6 @@ bool FunctionInvocationUser::build_invocation(Function *target,
     // to avoid too much function invocations as parameters
     Expression *p =
         Expression::make_random_param(param_cg_context, v->type, &v->qfer);
-    ERROR_GUARD(false);
     // typecast, if needed.
     p->check_and_set_cast(v->type);
     param_value.push_back(p);

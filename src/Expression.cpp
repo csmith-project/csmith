@@ -46,15 +46,12 @@
 #include "CVQualifiers.h"
 #include "Common.h"
 #include "Constant.h" // temporary; don't want to depend on subclass!
-#include "DepthSpec.h"
 #include "Effect.h"
-#include "Error.h"
 #include "ExpressionAssign.h"
 #include "ExpressionComma.h"
 #include "ExpressionFuncall.h"  // temporary; don't want to depend on subclass!
 #include "ExpressionVariable.h" // temporary; don't want to depend on subclass!
 #include "Function.h"
-#include "PartialExpander.h"
 #include "ProbabilityTable.h"
 #include "Variable.h"
 #include "VectorFilter.h"
@@ -101,13 +98,9 @@ void Expression::InitProbabilityTables() {
  *
  */
 static eTermType ExpressionTypeProbability(const VectorFilter *filter) {
-  if (PartialExpander::direct_expand_check(eStatementType::eInvoke))
-    return eTermType::eFunction;
-
   assert(filter);
 
   int i = rnd_upto(filter->get_max_prob(), filter);
-  ERROR_GUARD(MAX_TERM_TYPES);
   return (eTermType)(filter->lookup(i));
 }
 
@@ -141,8 +134,6 @@ void Expression::indented_output(std::ostream &out, int indent) const {
 Expression *Expression::make_random(CGContext &cg_context, const Type *type,
                                     const CVQualifiers *qfer, bool no_func,
                                     bool no_const, eTermType tt) {
-  DEPTH_GUARD_BY_TYPE_RETURN_WITH_FLAG(dtExpression,
-                                       static_cast<int>(tt), nullptr);
   Expression *e = 0;
   if (type == nullptr) {
     do {
@@ -179,8 +170,6 @@ Expression *Expression::make_random(CGContext &cg_context, const Type *type,
     tt = ExpressionTypeProbability(&filter);
   }
 
-  ERROR_GUARD(nullptr);
-
   switch (tt) {
   case eTermType::eConstant:
     if (type->eType == eTypeDesc::eSimple)
@@ -214,7 +203,6 @@ Expression *Expression::make_random(CGContext &cg_context, const Type *type,
        e->get_invoke()->invoke_type == eInvocationType::eFuncCall)) {
     cg_context.expr_depth++;
   }
-  ERROR_GUARD(nullptr);
   return e;
 }
 
@@ -239,8 +227,6 @@ Expression *Expression::make_random_param(CGContext &cg_context,
                                           const Type *type,
                                           const CVQualifiers *qfer,
                                           eTermType tt) {
-  DEPTH_GUARD_BY_TYPE_RETURN_WITH_FLAG(dtExpressionRandomParam,
-                                       static_cast<int>(tt), nullptr);
   Expression *e = 0;
   assert(type);
   // if a term type is provided, no need to choose random term type
@@ -260,8 +246,6 @@ Expression *Expression::make_random_param(CGContext &cg_context,
     }
     tt = ExpressionTypeProbability(&filter);
   }
-
-  ERROR_GUARD(nullptr);
 
   switch (tt) {
   case eTermType::eConstant:
@@ -290,7 +274,6 @@ Expression *Expression::make_random_param(CGContext &cg_context,
        e->get_invoke()->invoke_type == eInvocationType::eFuncCall)) {
     cg_context.expr_depth++;
   }
-  ERROR_GUARD(nullptr);
   return e;
 }
 

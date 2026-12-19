@@ -46,8 +46,6 @@ public:
 
   virtual void initialize() override;
 
-  virtual std::string get_count_prefix(const std::string &name) override;
-
 private:
   int argc_;
 

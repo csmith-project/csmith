@@ -76,10 +76,6 @@ public:
 
   virtual bool has_uncertain_call_recursive(void) const override;
 
-  virtual bool compatible(const Variable *) const override;
-
-  virtual bool compatible(const Expression *) const override;
-
   virtual bool use_var(const Variable *v) const override;
 
   virtual bool equals(int num) const override { return invoke.equals(num); }

@@ -73,10 +73,6 @@ public:
 
   const Variable *get_var(void) const { return &var; };
 
-  bool compatible(const Variable *v) const override ;
-
-  bool compatible(const Expression *c) const override ;
-
   bool visit_indices(vector<const Fact *> &inputs, CGContext &cg_context) const;
   //
   virtual std::vector<const ExpressionVariable *>

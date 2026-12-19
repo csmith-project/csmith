@@ -144,18 +144,6 @@ private:
 
   static ArrayVariable *create_random_array(const CGContext &cg_context);
 
-  static Variable *
-  eager_create_global_struct(Effect::Access access, const CGContext &cg_context,
-                             const Type *type, const CVQualifiers *qfer,
-                             eMatchType mt,
-                             const vector<const Variable *> &invalid_vars);
-
-  static Variable *
-  eager_create_local_struct(Block &block, Effect::Access access,
-                            const CGContext &cg_context, const Type *type,
-                            const CVQualifiers *qfer, eMatchType mt,
-                            const vector<const Variable *> &invalid_vars);
-
   static Variable *SelectGlobal(Effect::Access access,
                                 const CGContext &cg_context, const Type *type,
                                 const CVQualifiers *qfer, eMatchType mt,

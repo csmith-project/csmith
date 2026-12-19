@@ -67,8 +67,6 @@ public:
 
   virtual FunctionInvocation *clone() const override;
 
-  virtual bool compatible(const Variable *) const override { return false; }
-
   virtual const Type &get_type(void) const override;
 
   virtual void Output(std::ostream &) const override;

@@ -61,12 +61,9 @@
 #include "Attribute.h"
 #include "Block.h" // temporary; don't want to depend on subclases!
 #include "CFGEdge.h"
-#include "DepthSpec.h"
-#include "Error.h"
 #include "Fact.h"
 #include "FactMgr.h"
 #include "OutputMgr.h"
-#include "PartialExpander.h"
 #include "ProbabilityTable.h"
 #include "StatementArrayOp.h"
 #include "StatementAssign.h" // temporary; don't want to depend on subclases!
@@ -150,14 +147,7 @@ eStatementType Statement::number_to_type(unsigned int value) {
 bool StatementFilter::filter(int value) const {
   assert(value != -1);
 
-  if (!this->valid_filter())
-    return false;
-
   eStatementType type = Statement::number_to_type(value);
-
-  // If expand_check returns false, we filter out v.
-  if (!PartialExpander::expand_check(type))
-    return true;
 
   const Type *return_type = cg_context_.get_current_func()->return_type;
   bool no_return =
@@ -229,7 +219,6 @@ this case)
 
 static eStatementType StatementProbability(const StatementFilter *filter) {
   int value = rnd_upto(100, filter);
-  ERROR_GUARD(MAX_STATEMENT_TYPE);
   assert(value != -1);
   assert(value >= 0 && value < 100);
   return Statement::number_to_type(value);
@@ -240,8 +229,6 @@ int Statement::sid = 0;
  *
  */
 Statement *Statement::make_random(CGContext &cg_context, eStatementType t) {
-  DEPTH_GUARD_BY_TYPE_RETURN_WITH_FLAG(dtStatement, static_cast<int>(t),
-                                       nullptr);
   // Should initialize table first
   Statement::InitProbabilityTable();
 
@@ -258,7 +245,6 @@ Statement *Statement::make_random(CGContext &cg_context, eStatementType t) {
   if (t == MAX_STATEMENT_TYPE) {
     StatementFilter filter(cg_context);
     t = StatementProbability(&filter);
-    ERROR_GUARD(nullptr);
   }
   FactMgr *fm = get_fact_mgr(&cg_context);
   FactVec pre_facts = fm->global_facts;
@@ -307,7 +293,6 @@ Statement *Statement::make_random(CGContext &cg_context, eStatementType t) {
     break;
   }
 
-  ERROR_GUARD(nullptr);
   if (is_compound(t)) {
     cg_context.blk_depth--;
   }

@@ -157,8 +157,6 @@ public:
 
   virtual const Type &get_type(void) const = 0;
 
-  virtual bool compatible(const Variable *) const { return false; }
-
   virtual bool is_0_or_1(void) const { return false; }
 
   virtual bool equals(int /*num*/) const { return false; }

@@ -165,7 +165,6 @@ inline unsigned int MoreStructUnionTypeProb();
 inline unsigned int BitFieldsCreationProb();
 inline unsigned int BitFieldInNormalStructProb();
 inline unsigned int ScalarFieldInFullBitFieldsProb();
-inline unsigned int ExhaustiveBitFieldsProb();
 inline unsigned int BitFieldsSignedProb();
 inline unsigned int SafeOpsSignedProb();
 inline unsigned int SelectDerefPointerProb();
@@ -443,10 +442,6 @@ inline unsigned int BitFieldInNormalStructProb() {
 
 inline unsigned int ScalarFieldInFullBitFieldsProb() {
   return Probabilities::get_prob(ProbName::pScalarFieldInFullBitFieldsProb);
-}
-
-inline unsigned int ExhaustiveBitFieldsProb() {
-  return Probabilities::get_prob(ProbName::pExhaustiveBitFieldsProb);
 }
 
 inline unsigned int BitFieldsSignedProb() {

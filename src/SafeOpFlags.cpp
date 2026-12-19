@@ -35,8 +35,6 @@
 #include <vector>
 
 #include "CGOptions.h"
-#include "DepthSpec.h"
-#include "Error.h"
 #include "Probabilities.h"
 #include "SafeOpFlags.h"
 #include "random.h"
@@ -171,8 +169,6 @@ SafeOpFlags *SafeOpFlags::make_random_binary(const Type *rv_type,
                                              const Type *op2_type,
                                              SafeOpKind op_kind,
                                              eBinaryOps bop) {
-  DEPTH_GUARD_BY_TYPE_RETURN_WITH_FLAG(dtSafeOpFlags,
-                                       static_cast<int>(op_kind), nullptr);
   SafeOpFlags *flags = new SafeOpFlags();
   assert("new SafeOpFlags fail!");
   bool rv_is_float = return_float_type(rv_type, op1_type, op2_type, bop);
@@ -187,14 +183,12 @@ SafeOpFlags *SafeOpFlags::make_random_binary(const Type *rv_type,
   } else {
     flags->op1_ = rnd_flipcoin(SafeOpsSignedProb());
   }
-  ERROR_GUARD_AND_DEL1(nullptr, flags);
 
   if (op_kind == SafeOpKind::sOpBinary) {
     if (rv_is_float)
       flags->op2_ = true;
     else
       flags->op2_ = rnd_flipcoin(SafeOpsSignedProb());
-    ERROR_GUARD_AND_DEL1(nullptr, flags);
   } else {
     flags->op2_ = flags->op1_;
   }

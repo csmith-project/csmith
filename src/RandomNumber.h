@@ -51,16 +51,7 @@ public:
 
   static AbsRndNumGenerator *GetRndNumGenerator(void);
 
-  // Return the previous impl
-  static RNDNUM_GENERATOR SwitchRndNumGenerator(RNDNUM_GENERATOR rImpl);
-
   static void doFinalization();
-
-  std::string get_prefixed_name(const std::string &name);
-
-  std::string &trace_depth();
-
-  void get_sequence(std::string &sequence);
 
   // Probably it's not a good idea to define those functions with default
   // arguments. It would have potential problem to be misused. I defined them in

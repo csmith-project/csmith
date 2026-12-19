@@ -54,8 +54,6 @@ public:
 
   virtual const Type &get_type(void) const override;
 
-  virtual bool compatible(const Variable *v) const override;
-
   virtual void Output(std::ostream &) const override;
 
   virtual void indented_output(std::ostream &out, int indent) const override;
