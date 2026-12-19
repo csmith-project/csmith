@@ -54,10 +54,6 @@ public:
 
   static std::string int2str(int i);
 
-  static INT64 str2longlong(const std::string &s);
-
-  static std::string longlong2str(INT64 i);
-
   static char first_nonspace_char(const std::string &s);
 
   static size_t find_any_char(const string &s, size_t pos,
@@ -73,9 +69,6 @@ public:
                                const string &sep_chars);
 
   static void chop(string &str);
-
-  static void breakup_assigns(const string &assigns, vector<string> &vars,
-                              vector<string> &values);
 
 private:
   StringUtils();

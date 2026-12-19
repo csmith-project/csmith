@@ -504,12 +504,6 @@ bool Variable::is_argument(void) const {
   return (name.find("p_") == 0);
 }
 
-// --------------------------------------------------------------
-bool Variable::is_tmp_var(void) const {
-  // JYTODO: need stronger criteria?
-  return (name.find("t") == 0);
-}
-
 bool Variable::is_const(void) const { return is_const_after_deref(0); }
 
 bool Variable::is_volatile(void) const { return is_volatile_after_deref(0); }
@@ -609,14 +603,6 @@ const Variable *Variable::get_collective(void) const {
   } else {
     return this;
   }
-}
-
-const Variable *Variable::get_named_var(void) const {
-  const Variable *v = this;
-  while (v->field_var_of) {
-    v = v->field_var_of;
-  }
-  return v->get_collective();
 }
 
 const ArrayVariable *Variable::get_array(string &field) const {
@@ -944,52 +930,6 @@ std::string Variable::to_string(void) const {
   return ret;
 }
 
-int Variable::output_runtime_value(ostream &out, const string &prefix,
-                                   const string &suffix, int indent,
-                                   bool multi_lines) const {
-  string directive = type->printf_directive();
-  // for field of struct arrays, create an itemized variable for each member and
-  // output the printf individually JYTODO: if all members are the same value,
-  // consolidate into one printf?
-  if (is_virtual()) {
-    ostringstream oss;
-    assert(!is_field_var());
-    // var must be a virtual array, duplicate the directive for all members
-    const ArrayVariable *av = static_cast<const ArrayVariable *>(this);
-    for (int k = av->get_sizes().size() - 1; k >= 0; k--) {
-      int len = av->get_sizes()[k];
-      oss.str("");
-      oss << "{";
-      for (int j = 0; j < len; j++) {
-        oss << directive;
-        if (j < len - 1) {
-          oss << ", ";
-        }
-      }
-      oss << "}";
-      directive = oss.str();
-    }
-  }
-
-  output_tab(out, indent);
-  if (multi_lines) {
-    out << "printf(\"" << prefix << "\");" << endl;
-    output_tab(out, indent);
-    out << "printf(\"" << directive << suffix << "\", " << to_string() << ");";
-  } else {
-    out << "printf(\"";
-    out << prefix;
-    // distinguish signed and unsigned integers (unnecessary?)
-    out << directive;
-    // out << oss.str();
-    out << suffix;
-    out << "\", ";
-    out << to_string();
-    out << ");";
-  }
-  return 0;
-}
-
 int Variable::output_volatile_fprintf(ostream &out, int indent,
                                       const string &name,
                                       const string &sizeof_string,
@@ -1180,29 +1120,6 @@ int Variable::output_value_dump(ostream &out, const string &prefix,
     }
   }
   return 0;
-}
-
-const Variable *Variable::match_var_name(const string &vname) const {
-  // for simple variables
-  if (name == vname) {
-    return this;
-  }
-  // for array variables
-  if (isArray || is_array_field()) {
-    ostringstream oss;
-    Output(oss);
-    if (oss.str() == vname) {
-      return this;
-    }
-  }
-  // for struct variables
-  for (size_t i = 0; i < field_vars.size(); i++) {
-    const Variable *v = field_vars[i]->match_var_name(vname);
-    if (v) {
-      return v;
-    }
-  }
-  return nullptr;
 }
 
 void Variable::find_pointer_fields(vector<const Variable *> &ptr_fields) const {

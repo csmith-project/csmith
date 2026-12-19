@@ -169,34 +169,6 @@ std::string StringUtils::int2str(int i) {
   return oss.str();
 }
 
-INT64
-StringUtils::str2longlong(const std::string &s) {
-  INT64 i = 0;
-  if (s.find("0x") == 0) {
-    for (size_t j = 2; j < s.length(); j++) {
-      int v = 0;
-      if (s[j] >= '0' && s[j] <= '9') {
-        v = s[j] - '0';
-      } else if (s[j] >= 'A' && s[j] <= 'F') {
-        v = 10 + s[j] - 'A';
-      } else {
-        break;
-      }
-      i = i * 16 + v;
-    }
-  } else {
-    stringstream ss(s);
-    ss >> i;
-  }
-  return i;
-}
-
-std::string StringUtils::longlong2str(INT64 i) {
-  ostringstream oss;
-  oss << i;
-  return oss.str();
-}
-
 void StringUtils::chop(string &str) {
   size_t p = str.find_first_not_of(" \t");
   str.erase(0, p);
@@ -204,26 +176,6 @@ void StringUtils::chop(string &str) {
   p = str.find_last_not_of(" \t");
   if (string::npos != p) {
     str.erase(p + 1);
-  }
-}
-
-/*
- * parse the assignment string into variable-value pairs
- */
-void StringUtils::breakup_assigns(const string &assigns, vector<string> &vars,
-                                  vector<string> &values) {
-  vector<string> tmp_strs;
-  StringUtils::split_string(assigns, tmp_strs, ';');
-
-  string short_assigns;
-  for (size_t i = 0; i < tmp_strs.size(); i++) {
-    vector<string> pair;
-    StringUtils::split_string(tmp_strs[i], pair, '=');
-    assert(pair.size() == 2);
-    StringUtils::chop(pair[0]);
-    StringUtils::chop(pair[1]);
-    vars.push_back(pair[0]);
-    values.push_back(pair[1]);
   }
 }
 

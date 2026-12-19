@@ -113,11 +113,6 @@ DEFINE_GETTER_SETTER_BOOL(coverage_test)
 DEFINE_GETTER_SETTER_INT(coverage_test_size)
 DEFINE_GETTER_SETTER_BOOL(packed_struct)
 DEFINE_GETTER_SETTER_BOOL(bitfields)
-DEFINE_GETTER_SETTER_STRING_REF(delta_monitor)
-DEFINE_GETTER_SETTER_STRING_REF(delta_output)
-DEFINE_GETTER_SETTER_STRING_REF(go_delta)
-DEFINE_GETTER_SETTER_STRING_REF(delta_input)
-DEFINE_GETTER_SETTER_BOOL(no_delta_reduction)
 DEFINE_GETTER_SETTER_BOOL(math64)
 DEFINE_GETTER_SETTER_BOOL(inline_function)
 DEFINE_GETTER_SETTER_BOOL(math_notmp)
@@ -361,16 +356,6 @@ std::string CGOptions::conflict_msg_ = "";
 
 const std::string &CGOptions::conflict_msg(void) { return conflict_msg_; }
 
-bool CGOptions::has_delta_conflict() {
-  if (!CGOptions::delta_monitor().empty() && !CGOptions::go_delta().empty()) {
-    conflict_msg_ = "you cannot specify --delta-monitor and \
-			--go-delta monitor at the same time. --go-delta \
-			will invoke the corresponding delta monitor implicitly.";
-    return true;
-  }
-  return false;
-}
-
 bool CGOptions::has_extension_conflict() {
   int count = 0;
   if (CGOptions::klee())
@@ -400,9 +385,6 @@ bool CGOptions::allow_int64() {
 
 bool CGOptions::has_conflict(void) {
   if (CGOptions::has_extension_conflict())
-    return true;
-
-  if (CGOptions::has_delta_conflict())
     return true;
 
   if ((CGOptions::inline_function_prob() < 0) ||

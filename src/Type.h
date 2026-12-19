@@ -248,7 +248,6 @@ public:
   void Output(std::ostream &) const;
   std::string printf_directive(void) const;
   static Type *find_pointer_type(const Type *t, bool add);
-  static Type *find_type(const Type *t);
 
   // private:
   eTypeDesc eType;

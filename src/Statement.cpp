@@ -453,25 +453,6 @@ int Statement::find_edges_in(vector<const CFGEdge *> &edges, bool post_dest,
 }
 
 /*
- * return the label if this statement is the destination of a "goto" statement
- */
-std::string Statement::find_jump_label(void) const {
-  if (func != 0) {
-    FactMgr *fm = get_fact_mgr_for_func(func);
-    assert(fm);
-    for (size_t i = 0; i < fm->cfg_edges.size(); i++) {
-      const CFGEdge *e = fm->cfg_edges[i];
-      if (e->dest == this && e->src->eType == eStatementType::eGoto) {
-        const StatementGoto *sg = dynamic_cast<const StatementGoto *>(e->src);
-        assert(sg);
-        return sg->label;
-      }
-    }
-  }
-  return "";
-}
-
-/*
  * find all "goto" statements that jumps to this statement
  */
 int Statement::find_jump_sources(
@@ -688,45 +669,6 @@ bool Statement::contains_stmt(const Statement *s) const {
   return false;
 }
 
-int Statement::find_contained_labels(vector<string> &labels) const {
-  string label = find_jump_label();
-  if (label != "") {
-    labels.push_back(label);
-  }
-
-  vector<const Block *> blks;
-  get_blocks(blks);
-  for (size_t i = 0; i < blks.size(); i++) {
-    for (size_t j = 0; j < blks[i]->stms.size(); j++) {
-      const Statement *s = blks[i]->stms[j];
-      s->find_contained_labels(labels);
-    }
-  }
-  return labels.size();
-}
-
-/*
- * find all the functions directly called in this statement
- */
-const FunctionInvocation *Statement::get_direct_invocation(void) const {
-  if (eType == eStatementType::eAssign) {
-    const Expression *e =
-        static_cast<const StatementAssign *>(this)->get_expr();
-    if (e->term_type == eTermType::eFunction) {
-      return static_cast<const ExpressionFuncall *>(e)->get_invoke();
-    }
-  } else if (eType == eStatementType::eInvoke) {
-    return static_cast<const StatementExpr *>(this)->get_invoke();
-  } else if (eType == eStatementType::eIfElse) {
-    const StatementIf *si = static_cast<const StatementIf *>(this);
-    const Expression *e = si->get_test();
-    if (e->term_type == eTermType::eFunction) {
-      return static_cast<const ExpressionFuncall *>(e)->get_invoke();
-    }
-  }
-  return nullptr;
-}
-
 /*
  * find all the function calls in this statement
  */
@@ -896,7 +838,6 @@ int Statement::pre_output(std::ostream &out, FactMgr * /* fm */,
     //	gotos[j]->output_skipped_var_inits(out, indent);
     // }
   }
-  // compute checksum and output, for Yang's delta
   output_hash(out, indent);
   return 0;
 }

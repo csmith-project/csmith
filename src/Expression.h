@@ -159,7 +159,6 @@ public:
   void output_cast(std::ostream &out) const;
 
   eTermType term_type;
-  int expr_id;
 
   const Type *cast_type;
 

@@ -77,7 +77,8 @@ ExpressionVariable *ExpressionVariable::make_random(CGContext &cg_context,
     if (!type->is_float() && var->type->is_float())
       continue;
     // forbid a parameter to take the address of an argument
-    // this is to simplify the path shortcutting delta
+    // (originally to simplify the now-removed reducer; kept because lifting
+    // the restriction would change the generated programs)
     if (as_param && var->is_argument() &&
         var->type->is_dereferenced_from(type)) {
       continue;

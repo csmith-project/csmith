@@ -133,7 +133,6 @@ public:
   static vector<Variable *> find_all_visible_vars(const Block *b);
   static void get_all_local_vars(const Block *b,
                                  vector<const Variable *> &vars);
-  static const Variable *find_var_by_name(const string &name);
 
 private:
   static ArrayVariable *create_array_and_itemize(Block *blk, const string &name,

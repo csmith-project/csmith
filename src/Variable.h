@@ -90,7 +90,6 @@ public:
     return is_global() || is_visible_local(blk);
   }
   bool is_argument(void) const;
-  bool is_tmp_var(void) const;
   bool is_const(void) const;
   bool is_volatile(void) const;
   bool is_access_once(void) const { return isAccessOnce; }
@@ -125,8 +124,6 @@ public:
   virtual std::string get_actual_name() const;
   std::string to_string(void) const;
 
-  const Variable *get_named_var(void) const;
-  const Variable *match_var_name(const string &vname) const;
   virtual void hash(std::ostream &out) const;
   virtual const Variable *get_collective(void) const;
   virtual const ArrayVariable *get_array(string &field) const;
@@ -137,9 +134,6 @@ public:
   ///////////////////////////////////////////////////////////////////////
 
   virtual void Output(std::ostream &) const;
-  int output_runtime_value(ostream &out, const string &prefix,
-                           const string &suffix, int indent,
-                           bool multi_lines = false) const;
   int output_addressable_name(ostream &out, int indent) const;
   int output_volatile_address(ostream &out, int indent, const string &fp_string,
                               vector<string> &seen_names) const;

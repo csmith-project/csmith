@@ -404,15 +404,6 @@ const Type *Type::get_type_from_string(const string &type_string) {
  *************************************************************/
 const Type *get_int_type() { return &Type::get_simple_type(eSimpleType::eInt); }
 
-Type *Type::find_type(const Type *t) {
-  for (size_t i = 0; i < AllTypes.size(); i++) {
-    if (AllTypes[i] == t) {
-      return AllTypes[i];
-    }
-  }
-  return 0;
-}
-
 // ---------------------------------------------------------------------
 /* find the pointer type to the given type in existing types,
  * return 0 if not found

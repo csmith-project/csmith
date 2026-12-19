@@ -174,7 +174,6 @@ void OutputFunctions(std::ostream &out);
 const std::vector<Function *> &get_all_functions(void);
 FactMgr *get_fact_mgr_for_func(const Function *func);
 FactMgr *get_fact_mgr(const CGContext *cg);
-const Function *find_function_by_name(const string &name);
 int find_function_in_set(const vector<const Function *> &set,
                          const Function *f);
 const Block *find_blk_for_var(const Variable *v);

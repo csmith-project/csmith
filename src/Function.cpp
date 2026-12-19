@@ -140,15 +140,6 @@ FactMgr *get_fact_mgr(const CGContext *cg) {
   return get_fact_mgr_for_func(cg->get_current_func());
 }
 
-const Function *find_function_by_name(const string &name) {
-  for (size_t i = 0; i < FuncList.size(); i++) {
-    if (FuncList[i]->name == name) {
-      return FuncList[i];
-    }
-  }
-  return nullptr;
-}
-
 int find_function_in_set(const vector<const Function *> &set,
                          const Function *f) {
   for (size_t i = 0; i < set.size(); i++) {

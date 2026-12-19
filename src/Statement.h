@@ -108,8 +108,6 @@ public:
   void
   get_called_funcs(std::vector<const FunctionInvocationUser *> &funcs) const;
 
-  const FunctionInvocation *get_direct_invocation(void) const;
-
   virtual bool visit_facts(vector<const Fact *> & /*inputs*/,
                            CGContext & /*cg_context*/) const {
     return true;
@@ -133,8 +131,6 @@ public:
                        const vector<int> &stmt_types) const;
 
   bool contains_stmt(const Statement *s) const;
-
-  int find_contained_labels(vector<string> &labels) const;
 
   bool contains_unfixed_goto(void) const;
 
@@ -176,7 +172,6 @@ public:
   virtual void
   get_exprs(std::vector<const Expression *> & /* exps */) const = 0;
 
-  std::string find_jump_label(void) const;
   int find_jump_sources(std::vector<const StatementGoto *> &gotos) const;
 
   void set_accumulated_effect_after_block(Effect &eff, const Block *b,

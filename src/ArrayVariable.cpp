@@ -405,7 +405,6 @@ bool ArrayVariable::is_visible_local(const Block *blk) const {
 }
 
 bool ArrayVariable::no_loop_initializer(void) const {
-  // don't use loop initializer if we are doing test case reduction
   // can not use loop initializer if either array member are structs, or they
   // are constants, or it has > 1 initial values
   return type->eType == eTypeDesc::eStruct || type->eType == eTypeDesc::eUnion || is_const() ||

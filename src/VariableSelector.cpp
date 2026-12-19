@@ -1346,16 +1346,6 @@ Variable *VariableSelector::make_dummy_static_variable(const string &name) {
   return var;
 }
 
-const Variable *VariableSelector::find_var_by_name(const string &name) {
-  for (size_t i = 0; i < AllVars.size(); i++) {
-    const Variable *v = AllVars[i]->match_var_name(name);
-    if (v) {
-      return v;
-    }
-  }
-  return nullptr;
-}
-
 /*
  *
  */

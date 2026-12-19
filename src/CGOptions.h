@@ -176,21 +176,6 @@ public:
   static bool bitfields(void);
   static bool bitfields(bool p);
 
-  static std::string delta_monitor(void);
-  static std::string delta_monitor(const std::string &p);
-
-  static std::string delta_output(void);
-  static std::string delta_output(const std::string &p);
-
-  static std::string go_delta(void);
-  static std::string go_delta(const std::string &p);
-
-  static std::string delta_input(void);
-  static std::string delta_input(const std::string &p);
-
-  static bool no_delta_reduction(void);
-  static bool no_delta_reduction(bool p);
-
   static bool math_notmp(void);
   static bool math_notmp(bool p);
 
@@ -447,8 +432,6 @@ private:
 
   static void set_default_builtin_kinds();
 
-  static bool has_delta_conflict();
-
   static bool has_extension_conflict();
 
   static void parse_string_options(const string &vname, vector<std::string> &v);
@@ -494,11 +477,6 @@ private:
   static int coverage_test_size_;
   static bool packed_struct_;
   static bool bitfields_;
-  static std::string delta_monitor_;
-  static std::string delta_output_;
-  static std::string go_delta_;
-  static std::string delta_input_;
-  static bool no_delta_reduction_;
   static bool math64_;
   static bool inline_function_;
   static bool math_notmp_;

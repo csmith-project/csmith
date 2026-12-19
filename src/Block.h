@@ -142,7 +142,6 @@ private:
   Block &operator=(const Block &b) = delete;
 };
 
-Block *find_block_by_id(int blk_id);
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // BLOCK_H

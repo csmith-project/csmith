@@ -64,20 +64,6 @@
 using namespace std;
 
 ///////////////////////////////////////////////////////////////////////////////
-Block *find_block_by_id(int blk_id) {
-  const vector<Function *> &funcs = get_all_functions();
-  for (size_t i = 0; i < funcs.size(); i++) {
-    Function *const f = funcs[i];
-    if (f->is_builtin)
-      continue;
-    for (size_t j = 0; j < f->blocks.size(); j++) {
-      if (f->blocks[j]->stm_id == blk_id) {
-        return f->blocks[j];
-      }
-    }
-  }
-  return nullptr;
-}
 
 /*
  *

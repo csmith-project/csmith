@@ -57,8 +57,6 @@
 #include "VectorFilter.h"
 #include "random.h"
 
-int eid = 0;
-
 DistributionTable Expression::exprTable_;
 DistributionTable Expression::paramTable_;
 
@@ -281,7 +279,7 @@ Expression *Expression::make_random_param(CGContext &cg_context,
  *
  */
 Expression::Expression(eTermType e)
-    : term_type(e), expr_id(eid++), cast_type(nullptr) {
+    : term_type(e), cast_type(nullptr) {
   // Nothing to do.
 }
 
