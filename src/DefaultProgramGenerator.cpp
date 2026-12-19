@@ -29,16 +29,15 @@
 
 #include <config.h>
 
-#include "AbsRndNumGenerator.h"
 #include "CGOptions.h"
 #include "DefaultOutputMgr.h"
 #include "DefaultProgramGenerator.h"
 #include "ExtensionMgr.h"
 #include "Finalization.h"
 #include "Function.h"
-#include "RandomNumber.h"
 #include "SafeOpFlags.h"
 #include "Type.h"
+#include "random.h"
 #include <cassert>
 #include <sstream>
 
@@ -52,7 +51,7 @@ DefaultProgramGenerator::~DefaultProgramGenerator() {
 }
 
 void DefaultProgramGenerator::initialize() {
-  RandomNumber::CreateInstance(RNDNUM_GENERATOR::rDefaultRndNumGenerator, seed_);
+  seed_random(seed_);
   output_mgr_ = DefaultOutputMgr::CreateInstance();
   assert(output_mgr_);
 

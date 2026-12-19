@@ -36,20 +36,21 @@
 
 class Filter;
 
-// Old stuff.
+// Seed the generator. Must be called before any other function here.
+void seed_random(unsigned long seed);
+
 std::string RandomHexDigits(int num);
 std::string RandomDigits(int num);
 
-// New stuff.
-unsigned int rnd_upto(const unsigned int n, const Filter *f = nullptr,
-                      const std::string *where = nullptr);
-bool rnd_flipcoin(const unsigned int p, const Filter *f = nullptr,
-                  const std::string *where = nullptr);
-// historical aliases for rnd_upto/rnd_flipcoin; pure_rnd_upto also accepts n == 0
-unsigned int pure_rnd_upto(const unsigned int n, const Filter *f = nullptr,
-                           const std::string *where = nullptr);
-bool pure_rnd_flipcoin(const unsigned int p, const Filter *f = nullptr,
-                       const std::string *where = nullptr);
+// Return a random number in the range 0..(n-1) that is not rejected by f.
+// n must not be 0.
+unsigned int rnd_upto(const unsigned int n, const Filter *f = nullptr);
+
+// Return true p% of the time.
+bool rnd_flipcoin(const unsigned int p, const Filter *f = nullptr);
+
+// Like rnd_upto, but returns 0 (without consuming randomness) when n is 0.
+unsigned int rnd_upto_or_zero(const unsigned int n);
 
 #if 0
 // Deprecated

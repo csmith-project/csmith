@@ -80,7 +80,7 @@ FunctionInvocation *FunctionInvocation::make_random(bool is_std_func,
   // If we are looking for a program-defined function, try to find one.
   if (!is_std_func) {
     Function *callee = nullptr;
-    if (pure_rnd_flipcoin(50)) {
+    if (rnd_flipcoin(50)) {
       callee =
           Function::choose_func(get_all_functions(), cg_context, type, qfer);
     }

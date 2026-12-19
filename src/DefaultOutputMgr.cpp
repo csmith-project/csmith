@@ -144,7 +144,7 @@ void DefaultOutputMgr::RandomOutputVarDefs() {
   vector<Variable *> *globals = VariableSelector::GetGlobalVariables();
   size_t size = outs.size();
   for (auto i = globals->begin(); i != globals->end(); ++i) {
-    int index = pure_rnd_upto(size);
+    int index = rnd_upto_or_zero(size);
     ostream *out = outs[index];
     (*i)->OutputDef(*out, 0);
   }
@@ -156,7 +156,7 @@ void DefaultOutputMgr::RandomOutputFuncDefs() {
   for (auto i = funcs.begin(); i != funcs.end(); ++i) {
     if ((*i)->is_builtin)
       continue;
-    int index = pure_rnd_upto(size);
+    int index = rnd_upto_or_zero(size);
     (*i)->Output(*outs[index]);
   }
 }

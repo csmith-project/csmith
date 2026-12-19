@@ -40,7 +40,6 @@ typedef std::vector<int> intvec;
 
 std::string gensym(const char *basename);
 std::string gensym(const std::string &basename);
-void reset_gensym();
 std::vector<intvec> permute(intvec in);
 int expand_within_ranges(const std::vector<unsigned int> &,
                          std::vector<intvec> &out);

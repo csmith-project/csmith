@@ -28,7 +28,6 @@
 // POSSIBILITY OF SUCH DAMAGE.
 
 // random.cpp --- utilities for random choice
-// 		  Now it's just a wrapper to RandomNumber interface.
 
 #include <config.h>
 
@@ -36,41 +35,67 @@
 #include <cstdlib>
 
 #include "Filter.h"
-#include "RandomNumber.h"
 #include "random.h"
 
+#ifndef HAVE_LRAND48
+extern "C" {
+extern void srand48(long seed);
+extern long lrand48(void);
+}
+#endif
+
+void seed_random(unsigned long seed) {
+#ifdef HAVE_SRAND48_DETERMINISTIC
+  // OpenBSD requires a special call to activate the standard,
+  // deterministic behavior of `lrand48'.
+  srand48_deterministic(seed);
+#else
+  srand48(seed);
+#endif
+}
+
+static unsigned long genrand(void) { return lrand48(); }
+
 std::string RandomHexDigits(int num) {
-  RandomNumber *rnd = RandomNumber::GetInstance();
-  return rnd->RandomHexDigits(num);
+  std::string str;
+  while (num--) {
+    str += "0123456789ABCDEF"[genrand() % 16];
+  }
+  return str;
 }
 
 std::string RandomDigits(int num) {
-  RandomNumber *rnd = RandomNumber::GetInstance();
-  return rnd->RandomDigits(num);
+  std::string str;
+  while (num--) {
+    str += "0123456789"[genrand() % 10];
+  }
+  return str;
 }
 
-unsigned int rnd_upto(const unsigned int n, const Filter *f,
-                      const std::string *where) {
-  RandomNumber *rnd = RandomNumber::GetInstance();
-  return rnd->rnd_upto(n, f, where);
+unsigned int rnd_upto(const unsigned int n, const Filter *f) {
+  unsigned int v = genrand() % n;
+  if (f) {
+    while (f->filter(v)) {
+      v = genrand() % n;
+    }
+  }
+  return v;
 }
 
-bool rnd_flipcoin(const unsigned int p, const Filter *f,
-                  const std::string *where) {
-  RandomNumber *rnd = RandomNumber::GetInstance();
-  return rnd->rnd_flipcoin(p, f, where);
+bool rnd_flipcoin(const unsigned int p, const Filter *f) {
+  assert(p <= 100);
+  if (f) {
+    if (f->filter(0)) {
+      return true;
+    } else if (f->filter(1)) {
+      return false;
+    }
+  }
+  return (genrand() % 100) < p;
 }
 
-unsigned int pure_rnd_upto(const unsigned int n, const Filter *f,
-                           const std::string *where) {
-  if (n == 0)
-    return 0; // not a random choice, but we still need to handle it though
-  return rnd_upto(n, f, where);
-}
-
-bool pure_rnd_flipcoin(const unsigned int n, const Filter *f,
-                       const std::string *where) {
-  return rnd_flipcoin(n, f, where);
+unsigned int rnd_upto_or_zero(const unsigned int n) {
+  return n == 0 ? 0 : rnd_upto(n);
 }
 
 ///////////////////////////////////////////////////////////////////////////////

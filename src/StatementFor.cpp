@@ -68,16 +68,16 @@ static void make_random_loop_control(int &init, int &limit, int &incr,
   // We don't have to put error guards here because we are trying
   // to get pure random numbers, and in this case, we cannot get
   // errors
-  init = pure_rnd_flipcoin(50) ? 0 : (pure_rnd_upto(60) - 30);
-  limit = iv_signed ? (pure_rnd_upto(60) - 30) : (pure_rnd_upto(60) + 1);
+  init = rnd_flipcoin(50) ? 0 : (rnd_upto(60) - 30);
+  limit = iv_signed ? (rnd_upto(60) - 30) : (rnd_upto(60) + 1);
 
   eBinaryOps t_ops[] = {eBinaryOps::eCmpLt, eBinaryOps::eCmpLe, eBinaryOps::eCmpGt, eBinaryOps::eCmpGe, eBinaryOps::eCmpEq, eBinaryOps::eCmpNe};
-  test_op = t_ops[pure_rnd_upto(sizeof(t_ops) / sizeof(*t_ops))];
+  test_op = t_ops[rnd_upto(sizeof(t_ops) / sizeof(*t_ops))];
 
-  if (pure_rnd_flipcoin(50)) {
+  if (rnd_flipcoin(50)) {
     // Do `+=' or `-=' by an increment between 0 and 9 inclusive.
     // make sure the limit can be reached without wrap-around
-    incr = pure_rnd_upto(10);
+    incr = rnd_upto(10);
     // avoid an infinite loop due to inexact division, e.g,
     // init = 0, limit = 3, step = 2, test_op = eBinaryOps::eCmpNe
     if (test_op == eBinaryOps::eCmpNe && incr > 1)
@@ -97,9 +97,9 @@ static void make_random_loop_control(int &init, int &limit, int &incr,
     // Do `++' or `--', pre- or post-.
     // make sure the limit can be reached without wrap-around
     if ((limit < init) || ((limit == init) && (test_op == eBinaryOps::eCmpGe))) {
-      incr_op = pure_rnd_flipcoin(50) ? eAssignOps::ePreDecr : eAssignOps::ePostDecr;
+      incr_op = rnd_flipcoin(50) ? eAssignOps::ePreDecr : eAssignOps::ePostDecr;
     } else {
-      incr_op = pure_rnd_flipcoin(50) ? eAssignOps::ePreIncr : eAssignOps::ePostIncr;
+      incr_op = rnd_flipcoin(50) ? eAssignOps::ePreIncr : eAssignOps::ePostIncr;
     }
     if (((incr_op == eAssignOps::ePreIncr) && !CGOptions::pre_incr_operator()) ||
         ((incr_op == eAssignOps::ePostIncr) && !CGOptions::post_incr_operator())) {
@@ -124,27 +124,27 @@ static unsigned int make_random_array_control(unsigned int bound, int &init,
                                               eAssignOps &incr_op,
                                               bool is_signed) {
   // choose either increment or decrement
-  int oob_flipcoin = pure_rnd_flipcoin(CGOptions::array_oob_prob());
+  int oob_flipcoin = rnd_flipcoin(CGOptions::array_oob_prob());
   test_op = is_signed ? (rnd_flipcoin(50) ? eBinaryOps::eCmpLe : eBinaryOps::eCmpGe) : eBinaryOps::eCmpLe;
   if (test_op == eBinaryOps::eCmpLe) {
     init = oob_flipcoin            ? -1000
-           : pure_rnd_flipcoin(50) ? 0
-                                   : pure_rnd_upto(bound / 2);
+           : rnd_flipcoin(50) ? 0
+                                   : rnd_upto_or_zero(bound / 2);
     // increment, start near index 0
     limit = bound;
     incr_op = eAssignOps::eAddAssign;
-    incr = pure_rnd_flipcoin(50) ? 1 : pure_rnd_upto(bound / 4);
+    incr = rnd_flipcoin(50) ? 1 : rnd_upto_or_zero(bound / 4);
     if (incr == 0)
       incr = 1;
     bound = ((bound - init) / incr) * incr + init;
   } else {
     // decrement, start near last index
-    init = pure_rnd_flipcoin(50) ? (bound) : (bound - pure_rnd_upto(bound / 2));
+    init = rnd_flipcoin(50) ? (bound) : (bound - rnd_upto_or_zero(bound / 2));
     limit = oob_flipcoin            ? -1000
-            : pure_rnd_flipcoin(50) ? 0
-                                    : pure_rnd_upto(bound / 2);
+            : rnd_flipcoin(50) ? 0
+                                    : rnd_upto_or_zero(bound / 2);
     incr_op = eAssignOps::eSubAssign;
-    incr = pure_rnd_flipcoin(50) ? 1 : pure_rnd_upto(bound / 4);
+    incr = rnd_flipcoin(50) ? 1 : rnd_upto_or_zero(bound / 4);
     if (incr == 0)
       incr = 1;
     bound = init;
@@ -161,7 +161,7 @@ const Variable *StatementFor::make_iteration(CGContext &cg_context,
                                              unsigned int &bound) {
   FactMgr *fm = get_fact_mgr(&cg_context);
   assert(fm);
-  Block *blk = cg_context.get_current_block();
+  [[maybe_unused]] Block *blk = cg_context.get_current_block();
   assert(blk);
 
   // save a copy of facts env and context
@@ -180,7 +180,7 @@ const Variable *StatementFor::make_iteration(CGContext &cg_context,
     }
   } while (true);
 
-  bool read = cg_context.read_indices(var, fm->global_facts);
+  [[maybe_unused]] bool read = cg_context.read_indices(var, fm->global_facts);
   assert(read);
   cg_context.write_var(var);
   cg_context.read_var(var);
@@ -228,7 +228,7 @@ const Variable *StatementFor::make_iteration(CGContext &cg_context,
 
   init = new StatementAssign(cg_context.get_current_block(), *lhs, *c_init,
                              eAssignOps::eSimpleAssign, flags1);
-  bool visited = init->visit_facts(fm->global_facts, cg_context);
+  [[maybe_unused]] bool visited = init->visit_facts(fm->global_facts, cg_context);
   assert(visited);
 
   assert(var);

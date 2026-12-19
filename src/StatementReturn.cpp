@@ -52,7 +52,7 @@ using namespace std;
 StatementReturn *StatementReturn::make_random(CGContext &cg_context) {
   Function *curr_func = cg_context.get_current_func();
   assert(curr_func);
-  FactMgr *fm = get_fact_mgr(&cg_context);
+  [[maybe_unused]] FactMgr *fm = get_fact_mgr(&cg_context);
   assert(fm);
 
   ExpressionVariable *ev = ExpressionVariable::make_random(

@@ -158,11 +158,11 @@ ArrayVariable *ArrayVariable::CreateArrayVariable(
     var->create_field_vars(type);
   }
   // create a list of alternative initial values
-  unsigned int init_num = pure_rnd_upto(total_size / 2);
+  unsigned int init_num = rnd_upto_or_zero(total_size / 2);
   if (0) { // keep the code for comparing the bug finding power with the else
            // branch
     if (type->eType == eTypeDesc::eSimple || type->eType == eTypeDesc::eStruct) {
-      unsigned int init_num = pure_rnd_upto(total_size - 1);
+      unsigned int init_num = rnd_upto_or_zero(total_size - 1);
       for (size_t i = 0; i < init_num; i++) {
         Expression *e = Constant::make_random(type);
         var->add_init_value(e);

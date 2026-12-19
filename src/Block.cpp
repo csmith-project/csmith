@@ -341,7 +341,7 @@ Statement *Block::append_return_stmt(CGContext &cg_context) {
   Statement *sr = Statement::make_random(cg_context, eStatementType::eReturn);
   stms.push_back(sr);
   fm->makeup_new_var_facts(pre_facts, fm->global_facts);
-  const bool visited = sr->visit_facts(fm->global_facts, cg_context);
+  [[maybe_unused]] const bool visited = sr->visit_facts(fm->global_facts, cg_context);
   assert(visited);
 
   fm->set_fact_in(sr, pre_facts);

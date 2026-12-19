@@ -36,7 +36,6 @@
 #include "Function.h"
 #include "FunctionInvocationUser.h"
 #include "Probabilities.h"
-#include "RandomNumber.h"
 #include "StatementGoto.h"
 #include "Type.h"
 #include "VariableSelector.h"
@@ -46,7 +45,6 @@ void Finalization::doFinalization() {
   VariableSelector::doFinalization();
   Variable::doFinalization();
   Type::doFinalization();
-  RandomNumber::doFinalization();
   FunctionInvocationUser::doFinalization();
   Probabilities::DestroyInstance();
   StatementGoto::doFinalization();

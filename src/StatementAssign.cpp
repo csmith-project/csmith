@@ -120,7 +120,7 @@ StatementAssign *StatementAssign::make_random(CGContext &cg_context,
   }
   assert(!type->is_const_struct_union());
 
-  FactMgr *fm = get_fact_mgr(&cg_context);
+  [[maybe_unused]] FactMgr *fm = get_fact_mgr(&cg_context);
   assert(fm);
   // pre-generation initializations
   Lhs *lhs = nullptr;

@@ -61,11 +61,8 @@ using namespace std;
  * of array
  */
 void StatementArrayOp::make_random_iter_ctrl(int size, int &init, int &incr) {
-  // We don't have to put error guards here because we are trying
-  // to get pure random numbers, and in this case, we cannot get
-  // errors
-  init = pure_rnd_flipcoin(50) ? 0 : pure_rnd_upto(size);
-  incr = pure_rnd_flipcoin(50) ? 1 : pure_rnd_upto(size) + 1;
+  init = rnd_flipcoin(50) ? 0 : rnd_upto_or_zero(size);
+  incr = rnd_flipcoin(50) ? 1 : rnd_upto_or_zero(size) + 1;
 }
 
 /*
@@ -123,7 +120,7 @@ StatementArrayOp::make_random_array_init(CGContext &cg_context) {
     } while (true);
     invalid_vars.push_back(cv);
     cvs.push_back(cv);
-    bool read = cg_context.read_indices(cv, fm->global_facts);
+    [[maybe_unused]] bool read = cg_context.read_indices(cv, fm->global_facts);
     assert(read);
     cg_context.write_var(cv);
     // put in induction variable list so that later indices have no write-write

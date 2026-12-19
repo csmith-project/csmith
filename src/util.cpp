@@ -48,8 +48,6 @@ using namespace std;
 
 static int gensym_count = 0;
 
-void reset_gensym() { gensym_count = 0; }
-
 /*
  *
  */

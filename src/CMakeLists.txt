@@ -49,8 +49,6 @@ set(csmith_SOURCES
   AbsExtension.h
   AbsProgramGenerator.cpp
   AbsProgramGenerator.h
-  AbsRndNumGenerator.cpp
-  AbsRndNumGenerator.h
   ArrayVariable.cpp
   ArrayVariable.h
   Attribute.cpp
@@ -78,8 +76,6 @@ set(csmith_SOURCES
   DefaultOutputMgr.h
   DefaultProgramGenerator.cpp
   DefaultProgramGenerator.h
-  DefaultRndNumGenerator.cpp
-  DefaultRndNumGenerator.h
   Effect.cpp
   Effect.h
   Expression.cpp
@@ -127,8 +123,6 @@ set(csmith_SOURCES
   Probabilities.cpp
   Probabilities.h
   ProbabilityTable.h
-  RandomNumber.cpp
-  RandomNumber.h
   RandomProgramGenerator.cpp
   SafeOpFlags.cpp
   SafeOpFlags.h

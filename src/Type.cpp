@@ -516,7 +516,7 @@ bool Type::if_union_will_have_assign_ops() {
 }
 
 const Type *Type::choose_random_struct_union_type(vector<Type *> &ok_types) {
-  size_t sz = ok_types.size();
+  [[maybe_unused]] size_t sz = ok_types.size();
   assert(sz > 0);
 
   int index = rnd_upto(ok_types.size());
@@ -680,11 +680,11 @@ void Type::make_one_union_field(vector<const Type *> &fields,
     const Type *type = nullptr;
     do {
       // 15% chance to be struct field
-      if (!struct_types.empty() && pure_rnd_flipcoin(15)) {
-        type = struct_types[pure_rnd_upto(struct_types.size())];
+      if (!struct_types.empty() && rnd_flipcoin(15)) {
+        type = struct_types[rnd_upto(struct_types.size())];
         assert(type->eType == eTypeDesc::eStruct);
       } else {
-        unsigned int i = pure_rnd_upto(ok_nonstruct_types.size());
+        unsigned int i = rnd_upto(ok_nonstruct_types.size());
         const Type *t = ok_nonstruct_types[i];
         if (t->eType == eTypeDesc::eSimple &&
             SIMPLE_TYPES_PROB_FILTER()->filter(

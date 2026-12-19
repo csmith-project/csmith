@@ -96,7 +96,7 @@ SingleProbElem::~SingleProbElem() {}
 
 int SingleProbElem::get_prob_direct() { return val_; }
 
-int SingleProbElem::get_prob(ProbName pname) {
+int SingleProbElem::get_prob([[maybe_unused]] ProbName pname) {
   // assert(val_ > 0);
   assert(pname == pname_);
   return val_;
@@ -796,7 +796,8 @@ void Probabilities::register_extra_filter(ProbName pname, Filter *filter) {
   impl->extra_filters_[pname] = filter;
 }
 
-void Probabilities::unregister_extra_filter(ProbName pname, Filter *filter) {
+void Probabilities::unregister_extra_filter(ProbName pname,
+                                            [[maybe_unused]] Filter *filter) {
   assert(filter);
   Probabilities *impl = Probabilities::GetInstance();
   assert(impl);
@@ -874,8 +875,8 @@ bool Probabilities::setup_group_probabilities(bool is_equal,
   assert(elem);
   // Used for sanity check - make sure no two probabilities are the same
   set<int> vals;
-  bool all_zero = true;
-  bool valid_max_value = false;
+  [[maybe_unused]] bool all_zero = true;
+  [[maybe_unused]] bool valid_max_value = false;
   for (size_t i = 1; i < elems.size(); i++) {
     int val = parse_single_elem(is_equal, elem, elems[i]);
     if (is_equal) {

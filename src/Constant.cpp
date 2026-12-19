@@ -184,11 +184,11 @@ GenerateRandomFloatConstant(void)
  * 0xF.FFFFFFp+99]
  */
 static string GenerateRandomFloatHexConstant(void) {
-  int exp = pure_rnd_upto(100);
+  int exp = rnd_upto(100);
   ostringstream oss;
   oss << "0x" << RandomHexDigits(1) << "." << RandomHexDigits(6) << "p";
 
-  if (pure_rnd_flipcoin(50)) {
+  if (rnd_flipcoin(50)) {
     oss << "+";
   } else {
     oss << "-";
@@ -210,7 +210,7 @@ static string GenerateSmallRandomFloatHexConstant(int num) {
   }
   oss << num << "." << RandomHexDigits(1) << "p";
 
-  if (pure_rnd_flipcoin(50)) {
+  if (rnd_flipcoin(50)) {
     oss << "+1";
   } else {
     oss << "-1";
@@ -224,8 +224,8 @@ static string GenerateRandomConstantInRange(const Type *type, int bound) {
   ostringstream oss;
   if (type->simple_type == eSimpleType::eInt) {
     int b = static_cast<int>(pow(2, static_cast<double>(bound) / 2));
-    int num = pure_rnd_upto(b);
-    bool flag = pure_rnd_flipcoin(50);
+    int num = rnd_upto_or_zero(b);
+    bool flag = rnd_flipcoin(50);
     if (flag)
       oss << num;
     else
@@ -234,7 +234,7 @@ static string GenerateRandomConstantInRange(const Type *type, int bound) {
     int b = static_cast<int>(pow(2, static_cast<double>(bound) / 2));
     if (b < 0)
       b = INT_MAX;
-    int num = pure_rnd_upto(b);
+    int num = rnd_upto_or_zero(b);
     oss << num;
   } else {
     assert(0);
@@ -303,12 +303,12 @@ static string GenerateRandomConstant(const Type *type) {
     eSimpleType st = type->simple_type;
     assert(st != eSimpleType::eVoid);
     // assert((eType >= 0) && (eType <= MAX_SIMPLE_TYPES));
-    if (pure_rnd_flipcoin(50)) {
+    if (rnd_flipcoin(50)) {
       int num = 0;
-      if (pure_rnd_flipcoin(50)) {
-        num = pure_rnd_upto(3) - 1;
+      if (rnd_flipcoin(50)) {
+        num = rnd_upto(3) - 1;
       } else {
-        num = pure_rnd_upto(20) - 10;
+        num = rnd_upto(20) - 10;
       }
       // don't use negative number for unsigned type, as this causes
       // trouble for some static analyzers

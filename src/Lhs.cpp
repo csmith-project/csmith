@@ -76,7 +76,7 @@ Lhs *Lhs::make_random(CGContext &cg_context, const Type *t,
         var = VariableSelector::select_deref_pointer(Effect::Access::WRITE, cg_context,
                                                      t, qfer, dummy);
         if (var) {
-          int deref_level =
+          [[maybe_unused]] int deref_level =
               var->type->get_indirect_level() - t->get_indirect_level();
           assert(!var->qfer.is_const_after_deref(deref_level));
         }
@@ -89,7 +89,7 @@ Lhs *Lhs::make_random(CGContext &cg_context, const Type *t,
       }
       var = VariableSelector::select(Effect::Access::WRITE, cg_context, t, &new_qfer,
                                      dummy, eMatchType::eDerefExact);
-      int deref_level =
+      [[maybe_unused]] int deref_level =
           var->type->get_indirect_level() - t->get_indirect_level();
       assert(!var->qfer.is_const_after_deref(deref_level));
     }
