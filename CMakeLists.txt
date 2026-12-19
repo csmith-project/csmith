@@ -120,10 +120,18 @@ add_definitions("-DHAVE_CONFIG_H")
 ###############################################################################
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU"
-    OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang"
+    OR CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
+  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall")
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Wno-long-long")
   set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3")
 endif()
+
+# Keep assertions enabled in every build type.  CMake's default flags for the
+# Release, RelWithDebInfo, and MinSizeRel build types define `NDEBUG'; compile
+# options come after those flags on the command line, so this undoes that.
+#
+add_compile_options(-UNDEBUG)
 
 # Locate M4, which is needed to create some of the runtime headers.
 #

@@ -183,6 +183,7 @@ add_executable(csmith
 set_target_properties(csmith PROPERTIES
   CXX_STANDARD 20
   CXX_EXTENSIONS NO
+  RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
   )
 # CXX_STANDARD_REQUIRED YES
 
