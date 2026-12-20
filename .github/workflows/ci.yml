@@ -64,15 +64,15 @@ jobs:
           -DCMAKE_C_FLAGS="${{ matrix.flags }}"
           -DCMAKE_CXX_FLAGS="${{ matrix.flags }}"
           -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
-          -DCMAKE_INSTALL_PREFIX="$PWD/install"
+          -DCMAKE_INSTALL_PREFIX="$PWD/build/install"
 
       - name: Build and install
         run: cmake --build build --parallel 4 --target install
 
       - name: Check that csmith's output is unchanged
-        run: python3 scripts/check_reference.py install/bin/csmith
+        run: python3 scripts/check_reference.py build/install/bin/csmith
 
       # Run this even if the output changed, to vet an intentional change.
       - name: Compile and run generated programs
-        if: ${{ !cancelled() && hashFiles('install/bin/csmith') != '' }}
-        run: python3 scripts/check_generated.py install/bin/csmith install/include
+        if: ${{ !cancelled() && hashFiles('build/install/bin/csmith') != '' }}
+        run: python3 scripts/check_generated.py build/install/bin/csmith build/install/include
