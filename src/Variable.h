@@ -68,15 +68,8 @@ public:
                                   const Expression *init,
                                   const CVQualifiers *qfer);
   static Variable *CreateVariable(const std::string &name, const Type *type,
-                                  bool isConst, bool isVolatile, bool isAuto,
-                                  bool isStatic, bool isRegister,
-                                  bool isBitfield,
-                                  const Variable *isFieldVarOf);
-  static Variable *CreateVariable(const std::string &name, const Type *type,
                                   const vector<bool> &isConsts,
-                                  const vector<bool> &isVolatiles, bool isAuto,
-                                  bool isStatic, bool isRegister,
-                                  bool isBitfield,
+                                  const vector<bool> &isVolatiles, bool isBitfield,
                                   const Variable *isFieldVarOf);
 
   static void doFinalization(void);
@@ -99,13 +92,12 @@ public:
   bool is_volatile_after_deref(int deref_level) const;
   bool is_packed_aggregate_field_var() const;
   bool has_field_var(const Variable *v) const;
-  bool is_field_var(void) const { return field_var_of != 0; };
-  const Variable *get_top_container(void) const;
+  bool is_field_var(void) const { return field_var_of != 0; }
   const Variable *get_container_union(void) const;
   int get_field_id(void) const;
   bool is_union_field(void) const {
     return field_var_of != 0 && field_var_of->type->eType == eTypeDesc::eUnion;
-  };
+  }
   bool is_inside_union_field(void) const {
     return is_union_field() ||
            (field_var_of && field_var_of->is_inside_union_field());
@@ -118,7 +110,6 @@ public:
   bool loose_match(const Variable *v) const;
   bool is_pointer(void) const { return type && type->eType == eTypeDesc::ePointer; }
   bool is_rv(void) const { return name.find("_rv") != string::npos; }
-  int get_seq_num(void) const;
   void find_pointer_fields(vector<const Variable *> &ptr_fields) const;
 
   virtual std::string get_actual_name() const;
@@ -127,24 +118,11 @@ public:
   virtual void hash(std::ostream &out) const;
   virtual const Variable *get_collective(void) const;
   virtual const ArrayVariable *get_array(string &field) const;
-  virtual int get_index_vars(vector<const Variable *> & /* vars */) const {
-    return 0;
-  }
 
   ///////////////////////////////////////////////////////////////////////
 
   virtual void Output(std::ostream &) const;
-  int output_addressable_name(ostream &out, int indent) const;
-  int output_volatile_address(ostream &out, int indent, const string &fp_string,
-                              vector<string> &seen_names) const;
-  int output_volatile_fprintf(ostream &out, int indent, const string &name,
-                              const string &sizeof_string,
-                              const string &fp_string) const;
-  bool is_seen_name(vector<std::string> &seen_names,
-                    const std::string &name) const;
-  bool is_valid_volatile(void) const;
   int output_value_dump(ostream &out, const string &prefix, int indent) const;
-  void OutputAddrOf(std::ostream &) const;
   void OutputForComment(std::ostream &) const;
   virtual void OutputDef(std::ostream &out, int indent) const;
   virtual void OutputDecl(std::ostream &) const;
@@ -159,11 +137,6 @@ public:
   const Type *type;
   const Expression *init;
 
-  // Storage-class specifiers.
-  const bool isAuto;
-  // bool isExtern;
-  const bool isStatic;
-  const bool isRegister;
   const bool isBitfield_; // expanded from a full-bitfield struct var
   mutable bool isAddrTaken;
   bool isAccessOnce;
@@ -186,7 +159,7 @@ private:
            bool isArray);
   Variable(const std::string &name, const Type *type,
            const vector<bool> &isConsts, const vector<bool> &isVolatiles,
-           bool isAuto, bool isStatic, bool isRegister, bool isBitfield,
+           bool isBitfield,
            const Variable *isFieldVarOf);
 
   static std::vector<const Variable *> &new_ctrl_vars(void);
@@ -205,8 +178,6 @@ void OutputArrayInitializers(const vector<Variable *> &vars, std::ostream &out,
                              int indent);
 void OutputArrayCtrlVars(const vector<const Variable *> &ctrl_vars,
                          std::ostream &out, size_t dimen, int indent);
-void OutputVolatileAddress(const vector<Variable *> &vars, std::ostream &out,
-                           int indent, const string &fp_string);
 void MapVariableList(const vector<Variable *> &var, std::ostream &out,
                      void (*func)(Variable *var, std::ostream *pOut));
 void HashVariable(Variable *var, std::ostream *pOut);
@@ -227,7 +198,6 @@ bool sub_variable_sets(const vector<const Variable *> &set1,
 void combine_variable_sets(const vector<const Variable *> &set1,
                            const vector<const Variable *> &set2,
                            vector<const Variable *> &set_all);
-void remove_field_vars(vector<const Variable *> &set);
 
 ///////////////////////////////////////////////////////////////////////////////
 

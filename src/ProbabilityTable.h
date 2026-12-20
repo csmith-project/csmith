@@ -140,11 +140,10 @@ Value ProbabilityTable<Key, Value>::get_value(Key k) const {
 class DistributionTable {
 public:
   DistributionTable() { max_prob_ = 0; }
-  ~DistributionTable() {};
+  ~DistributionTable() {}
 
   void add_entry(int key, int prob);
   int get_max(void) const { return max_prob_; }
-  int key_to_prob(int key) const;
   int rnd_num_to_key(int rnd) const;
 
 private:

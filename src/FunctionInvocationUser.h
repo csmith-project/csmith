@@ -73,9 +73,7 @@ public:
 
   virtual void indented_output(std::ostream &out, int indent) const override;
 
-  virtual bool safe_invocation() const override { return true; }
-
-  const Function *get_func(void) const { return func; };
+  const Function *get_func(void) const { return func; }
 
   bool revisit(std::vector<const Fact *> &inputs, CGContext &cg_context) const;
 
@@ -101,12 +99,6 @@ private:
 const Fact *get_return_fact_for_invocation(const FunctionInvocationUser *fiu,
                                            const Variable *var,
                                            eFactCategory cat);
-
-void calls_to_funcs(const vector<const FunctionInvocationUser *> &calls,
-                    vector<const Function *> &funcs);
-void calls_to_funcs_recursive(
-    const vector<const FunctionInvocationUser *> &calls,
-    vector<const Function *> &funcs);
 
 ///////////////////////////////////////////////////////////////////////////////
 

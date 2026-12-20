@@ -49,25 +49,6 @@ const Effect Effect::empty_effect;
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- * Stuff that so badly wants to be rewritten using decent STL containers and
- * algorithms.
- */
-static bool non_empty_intersection(const vector<const Variable *> &va,
-                                   const vector<const Variable *> &vb) {
-  vector<const Variable *>::size_type va_len = va.size();
-  vector<const Variable *>::size_type vb_len = vb.size();
-
-  for (vector<const Variable *>::size_type i = 0; i < va_len; ++i) {
-    for (vector<const Variable *>::size_type j = 0; j < vb_len; ++j) {
-      if (va[i]->match(vb[j]) || vb[j]->match(va[i])) {
-        return true;
-      }
-    }
-  }
-  return false;
-}
-
 ///////////////////////////////////////////////////////////////////////////////
 
 /*
@@ -138,11 +119,9 @@ void Effect::write_var(const Variable *v) {
   if (!is_written(v)) {
     write_vars.push_back(v);
   }
-  // pure = pure;
   // TODO: not quite correct below ---
   // --- but I think we want "side_effect_free" to mean "volatile_free".
   side_effect_free &= (!v->is_volatile() && !v->is_access_once());
-  // side_effect_free = false;
 }
 
 void Effect::write_var_set(const std::vector<const Variable *> &vars) {
@@ -166,14 +145,12 @@ void Effect::add_effect(const Effect &e, bool include_lhs_effects) {
 
   len = e.read_vars.size();
   for (vector<const Variable *>::size_type i = 0; i < len; ++i) {
-    // this->read_var(e.read_vars[i]);
     if (!is_read(e.read_vars[i])) {
       this->read_vars.push_back(e.read_vars[i]);
     }
   }
   len = e.write_vars.size();
   for (vector<const Variable *>::size_type i = 0; i < len; ++i) {
-    // this->write_var(e.write_vars[i]);
     if (!is_written(e.write_vars[i])) {
       this->write_vars.push_back(e.write_vars[i]);
     }
@@ -292,44 +269,6 @@ bool Effect::is_read(const Variable *v) const {
 /*
  *
  */
-bool Effect::is_read(const string &vname) const {
-  const vector<Variable *>::size_type len = read_vars.size();
-
-  for (vector<Variable *>::size_type i = 0; i < len; ++i) {
-    const string &rname = read_vars[i]->name;
-    size_t pos;
-    if (rname == vname) {
-      return true;
-    }
-    // match name of a struct field with struct
-    if (vname.find(".") != string::npos) {
-      string tmp = vname;
-      do {
-        pos = tmp.find_last_of(".");
-        tmp = tmp.substr(0, pos);
-        if (tmp == rname) {
-          return true;
-        }
-      } while (pos != string::npos);
-    }
-    // match name of a struct with struct field
-    if (rname.find(".") != string::npos) {
-      string tmp = rname;
-      do {
-        pos = tmp.find_last_of(".");
-        tmp = tmp.substr(0, pos);
-        if (tmp == vname) {
-          return true;
-        }
-      } while (pos != string::npos);
-    }
-  }
-  return false;
-}
-
-/*
- *
- */
 bool Effect::is_written(const Variable *v) const {
   const vector<Variable *>::size_type len = write_vars.size();
 
@@ -341,44 +280,6 @@ bool Effect::is_written(const Variable *v) const {
   // if we write a struct/union, presumingly all the fields are written too
   if (v->field_var_of) {
     return is_written(v->field_var_of);
-  }
-  return false;
-}
-
-/*
- *
- */
-bool Effect::is_written(const string &vname) const {
-  const vector<Variable *>::size_type len = write_vars.size();
-
-  for (vector<Variable *>::size_type i = 0; i < len; ++i) {
-    const string &wname = write_vars[i]->name;
-    size_t pos;
-    if (wname == vname) {
-      return true;
-    }
-    // match name of a struct field with struct
-    if (vname.find(".") != string::npos) {
-      string tmp = vname;
-      do {
-        pos = tmp.find_last_of(".");
-        tmp = tmp.substr(0, pos);
-        if (tmp == wname) {
-          return true;
-        }
-      } while (pos != string::npos);
-    }
-    // match name of a struct with struct field
-    if (wname.find(".") != string::npos) {
-      string tmp = wname;
-      do {
-        pos = tmp.find_last_of(".");
-        tmp = tmp.substr(0, pos);
-        if (tmp == vname) {
-          return true;
-        }
-      } while (pos != string::npos);
-    }
   }
   return false;
 }
@@ -451,46 +352,6 @@ bool Effect::is_written_partially(const Variable *v) const {
 }
 
 /*
- * consolidate the read/write set
- */
-void Effect::consolidate(void) {
-  size_t len = read_vars.size();
-  for (size_t i = 0; i < len; i++) {
-    const Variable *tmp = read_vars[i];
-    if (tmp->is_field_var() && is_read(tmp->field_var_of)) {
-      read_vars.erase(read_vars.begin() + i);
-      i--;
-      len--;
-    }
-  }
-  len = write_vars.size();
-  for (size_t i = 0; i < len; i++) {
-    const Variable *tmp = write_vars[i];
-    if (tmp->is_field_var() && is_written(tmp->field_var_of)) {
-      write_vars.erase(write_vars.begin() + i);
-      i--;
-      len--;
-    }
-  }
-}
-
-/*
- *
- */
-bool Effect::has_race_with(const Effect &e) const {
-  return (non_empty_intersection(this->read_vars, e.write_vars) ||
-          non_empty_intersection(this->write_vars, e.read_vars) ||
-          non_empty_intersection(this->write_vars, e.write_vars));
-}
-
-/*
- *
- */
-bool Effect::is_empty(void) const {
-  return read_vars.size() == 0 && write_vars.size() == 0;
-}
-
-/*
  *
  */
 void Effect::clear(void) {
@@ -527,36 +388,6 @@ void Effect::Output(std::ostream &out) const {
   ss << endl;
 
   output_comment_line(out, ss.str());
-}
-
-/*
- *
- */
-void Effect::update_purity(void) {
-  if (has_global_effect())
-    pure = false;
-}
-
-/*
- * Return true if read_vars or write_vars has global variables.
- */
-bool Effect::has_global_effect(void) const {
-  vector<Variable *>::size_type len;
-
-  len = read_vars.size();
-  for (vector<Variable *>::size_type i = 0; i < len; ++i) {
-    if (read_vars[i]->is_global()) {
-      return true;
-    }
-  }
-
-  len = write_vars.size();
-  for (vector<Variable *>::size_type i = 0; i < len; ++i) {
-    if (write_vars[i]->is_global()) {
-      return true;
-    }
-  }
-  return false;
 }
 
 /*

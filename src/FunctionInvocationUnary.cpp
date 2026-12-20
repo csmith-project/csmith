@@ -121,11 +121,9 @@ const Type &FunctionInvocationUnary::get_type(void) const {
   case eUnaryOps::eMinus:
   case eUnaryOps::eBitNot:
     return param_value[0]->get_type();
-    break;
 
   case eUnaryOps::eNot:
     return Type::get_simple_type(eSimpleType::eInt);
-    break;
   }
   assert(0);
   return Type::get_simple_type(eSimpleType::eInt);
@@ -171,10 +169,6 @@ static void OutputStandardFuncName(eUnaryOps eFunc, std::ostream &out) {
     out << "~";
     break;
   }
-}
-
-bool FunctionInvocationUnary::safe_invocation() const {
-  return (eFunc != eUnaryOps::eMinus);
 }
 
 /*

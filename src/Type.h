@@ -122,8 +122,6 @@ public:
 
   bool has_int_field() const;
 
-  bool signed_overflow_possible() const;
-
   static const Type *choose_random_struct_union_type(vector<Type *> &ok_types);
 
   static const Type *choose_random_nonvoid_nonvolatile(void);
@@ -169,8 +167,6 @@ public:
   // generate all simple types except void and long long(if it is not allowed)
   static void GenerateSimpleTypes(void);
 
-  void get_type_sizeof_string(std::string &s) const;
-
   // For choosing a random, non-void `eSimpleType'.
   static eSimpleType choose_random_nonvoid_simple(void);
 
@@ -185,7 +181,6 @@ public:
   Type(vector<const Type *> &fields, bool isStruct, bool packed,
        vector<CVQualifiers> &qfers, vector<int> &fields_length,
        bool hasAssignOps, bool hasImplicitNontrivialAssignOps);
-  Type(vector<unsigned int> &array_dims, eSimpleType st);
   explicit Type(const Type *t);
   ~Type(void);
 
@@ -205,12 +200,6 @@ public:
             (simple_type == eSimpleType::eLongLong ||
              simple_type == eSimpleType::eULongLong));
   }
-  const Type *to_unsigned(void) const;
-  bool is_pointer_to_char(void) const {
-    return ptr_type && ptr_type->eType == eTypeDesc::eSimple &&
-           (ptr_type->simple_type == eSimpleType::eChar ||
-            ptr_type->simple_type == eSimpleType::eUChar);
-  }
   bool is_signed_char() const {
     return ((eType == eTypeDesc::eSimple) &&
             (simple_type == eSimpleType::eChar));
@@ -219,7 +208,6 @@ public:
     return ((eType == eTypeDesc::eSimple) &&
             (simple_type == eSimpleType::eFloat));
   }
-  bool is_promotable(const Type *t) const;
   bool is_convertable(const Type *t) const;
   bool is_derivable(const Type *t) const;
   bool is_dereferenced_from(const Type *t) const;
@@ -253,7 +241,6 @@ public:
   eTypeDesc eType;
   const Type *ptr_type;
   eSimpleType simple_type;
-  vector<unsigned int> dimensions; // for array types
   vector<const Type *> fields;     // for struct/union types
   unsigned int sid;                // sequence id, for struct/union types
 
@@ -289,7 +276,6 @@ private:
 void GenerateAllTypes(void);
 const Type *get_int_type(void);
 void OutputStructUnionDeclarations(std::ostream &);
-void OutputStructAssignOps(Type *type, std::ostream &out, bool vol);
 void OutputStructUnion(Type *type, std::ostream &out);
 
 ///////////////////////////////////////////////////////////////////////////////

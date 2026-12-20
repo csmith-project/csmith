@@ -55,7 +55,6 @@ using namespace std;
 /*
  * Declare "the" empty set of variables.
  */
-const VariableSet CGContext::empty_variable_set(0);
 const CGContext CGContext::empty_context(0, Effect::get_empty_effect(), 0);
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -258,8 +257,6 @@ bool CGContext::write_pointed(const Lhs *v,
   int indirect = v->get_indirect_level();
   assert(indirect > 0);
   incr_counter(Bookkeeper::dereference_level_cnts, indirect);
-  // vector<const Variable*> tmp =
-  // FactPointTo::merge_pointees_of_pointer(v->get_var(), indirect, facts);
   if (!read_indices(v->get_var(), facts)) {
     return false;
   }
@@ -418,54 +415,6 @@ void CGContext::add_visible_effect(const Effect &e, const Block *b) {
 }
 
 // --------------------------------------------------------------
-/* find the scope of a variable in relative to the current context
- * return: -1 if is global variable
- *          0 if from current function parameters
- *          1 if from top level block of same function
- *          ...
- *          n if from block of depth n
- *          INVISIBLE if not visible in current context
- *          INACTIVE if not visible in current context, and not
- *          active on stack frame neither
- **************************************************************/
-int CGContext::find_variable_scope(const Variable *var) const {
-  if (var->is_global()) {
-    return -1;
-  }
-  Function *func = get_current_func();
-  assert(func);
-
-  for (int i = 0; i < (int)func->param.size(); i++) {
-    if (func->param[i]->match(var)) {
-      return 0;
-    }
-  }
-
-  // check if visible in current function
-  const Block *b = get_current_block();
-  int idx = 1;
-  do {
-    if (find_variable_in_set(b->local_vars, var) != -1) {
-      return idx;
-    }
-    b = b->parent;
-    idx++;
-  } while (b);
-
-  // check if exist on one of the stack frames
-  for (int i = call_chain.size() - 1; i >= 0; i--) {
-    b = call_chain[i];
-    do {
-      if (find_variable_in_set(b->local_vars, var) != -1) {
-        return INVISIBLE;
-      }
-      b = b->parent;
-      i++;
-    } while (b);
-  }
-
-  return INACTIVE;
-}
 
 void CGContext::extend_call_chain(const CGContext &cg_context) {
   call_chain = cg_context.call_chain;
@@ -476,17 +425,6 @@ void CGContext::extend_call_chain(const CGContext &cg_context) {
   if (b) {
     call_chain.push_back(b);
   }
-}
-
-void CGContext::output_call_chain(std::ostream &out) {
-  for (size_t i = 0; i < call_chain.size(); i++) {
-    const Block *b = call_chain[i];
-    if (i > 0) {
-      out << " -> ";
-    }
-    out << "b" << b << " in " << b->func->name;
-  }
-  out << endl;
 }
 
 bool CGContext::is_frame_var(const Variable *v) const {
@@ -512,14 +450,6 @@ Block *CGContext::get_current_block(void) const {
     }
   }
   return 0;
-}
-
-bool CGContext::allow_volatile(void) const {
-  return effect_context.is_side_effect_free();
-}
-
-bool CGContext::allow_const(Effect::Access access) const {
-  return access != Effect::Access::WRITE;
 }
 
 bool CGContext::accept_type(const Type *t) const {
@@ -629,12 +559,6 @@ void RWDirective::find_must_use_arrays(vector<const Variable *> &avs) const {
  *
  */
 void CGContext::sanity_check(void) {
-#if 0
-	// XXX: too strong.  See note in `TODO'.
-	if (effect_accum && !effect_context.is_side_effect_free()) {
-		assert(effect_accum->is_side_effect_free());
-	}
-#endif // 0
 }
 
 ///////////////////////////////////////////////////////////////////////////////

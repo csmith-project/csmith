@@ -117,7 +117,6 @@ void CoverageTestExtension::OutputInit(std::ostream &out) {
   out << "int main(void)" << endl;
   out << "{" << endl;
   output_decls(out);
-  // output_array_init(out);
 }
 
 void CoverageTestExtension::OutputHeader(std::ostream &) {

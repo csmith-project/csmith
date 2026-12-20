@@ -1,9 +1,5 @@
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
-
 #include "Attribute.h"
 #include "OutputMgr.h"
 #include "random.h"

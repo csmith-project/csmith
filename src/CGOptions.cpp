@@ -33,7 +33,6 @@
 
 #include "Bookkeeper.h"
 #include "CGOptions.h"
-#include "DefaultOutputMgr.h"
 #include "Fact.h"
 #include "OutputMgr.h"
 #include "Probabilities.h"
@@ -78,7 +77,6 @@ int CGOptions::pointer_size_ = 0;
 ///////////////////////////////////////////////////////////////////////////////
 
 DEFINE_GETTER_SETTER_BOOL(compute_hash)
-DEFINE_GETTER_SETTER_BOOL(depth_protect)
 DEFINE_GETTER_SETTER_INT(max_split_files)
 DEFINE_GETTER_SETTER_STRING_REF(split_files_dir)
 DEFINE_GETTER_SETTER_STRING_REF(output_file)
@@ -87,8 +85,6 @@ DEFINE_GETTER_SETTER_INT(max_params)
 DEFINE_GETTER_SETTER_INT(max_block_size)
 DEFINE_GETTER_SETTER_INT(max_blk_depth)
 DEFINE_GETTER_SETTER_INT(max_expr_depth)
-DEFINE_GETTER_SETTER_BOOL(wrap_volatiles)
-DEFINE_GETTER_SETTER_BOOL(allow_const_volatile)
 DEFINE_GETTER_SETTER_BOOL(avoid_signed_overflow)
 DEFINE_GETTER_SETTER_INT(max_struct_fields)
 DEFINE_GETTER_SETTER_INT(max_union_fields)
@@ -165,29 +161,29 @@ DEFINE_GETTER_SETTER_INT(inline_function_prob)
 DEFINE_GETTER_SETTER_INT(builtin_function_prob)
 DEFINE_GETTER_SETTER_INT(null_pointer_dereference_prob)
 DEFINE_GETTER_SETTER_INT(dead_pointer_dereference_prob)
-DEFINE_GETTER_SETTER_BOOL(pre_incr_operator);
-DEFINE_GETTER_SETTER_BOOL(pre_decr_operator);
-DEFINE_GETTER_SETTER_BOOL(post_incr_operator);
-DEFINE_GETTER_SETTER_BOOL(post_decr_operator);
-DEFINE_GETTER_SETTER_BOOL(unary_plus_operator);
-DEFINE_GETTER_SETTER_BOOL(use_embedded_assigns);
-DEFINE_GETTER_SETTER_BOOL(use_comma_exprs);
-DEFINE_GETTER_SETTER_BOOL(take_union_field_addr);
-DEFINE_GETTER_SETTER_BOOL(vol_struct_union_fields);
-DEFINE_GETTER_SETTER_BOOL(const_struct_union_fields);
-DEFINE_GETTER_SETTER_BOOL(lang_cpp);
-DEFINE_GETTER_SETTER_BOOL(cpp11);
-DEFINE_GETTER_SETTER_BOOL(fast_execution);
-DEFINE_GETTER_SETTER_INT(array_oob_prob);
+DEFINE_GETTER_SETTER_BOOL(pre_incr_operator)
+DEFINE_GETTER_SETTER_BOOL(pre_decr_operator)
+DEFINE_GETTER_SETTER_BOOL(post_incr_operator)
+DEFINE_GETTER_SETTER_BOOL(post_decr_operator)
+DEFINE_GETTER_SETTER_BOOL(unary_plus_operator)
+DEFINE_GETTER_SETTER_BOOL(use_embedded_assigns)
+DEFINE_GETTER_SETTER_BOOL(use_comma_exprs)
+DEFINE_GETTER_SETTER_BOOL(take_union_field_addr)
+DEFINE_GETTER_SETTER_BOOL(vol_struct_union_fields)
+DEFINE_GETTER_SETTER_BOOL(const_struct_union_fields)
+DEFINE_GETTER_SETTER_BOOL(lang_cpp)
+DEFINE_GETTER_SETTER_BOOL(cpp11)
+DEFINE_GETTER_SETTER_BOOL(fast_execution)
+DEFINE_GETTER_SETTER_INT(array_oob_prob)
 
 // GCC C Extensions
-DEFINE_GETTER_SETTER_BOOL(func_attr_flag);
-DEFINE_GETTER_SETTER_BOOL(type_attr_flag);
-DEFINE_GETTER_SETTER_BOOL(label_attr_flag);
-DEFINE_GETTER_SETTER_BOOL(var_attr_flag);
-DEFINE_GETTER_SETTER_BOOL(Int128);
-DEFINE_GETTER_SETTER_BOOL(UInt128);
-DEFINE_GETTER_SETTER_BOOL(binary_constant);
+DEFINE_GETTER_SETTER_BOOL(func_attr_flag)
+DEFINE_GETTER_SETTER_BOOL(type_attr_flag)
+DEFINE_GETTER_SETTER_BOOL(label_attr_flag)
+DEFINE_GETTER_SETTER_BOOL(var_attr_flag)
+DEFINE_GETTER_SETTER_BOOL(Int128)
+DEFINE_GETTER_SETTER_BOOL(UInt128)
+DEFINE_GETTER_SETTER_BOOL(binary_constant)
 
 void CGOptions::set_default_builtin_kinds() {
   enabled_builtin_kinds_["generic"] = true;
@@ -197,7 +193,7 @@ void CGOptions::set_default_builtin_kinds() {
 void CGOptions::set_default_settings(void) {
   set_platform_specific_options();
   compute_hash(true);
-  max_funcs(CGOPTIONS_DEFAULT_MAX_SPLIT_FILES);
+  max_split_files(CGOPTIONS_DEFAULT_MAX_SPLIT_FILES);
   max_funcs(CGOPTIONS_DEFAULT_MAX_FUNCS);
   max_params(CGOPTIONS_DEFAULT_MAX_PARAMS);
   max_block_size(CGOPTIONS_DEFAULT_MAX_BLOCK_SIZE);
@@ -215,7 +211,6 @@ void CGOptions::set_default_settings(void) {
   output_file(CGOPTIONS_DEFAULT_OUTPUT_FILE);
   interested_facts(static_cast<int>(eFactCategory::ePointTo) |
                    static_cast<int>(eFactCategory::eUnionWrite));
-  allow_const_volatile(true);
   avoid_signed_overflow(true);
   CGOptions::paranoid(false);
   CGOptions::quiet(false);
@@ -422,7 +417,7 @@ bool CGOptions::has_conflict(void) {
     CGOptions::split_files_dir(CGOPTIONS_DEFAULT_SPLIT_FILES_DIR);
   }
   if (CGOptions::max_split_files() > 0) {
-    if (!DefaultOutputMgr::create_output_dir(CGOptions::split_files_dir())) {
+    if (!OutputMgr::create_output_dir(CGOptions::split_files_dir())) {
       conflict_msg_ = "cannot create dir for split files!";
       return true;
     }
@@ -433,20 +428,6 @@ bool CGOptions::has_conflict(void) {
         "--cpp11 option makes sense only with --lang-cpp option enabled.";
     return true;
   }
-
-#if 0
-	Probabilities *prob = Probabilities::GetInstance();
-	if (!(CGOptions::dump_default_probabilities().empty()))
-		prob->dump_default_probabilities(CGOptions::dump_default_probabilities());
-
-	if (!(CGOptions::probability_configuration().empty())) {
-		string msg;
-		if (!prob->parse_configuration(msg, CGOptions::probability_configuration())) {
-			conflict_msg_ = msg;
-			return true;
-		}
-	}
-#endif
 
   return false;
 }
@@ -470,20 +451,6 @@ void CGOptions::parse_string_options(const string &vname,
     v.push_back(var_name);
     pos1 = pos2 + 1;
   } while (pos2 != string::npos);
-}
-
-bool CGOptions::x86_64() {
-#if defined __x86_64__
-  return true;
-#else
-  return false;
-#endif
-}
-
-std::string CGOptions::vol_tests_mach_ = "";
-
-std::string CGOptions::vol_tests_mach(void) {
-  return CGOptions::vol_tests_mach_;
 }
 
 void CGOptions::safe_math_wrapper(const string &ids) {

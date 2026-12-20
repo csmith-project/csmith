@@ -47,8 +47,6 @@ set(csmith_SOURCES
   ${CMAKE_BINARY_DIR}/config.h
   AbsExtension.cpp
   AbsExtension.h
-  AbsProgramGenerator.cpp
-  AbsProgramGenerator.h
   ArrayVariable.cpp
   ArrayVariable.h
   Attribute.cpp
@@ -72,10 +70,6 @@ set(csmith_SOURCES
   CoverageTestExtension.h
   CrestExtension.cpp
   CrestExtension.h
-  DefaultOutputMgr.cpp
-  DefaultOutputMgr.h
-  DefaultProgramGenerator.cpp
-  DefaultProgramGenerator.h
   Effect.cpp
   Effect.h
   Expression.cpp
@@ -123,6 +117,8 @@ set(csmith_SOURCES
   Probabilities.cpp
   Probabilities.h
   ProbabilityTable.h
+  ProgramGenerator.cpp
+  ProgramGenerator.h
   RandomProgramGenerator.cpp
   SafeOpFlags.cpp
   SafeOpFlags.h

@@ -40,6 +40,7 @@
 #include "ExtensionMgr.h"
 #include "Function.h"
 #include "FunctionInvocation.h"
+#include "Type.h"
 #include "VariableSelector.h"
 #include "git_version.h"
 #include "platform.h"
@@ -56,16 +57,21 @@ static const char runtime_include[] = "\
 #include \"csmith.h\"\n\
 ";
 
-static const char volatile_include[] = "\
-/* To use wrapper functions, compile this program with -DWRAP_VOLATILES=1. */\n\
-#include \"volatile_runtime.h\"\n\
-";
-
 static const char access_once_macro[] = "\
 #ifndef ACCESS_ONCE\n\
 #define ACCESS_ONCE(v) (*(volatile typeof(v) *)&(v))\n\
 #endif\n\
 ";
+
+static std::string filename_prefix = "rnd_output";
+
+static std::string global_header = "rnd_globals";
+
+#ifndef WIN32
+static std::string dir_sep = "/";
+#else
+static std::string dir_sep = "\\";
+#endif
 
 using namespace std;
 
@@ -85,9 +91,151 @@ bool OutputMgr::is_monitored_func(void) {
   return (result != monitored_funcs_.end());
 }
 
-OutputMgr::OutputMgr() {}
+OutputMgr *OutputMgr::CreateInstance() {
+  ofstream *ofile = nullptr;
+  if (!CGOptions::output_file().empty())
+    ofile = new ofstream(CGOptions::output_file().c_str());
+  OutputMgr *mgr = new OutputMgr(ofile);
+  mgr->init();
+  return mgr;
+}
 
-OutputMgr::~OutputMgr() {}
+OutputMgr::OutputMgr(std::ofstream *ofile) : ofile_(ofile) {}
+
+OutputMgr::~OutputMgr() {
+  for (auto out = outs.begin(); out != outs.end(); ++out) {
+    (*out)->close();
+    delete (*out);
+  }
+  outs.clear();
+  if (ofile_)
+    ofile_->close();
+  delete ofile_;
+}
+
+ofstream *OutputMgr::open_one_output_file(int num) {
+  std::ostringstream ss;
+  ss << CGOptions::split_files_dir() << dir_sep << filename_prefix << num
+     << ".c";
+  ofstream *ofile = new ofstream(ss.str().c_str());
+  return ofile;
+}
+
+void OutputMgr::init() {
+  int max_files = CGOptions::max_split_files();
+
+  if (max_files == 0)
+    return;
+
+  for (int i = 0; i < max_files; ++i) {
+    ofstream *out = open_one_output_file(i);
+    outs.push_back(out);
+  }
+}
+
+bool OutputMgr::create_output_dir(const std::string &dir) {
+  return create_dir(dir.c_str());
+}
+
+void OutputMgr::OutputGlobals() {
+  std::ostringstream ss;
+  ss << CGOptions::split_files_dir() << dir_sep << global_header << ".h";
+
+  ofstream ofile(ss.str().c_str());
+  ofile << "#ifndef RND_GLOBALS_H" << std::endl;
+  ofile << "#define RND_GLOBALS_H" << std::endl;
+  ofile << "#include \"safe_math.h\"" << std::endl;
+
+  string prefix = "extern ";
+  OutputGlobalVariablesDecls(ofile, prefix);
+
+  OutputStructUnionDeclarations(ofile);
+  ofile << "#endif" << std::endl;
+  ofile.close();
+}
+
+void OutputMgr::OutputAllHeaders() {
+  for (unsigned i = 1; i < outs.size(); ++i) {
+    ofstream *out = outs[i];
+    *out << "#include <stdint.h>" << std::endl;
+
+    if (CGOptions::paranoid())
+      *out << "#include <assert.h>" << std::endl;
+
+    *out << "#include <limits.h>" << std::endl;
+    *out << "#include \"" << global_header << ".h\"" << std::endl;
+    *out << std::endl;
+  }
+
+  *outs[0] << "#include \"" << global_header << ".h\"" << std::endl;
+
+  for (auto j = outs.begin(); j != outs.end(); ++j) {
+    ofstream *out = (*j);
+    string prefix = "extern ";
+    OutputForwardDeclarations(*out);
+    *out << std::endl;
+  }
+}
+
+void OutputMgr::RandomOutputVarDefs() {
+  vector<Variable *> *globals = VariableSelector::GetGlobalVariables();
+  size_t size = outs.size();
+  for (auto i = globals->begin(); i != globals->end(); ++i) {
+    int index = rnd_upto_or_zero(size);
+    ostream *out = outs[index];
+    (*i)->OutputDef(*out, 0);
+  }
+}
+
+void OutputMgr::RandomOutputFuncDefs() {
+  const vector<Function *> &funcs = get_all_functions();
+  size_t size = outs.size();
+  for (auto i = funcs.begin(); i != funcs.end(); ++i) {
+    if ((*i)->is_builtin)
+      continue;
+    int index = rnd_upto_or_zero(size);
+    (*i)->Output(*outs[index]);
+  }
+}
+
+void OutputMgr::RandomOutputDefs() {
+  RandomOutputVarDefs();
+  RandomOutputFuncDefs();
+}
+
+void OutputMgr::Output() {
+  std::ostream &out = get_main_out();
+  if (is_split()) {
+    OutputGlobals();
+    OutputAllHeaders();
+    RandomOutputDefs();
+  } else {
+    OutputStructUnionDeclarations(out);
+    OutputGlobalVariables(out);
+    OutputForwardDeclarations(out);
+    OutputFunctions(out);
+  }
+  if (CGOptions::step_hash_by_stmt()) {
+    OutputMgr::OutputHashFuncDef(out);
+    OutputMgr::OutputStepHashFuncDef(out);
+  }
+
+  if (!CGOptions::nomain())
+    OutputMain(out);
+  OutputTail(out);
+}
+
+std::ostream &OutputMgr::get_main_out() {
+  if (is_split())
+    return *(outs[0]);
+  else if (ofile_) {
+    return *ofile_;
+  } else {
+    return std::cout;
+  }
+}
+
+bool OutputMgr::is_split() { return (CGOptions::max_split_files() > 0); }
 
 void OutputMgr::OutputMain(std::ostream &out) {
   CGContext cg_context(GetFirstFunction() /* BOGUS -- not in first func. */,
@@ -126,11 +274,6 @@ void OutputMgr::OutputMain(std::ostream &out) {
 
     ExtensionMgr::OutputFirstFunInvocation(out, invoke);
 
-#if 0
-		out << "    ";
-		invoke->Output(out);
-		out << ";" << endl;
-#endif
     // resetting all global dangling pointer to null per Rohit's request
     if (!CGOptions::dangling_global_ptrs()) {
       OutputPtrResets(out, GetFirstFunction()->dead_globals);
@@ -154,14 +297,14 @@ void OutputMgr::OutputMain(std::ostream &out) {
 }
 
 void OutputMgr::OutputHashFuncInvocation(std::ostream &out, int indent) {
-  OutputMgr::output_tab_(out, indent);
+  output_tab(out, indent);
   out << OutputMgr::hash_func_name << "();" << std::endl;
 }
 
 void OutputMgr::OutputStepHashFuncInvocation(std::ostream &out, int indent,
                                              int stmt_id) {
   if (is_monitored_func()) {
-    OutputMgr::output_tab_(out, indent);
+    output_tab(out, indent);
     out << OutputMgr::step_hash_func_name << "(" << stmt_id << ");"
         << std::endl;
   }
@@ -174,24 +317,24 @@ void OutputMgr::OutputStepHashFuncDef(std::ostream &out) {
   out << "{" << std::endl;
 
   int indent = 1;
-  OutputMgr::output_tab_(out, indent);
+  output_tab(out, indent);
   out << "int i = 0;" << std::endl;
   OutputMgr::OutputHashFuncInvocation(out, indent);
-  OutputMgr::output_tab_(out, indent);
+  output_tab(out, indent);
   out << "printf(\"before stmt(%d): ";
   out << "checksum = %X\\n\", stmt_id, crc32_context ^ 0xFFFFFFFFUL);"
       << std::endl;
 
-  OutputMgr::output_tab_(out, indent);
+  output_tab(out, indent);
   out << "crc32_context = 0xFFFFFFFFUL; " << std::endl;
 
-  OutputMgr::output_tab_(out, indent);
+  output_tab(out, indent);
   out << "for (i = 0; i < 256; i++) { " << std::endl;
-  OutputMgr::output_tab_(out, indent + 1);
+  output_tab(out, indent + 1);
   out << "crc32_tab[i] = 0;" << std::endl;
-  OutputMgr::output_tab_(out, indent);
+  output_tab(out, indent);
   out << "}" << std::endl;
-  OutputMgr::output_tab_(out, indent);
+  output_tab(out, indent);
   out << "crc32_gentab();" << endl;
   out << "}" << std::endl;
 }
@@ -289,18 +432,6 @@ void OutputMgr::OutputHeader(int argc, char *argv[], unsigned long seed) {
   out << "static long __undefined;" << endl;
   out << endl;
 
-  if (CGOptions::depth_protect()) {
-    out << "#define MAX_DEPTH (5)" << endl;
-    // Make depth signed, to cover our tails.
-    out << "int32_t DEPTH = 0;" << endl;
-    out << endl;
-  }
-
-  // out << platform_include << endl;
-  if (CGOptions::wrap_volatiles()) {
-    out << volatile_include << endl;
-  }
-
   if (CGOptions::access_once()) {
     out << access_once_macro << endl;
   }
@@ -308,15 +439,6 @@ void OutputMgr::OutputHeader(int argc, char *argv[], unsigned long seed) {
   if (CGOptions::step_hash_by_stmt()) {
     OutputMgr::OutputHashFuncDecl(out);
     OutputMgr::OutputStepHashFuncDecl(out);
-  }
-}
-
-void OutputMgr::output_comment_line(ostream &out, const std::string &comment) {
-  if (CGOptions::quiet() || CGOptions::concise()) {
-    outputln(out);
-  } else {
-    out << "/* " << comment << " */";
-    outputln(out);
   }
 }
 
@@ -340,17 +462,5 @@ void OutputMgr::OutputPtrResets(ostream &out,
     }
   }
 }
-
-void OutputMgr::output_tab_(ostream &out, int indent) {
-  while (indent--) {
-    out << TAB;
-  }
-}
-
-void OutputMgr::output_tab(ostream &out, int indent) {
-  OutputMgr::output_tab_(out, indent);
-}
-
-void OutputMgr::really_outputln(ostream &out) { out << std::endl; }
 
 //////////////////////////////////////////////////////////////////

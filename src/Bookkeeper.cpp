@@ -29,10 +29,6 @@
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
-
 #include "Block.h"
 #include "Bookkeeper.h"
 #include "CGOptions.h"
@@ -111,18 +107,6 @@ static void formatted_output(std::ostream &out, const char *msg, int num) {
 
 static void formatted_outputf(std::ostream &out, const char *msg, double num) {
   out << "XXX " << msg << num << endl;
-}
-
-void Bookkeeper::doFinalization() {
-  Bookkeeper::struct_depth_cnts.clear();
-  Bookkeeper::expr_depth_cnts.clear();
-  Bookkeeper::dereference_level_cnts.clear();
-  Bookkeeper::address_taken_cnt = 0;
-  Bookkeeper::write_dereference_cnts.clear();
-  Bookkeeper::read_dereference_cnts.clear();
-  Bookkeeper::cmp_ptr_to_null = 0;
-  Bookkeeper::cmp_ptr_to_ptr = 0;
-  Bookkeeper::cmp_ptr_to_addr = 0;
 }
 
 int Bookkeeper::stat_blk_depths_for_stmt(const Statement *s) {
@@ -395,7 +379,6 @@ void Bookkeeper::record_volatile_access(const Variable *var, int deref_level,
           Bookkeeper::write_volatile_thru_ptr_cnt++;
         }
         Bookkeeper::write_volatile_cnt++;
-        // var->OutputDef(cout);
       } else {
         Bookkeeper::write_non_volatile_cnt++;
       }
@@ -413,7 +396,6 @@ void Bookkeeper::record_volatile_access(const Variable *var, int deref_level,
 }
 
 void Bookkeeper::output_volatile_access_statistics(std::ostream &out) {
-  // size_t i;
   formatted_output(out, "times a non-volatile is read: ", read_non_volatile_cnt);
   formatted_output(out,
                   "times a non-volatile is write: ", write_non_volatile_cnt);
@@ -436,8 +418,6 @@ void Bookkeeper::output_volatile_access_statistics(std::ostream &out) {
 void Bookkeeper::output_bitfields(std::ostream &out) {
   if (CGOptions::bitfields()) {
     out << std::endl;
-    // formatted_output(out, "structs with full-bitfields: ",
-    // structs_with_bitfields);
     formatted_output(
         out, "non-zero bitfields defined in structs: ", bitfields_in_total);
     formatted_output(

@@ -74,17 +74,7 @@ StatementExpr::StatementExpr(Block *b, const FunctionInvocation &e)
 /*
  *
  */
-StatementExpr::StatementExpr(const StatementExpr &se)
-    : Statement(se.get_type(), se.parent), expr(*se.get_invoke()) {
-  // Nothing else to do.
-}
-
-/*
- *
- */
-StatementExpr::~StatementExpr(void) {
-  // delete &expr;
-}
+StatementExpr::~StatementExpr(void) {}
 
 /*
  *

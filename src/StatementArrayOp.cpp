@@ -56,16 +56,6 @@ using namespace std;
 ///////////////////////////////////////////////////////////////////////////////
 
 /*
- * Randomly determine the iteration over an array: initial value,
- * increment value (negative means going backwards), given the size
- * of array
- */
-void StatementArrayOp::make_random_iter_ctrl(int size, int &init, int &incr) {
-  init = rnd_flipcoin(50) ? 0 : rnd_upto_or_zero(size);
-  incr = rnd_flipcoin(50) ? 1 : rnd_upto_or_zero(size) + 1;
-}
-
-/*
  *
  */
 Statement *StatementArrayOp::make_random(CGContext &cg_context) {
@@ -80,8 +70,6 @@ Statement *StatementArrayOp::make_random(CGContext &cg_context) {
 StatementArrayOp *
 StatementArrayOp::make_random_array_init(CGContext &cg_context) {
   // select the array to initialize
-  // static int g = 0;
-  // int h = g++;
   ArrayVariable *av = VariableSelector::select_array(cg_context);
   cg_context.get_effect_stm().clear();
   // Select the loop control variable.
@@ -157,22 +145,9 @@ StatementArrayOp::StatementArrayOp(Block *b, const ArrayVariable *av,
                                    const std::vector<const Variable *> &cvs,
                                    const std::vector<int> &inits,
                                    const std::vector<int> &incrs,
-                                   const Block *body)
-    : Statement(eStatementType::eArrayOp, b), array_var(av), ctrl_vars(cvs), inits(inits),
-      incrs(incrs), body(body), init_value(0) {
-  // Nothing else to do.
-}
-
-/*
- *
- */
-StatementArrayOp::StatementArrayOp(Block *b, const ArrayVariable *av,
-                                   const std::vector<const Variable *> &cvs,
-                                   const std::vector<int> &inits,
-                                   const std::vector<int> &incrs,
                                    const Expression *e)
     : Statement(eStatementType::eArrayOp, b), array_var(av), ctrl_vars(cvs), inits(inits),
-      incrs(incrs), body(0), init_value(e) {
+      incrs(incrs), init_value(e) {
   // Nothing else to do.
 }
 
@@ -181,7 +156,6 @@ StatementArrayOp::StatementArrayOp(Block *b, const ArrayVariable *av,
  */
 StatementArrayOp::~StatementArrayOp(void) {
   delete init_value;
-  delete body;
 }
 
 void StatementArrayOp::output_header(std::ostream &out, int &indent) const {
@@ -215,13 +189,11 @@ void StatementArrayOp::output_header(std::ostream &out, int &indent) const {
 /*
  *
  */
-void StatementArrayOp::Output(std::ostream &out, FactMgr *fm,
+void StatementArrayOp::Output(std::ostream &out, FactMgr * /*fm*/,
                               int indent) const {
   output_header(out, indent);
 
-  if (body) {
-    body->Output(out, fm, indent);
-  } else if (init_value) {
+  if (init_value) {
     output_tab(out, indent);
     out << "{";
     outputln(out);
@@ -269,33 +241,8 @@ bool StatementArrayOp::visit_facts(vector<const Fact *> &inputs,
     }
   }
   FactMgr *fm = get_fact_mgr(&cg_context);
-  // walk the body (if there is one)
-  if (body) {
-    FactVec facts_copy = inputs;
-    Effect eff = cg_context.get_effect_stm();
-    if (!body->visit_facts(inputs, cg_context)) {
-      return log_analysis_fail("StatementArrayOp body");
-    }
-    // if body must return, means the control reached end of for-loop with
-    // pre-loop env
-    if (body->must_return()) {
-      inputs = facts_copy;
-    } else {
-      inputs = fm->map_facts_in[body];
-    }
-    // include the facts from "break" statements
-    // find edges leading to the end of this statement, and merge
-    vector<const CFGEdge *> edges;
-    find_edges_in(edges, true, false);
-    for (size_t i = 0; i < edges.size(); i++) {
-      const Statement *src = edges[i]->src;
-      FactMgr::merge_jump_facts(inputs, fm->map_facts_out[src]);
-    }
-    // compute accumulated effect
-    set_accumulated_effect_after_block(eff, body, cg_context);
-  }
   // walk the initializing value, if this is an array initialization
-  else if (init_value) {
+  if (init_value) {
     Lhs lhs(*array_var);
     if (!init_value->visit_facts(inputs, cg_context)) {
       return log_analysis_fail("StatementArrayOp init value");

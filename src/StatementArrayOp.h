@@ -54,10 +54,6 @@ public:
   StatementArrayOp(Block *b, const ArrayVariable *av,
                    const std::vector<const Variable *> &cvs,
                    const std::vector<int> &inits, const std::vector<int> &incrs,
-                   const Block *body);
-  StatementArrayOp(Block *b, const ArrayVariable *av,
-                   const std::vector<const Variable *> &cvs,
-                   const std::vector<int> &inits, const std::vector<int> &incrs,
                    const Expression *e);
   virtual ~StatementArrayOp(void) override;
 
@@ -66,9 +62,7 @@ public:
     if (init_value)
       exps.push_back(init_value);
   }
-  virtual void get_blocks(std::vector<const Block *> &blks) const override {
-    if (body)
-      blks.push_back(body);
+  virtual void get_blocks(std::vector<const Block *> & /*blks*/) const override {
   }
   virtual bool visit_facts(vector<const Fact *> &inputs,
                            CGContext &cg_context) const override;
@@ -79,11 +73,7 @@ public:
   const std::vector<const Variable *> ctrl_vars;
   const std::vector<int> inits;
   const std::vector<int> incrs;
-  const Block *body;
   const Expression *init_value;
-
-private:
-  static void make_random_iter_ctrl(int size, int &init, int &incr);
 };
 
 ///////////////////////////////////////////////////////////////////////////////

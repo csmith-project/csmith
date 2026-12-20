@@ -43,8 +43,6 @@ public:
 
   static void DestroyExtension();
 
-  static AbsExtension *GetExtension();
-
   static void GenerateFirstParameterList(Function &curFunc);
 
   static void GenerateValues();

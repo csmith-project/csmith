@@ -68,13 +68,6 @@ public:
   Block(Block *b, int block_size);
   virtual ~Block(void) override;
 
-  //
-  virtual bool set_depth_protect(bool b) {
-    depth_protect = b;
-    return b;
-  }
-  virtual bool get_depth_protect(void) const { return depth_protect; }
-
   virtual void Output(std::ostream &out, FactMgr *fm,
                       int indent = 0) const override;
 
@@ -94,7 +87,7 @@ public:
   virtual void get_blocks(std::vector<const Block *> &blks) const override {
     blks.push_back(this);
   }
-  virtual void get_exprs(std::vector<const Expression *> & /* exps */) const override {};
+  virtual void get_exprs(std::vector<const Expression *> & /* exps */) const override {}
   const Statement *get_last_stm(void) const;
   bool is_var_on_stack(const Variable *v) const;
   std::vector<const ExpressionVariable *> get_dereferenced_ptrs(void) const override ;
@@ -109,8 +102,6 @@ public:
 
   virtual bool visit_facts(vector<const Fact *> &inputs,
                            CGContext &cg_context) const override;
-
-  bool contains_back_edge(void) const;
 
   bool find_fixed_point(const vector<const Fact *> &inputs,
                         vector<const Fact *> &post_facts, CGContext &cg_context,
@@ -129,16 +120,13 @@ public:
   std::vector<const Statement *> break_stms;
 
 private:
-  bool depth_protect;
-
   // maximum block size
   const int block_size_;
 
   void set_accumulated_effect(CGContext &cg_context) const;
 
   //////////////////////////////////////////////////////////////
-  Block(const Block &b); // unimplemented
-
+  Block(const Block &b) = delete;
   Block &operator=(const Block &b) = delete;
 };
 

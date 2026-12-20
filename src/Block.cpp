@@ -38,9 +38,6 @@
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
 #include "Block.h"
 
 #include <cassert>
@@ -93,8 +90,6 @@ Block *Block::make_dummy_block(CGContext &cg_context) {
  *
  */
 Block *Block::make_random(CGContext &cg_context, bool looping) {
-  // static int bid = 0;
-
   Function *const curr_func = cg_context.get_current_func();
   assert(curr_func);
 
@@ -104,7 +99,6 @@ Block *Block::make_random(CGContext &cg_context, bool looping) {
   b->looping = looping;
   // if there are induction variables, we are in a loop that traverses array(s)
   b->in_array_loop = !(cg_context.iv_bounds.empty());
-  // b->stm_id = bid++;
 
   // Push this block onto the variable scope stack.
   curr_func->stack.push_back(b);
@@ -142,7 +136,7 @@ Block *Block::make_random(CGContext &cg_context, bool looping) {
  *
  */
 Block::Block(Block *b, int block_size)
-    : Statement(eStatementType::eBlock, b), need_revisit(false), depth_protect(false),
+    : Statement(eStatementType::eBlock, b), need_revisit(false),
       block_size_(block_size) {}
 
 /*
@@ -202,10 +196,6 @@ void Block::Output(std::ostream &out, FactMgr *fm, int indent) const {
   ss << "block id: " << stm_id;
   output_comment_line(out, ss.str());
 
-  if (CGOptions::depth_protect()) {
-    out << "DEPTH++;" << endl;
-  }
-
   indent++;
   if (CGOptions::math_notmp())
     OutputTmpVariableList(out, indent);
@@ -213,9 +203,6 @@ void Block::Output(std::ostream &out, FactMgr *fm, int indent) const {
   OutputVariableList(local_vars, out, indent);
   OutputStatementList(stms, out, fm, indent);
 
-  if (CGOptions::depth_protect()) {
-    out << "DEPTH--;" << endl;
-  }
   indent--;
 
   output_tab(out, indent);
@@ -311,7 +298,6 @@ bool Block::must_break_or_return(void) const {
 bool Block::from_tail_to_head(void) const {
   if (looping && stms.size() > 0) {
     const Statement *s = get_last_stm();
-    // if (s->is_ctrl_stmt() || s->must_return()) {
     if (s->must_jump()) {
       return false;
     }
@@ -334,7 +320,6 @@ Statement *Block::append_return_stmt(CGContext &cg_context) {
   fm->set_fact_out(sr, fm->global_facts);
   fm->map_accum_effect[sr] = *(cg_context.get_effect_accum());
   fm->map_visited[sr] = true;
-  // sr->post_creation_analysis(pre_facts, cg_context);
   fm->map_accum_effect[this] = *(cg_context.get_effect_accum());
   fm->map_stm_effect[this].add_effect(fm->map_stm_effect[sr]);
   return sr;
@@ -372,13 +357,11 @@ Statement *Block::append_nested_loop(CGContext &cg_context) {
   Statement *const sf = Statement::make_random(cg_context, eStatementType::eFor);
   stms.push_back(sf);
   fm->makeup_new_var_facts(pre_facts, fm->global_facts);
-  // assert(sf->visit_facts(fm->global_facts, cg_context));
 
   fm->set_fact_in(sf, pre_facts);
   fm->set_fact_out(sf, fm->global_facts);
   fm->map_accum_effect[sf] = *(cg_context.get_effect_accum());
   fm->map_visited[sf] = true;
-  // sf->post_creation_analysis(pre_facts, cg_context);
   fm->map_accum_effect[this] = *(cg_context.get_effect_accum());
   fm->map_stm_effect[this].add_effect(fm->map_stm_effect[sf]);
   return sf;
@@ -425,23 +408,6 @@ bool Block::visit_facts(vector<const Fact *> &inputs,
   return true;
 }
 
-/*
- * return true if there are back edges leading to statement
- * inside this block (but not in sub-blocks)
- */
-bool Block::contains_back_edge(void) const {
-  if (func != 0) {
-    FactMgr *fm = get_fact_mgr_for_func(func);
-    for (size_t i = 0; i < fm->cfg_edges.size(); i++) {
-      const CFGEdge *edge = fm->cfg_edges[i];
-      if (edge->back_link && edge->dest->parent == this) {
-        return true;
-      }
-    }
-  }
-  return false;
-}
-
 /**************************************************************************************************
  * DFA analysis for a block:
  *
@@ -478,7 +444,6 @@ bool Block::find_fixed_point(const vector<const Fact *> &inputs,
       find_edges_in(edges, false, true);
       for (size_t i = 0; i < edges.size(); i++) {
         const Statement *src = edges[i]->src;
-        // assert(fm->map_visited[src]);
         merge_facts(current_inputs, fm->map_facts_out[src]);
       }
     }
@@ -487,7 +452,6 @@ bool Block::find_fixed_point(const vector<const Fact *> &inputs,
       if (shortcut == 0)
         return true;
     }
-    // if (shortcut == 1) return false;
 
     FactVec outputs = current_inputs;
     // add facts for locals
@@ -512,7 +476,6 @@ bool Block::find_fixed_point(const vector<const Fact *> &inputs,
     set_accumulated_effect(cg_context);
     visit_once = false;
   } while (true);
-  return true;
 }
 
 void Block::set_accumulated_effect(CGContext &cg_context) const {
@@ -522,7 +485,6 @@ void Block::set_accumulated_effect(CGContext &cg_context) const {
     Statement *const s = stms[i];
     eff.add_effect(fm->map_stm_effect[s]);
   }
-  // cg_context.get_effect_stm() = eff;
   fm->map_stm_effect[this] = eff;
 }
 
@@ -539,8 +501,6 @@ size_t Block::remove_stmt(const Statement *s) {
   types.push_back(static_cast<int>(eStatementType::eContinue));
   types.push_back(static_cast<int>(eStatementType::eBreak));
   types.push_back(static_cast<int>(eStatementType::eGoto));
-  // if (func->name == "func_109")
-  //	s->Output(cout, fm);
   if (s->find_typed_stmts(cfg_stms, types)) {
     // remove from the break_stms list if it is or contains a break
     Block *b = this;
@@ -633,7 +593,6 @@ void Block::post_creation_analysis(CGContext &cg_context,
   fm->map_visited[this] = true;
   // compute accumulated effect
   set_accumulated_effect(cg_context);
-  // fm->print_facts(fm->global_facts);
   vector<const Fact *> post_facts = fm->global_facts;
   FactMgr::update_facts_for_oos_vars(local_vars, fm->global_facts);
   fm->remove_rv_facts(fm->global_facts);
