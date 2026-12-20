@@ -30,6 +30,22 @@ make && make install
 Please see specific instructions for [building on
 Windows](doc/build-csmith-on-windows.md).
 
+## Test Csmith
+
+CI checks that Csmith's output for a fixed set of seeds and options has
+not changed. To run this check on your own build:
+
+```
+scripts/check_reference.py ./csmith
+```
+
+If a change to the output is intentional, update the reference file and
+commit it along with your change:
+
+```
+scripts/check_reference.py ./csmith --update
+```
+
 ## Use Csmith
 
 Suppose Csmith is installed to `$HOME/csmith` locally. You can simply
