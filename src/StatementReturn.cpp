@@ -124,7 +124,7 @@ void StatementReturn::Output(std::ostream &out, FactMgr * /*fm*/,
     out << "DEPTH--;" << endl;
   }
   out << "return ";
-  var.Output(out);
+  var.output_converted_to(*func->return_type, out);
   out << ";";
   outputln(out);
 }

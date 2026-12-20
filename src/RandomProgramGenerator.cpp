@@ -522,9 +522,9 @@ static void print_advanced_help() {
        << endl
        << endl;
 
-  cout << "  --pedantic-pointer-compares: cast one side of each pointer "
-          "comparison to void*, so that pointers to incompatible types are "
-          "never compared. (disabled by default)"
+  cout << "  --pedantic-pointers: add casts so that pointers to incompatible "
+          "types are never compared, assigned, passed, or returned without a "
+          "cast, as required by the C standard. (disabled by default)"
        << endl
        << endl;
 
@@ -1094,8 +1094,8 @@ int main(int argc, char **argv) {
       continue;
     }
 
-    if (strcmp(argv[i], "--pedantic-pointer-compares") == 0) {
-      CGOptions::pedantic_pointer_compares(true);
+    if (strcmp(argv[i], "--pedantic-pointers") == 0) {
+      CGOptions::pedantic_pointers(true);
       continue;
     }
 

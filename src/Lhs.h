@@ -86,6 +86,9 @@ public:
 
   virtual const Type &get_type(void) const override;
 
+  // the declared type of the lvalue, get_type() may be a convertible one
+  const Type &get_c_type(void) const;
+
   virtual void Output(std::ostream &) const override;
 
 private:

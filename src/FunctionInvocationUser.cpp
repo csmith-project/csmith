@@ -385,24 +385,26 @@ const Type &FunctionInvocationUser::get_type(void) const {
  *
  */
 static void OutputActualParamExpression(const Expression *expr,
+                                        const Variable *param,
                                         std::ostream *pOut) {
   std::ostream &out = *pOut;
   if (needcomma.back()) {
     out << ", ";
   }
   needcomma.back() = true;
-  expr->Output(out);
+  expr->output_converted_to(*param->type, out);
 }
 
 /*
  *
  */
 static void OutputExpressionVector(const vector<const Expression *> &var,
+                                   const vector<Variable *> &params,
                                    std::ostream &out) {
   needcomma.push_back(false);
-  for (auto i = var.begin();
-       i != var.end(); ++i) {
-    OutputActualParamExpression(*i, &out);
+  assert(var.size() == params.size());
+  for (size_t i = 0; i < var.size(); ++i) {
+    OutputActualParamExpression(var[i], params[i], &out);
   }
   needcomma.pop_back();
 }
@@ -415,7 +417,7 @@ void FunctionInvocationUser::Output(std::ostream &out) const {
     out << func->alias_name << "(";
   else
     out << func->name << "(";
-  OutputExpressionVector(param_value, out);
+  OutputExpressionVector(param_value, func->param, out);
   out << ")";
 }
 

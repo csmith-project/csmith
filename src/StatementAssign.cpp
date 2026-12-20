@@ -502,7 +502,7 @@ void StatementAssign::OutputSimple(std::ostream &out) const {
     out << " ";
     output_op(out);
     out << " ";
-    expr.Output(out);
+    expr.output_converted_to(lhs.get_c_type(), out);
     break;
 
   case eAssignOps::ePreIncr:
@@ -541,7 +541,7 @@ void StatementAssign::OutputAsExpr(std::ostream &out) const {
       } else {
         output_op(out);
         out << " ";
-        expr.Output(out);
+        expr.output_converted_to(lhs.get_c_type(), out);
       }
       break;
     }

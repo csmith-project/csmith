@@ -209,8 +209,8 @@ public:
   static bool strict_const_arrays(void);
   static bool strict_const_arrays(bool p);
 
-  static bool pedantic_pointer_compares(void);
-  static bool pedantic_pointer_compares(bool p);
+  static bool pedantic_pointers(void);
+  static bool pedantic_pointers(bool p);
 
   static bool jumps(void);
   static bool jumps(bool p);
@@ -491,7 +491,7 @@ private:
   static bool pointers_;
   static bool arrays_;
   static bool strict_const_arrays_;
-  static bool pedantic_pointer_compares_;
+  static bool pedantic_pointers_;
   static bool jumps_;
   static bool return_structs_;
   static bool arg_structs_;

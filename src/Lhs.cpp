@@ -172,6 +172,10 @@ Expression *Lhs::clone() const { return new Lhs(*this); }
  */
 const Type &Lhs::get_type(void) const { return *(type); }
 
+const Type &Lhs::get_c_type(void) const {
+  return get_indirect_level() == 0 ? *var.type : *type;
+}
+
 void Lhs::get_lvars(const vector<const Fact *> &facts,
                     vector<const Variable *> &vars) const {
   vars = FactPointTo::merge_pointees_of_pointer(get_var()->get_collective(),

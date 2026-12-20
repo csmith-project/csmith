@@ -350,7 +350,7 @@ std::string FunctionInvocationBinary::get_binop_string(eBinaryOps bop) {
  * side to void* makes any comparison of object pointers valid.
  */
 void FunctionInvocationBinary::output_ptr_cmp_cast(std::ostream &out) const {
-  if (ptr_cmp && CGOptions::pedantic_pointer_compares())
+  if (ptr_cmp && CGOptions::pedantic_pointers())
     out << "(void*)";
 }
 

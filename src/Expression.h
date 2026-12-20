@@ -157,6 +157,7 @@ public:
 
   void check_and_set_cast(const Type *t);
   void output_cast(std::ostream &out) const;
+  void output_converted_to(const Type &target, std::ostream &out) const;
 
   eTermType term_type;
 

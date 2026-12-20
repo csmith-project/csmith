@@ -124,7 +124,7 @@ DEFINE_GETTER_SETTER_BOOL(strict_float)
 DEFINE_GETTER_SETTER_BOOL(pointers)
 DEFINE_GETTER_SETTER_BOOL(arrays)
 DEFINE_GETTER_SETTER_BOOL(strict_const_arrays)
-DEFINE_GETTER_SETTER_BOOL(pedantic_pointer_compares)
+DEFINE_GETTER_SETTER_BOOL(pedantic_pointers)
 DEFINE_GETTER_SETTER_BOOL(jumps)
 DEFINE_GETTER_SETTER_BOOL(return_structs)
 DEFINE_GETTER_SETTER_BOOL(arg_structs)
@@ -244,7 +244,7 @@ void CGOptions::set_default_settings(void) {
   pointers(true);
   arrays(true);
   strict_const_arrays(false);
-  pedantic_pointer_compares(false);
+  pedantic_pointers(false);
   jumps(true);
   return_structs(true);
   arg_structs(true);
