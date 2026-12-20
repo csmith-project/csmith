@@ -414,7 +414,12 @@ bool CGOptions::has_conflict(void) {
     return true;
   }
 
-  if (CGOptions::func1_max_params() > CGOptions::max_params()) {
+  if (CGOptions::max_params() < 1) {
+    conflict_msg_ = "max-params must be at least 1";
+    return true;
+  }
+  if ((CGOptions::klee() || CGOptions::crest() || CGOptions::coverage_test()) &&
+      CGOptions::func1_max_params() > CGOptions::max_params()) {
     conflict_msg_ = "func1_max_params() cannot be larger than max_params()";
     return true;
   }
