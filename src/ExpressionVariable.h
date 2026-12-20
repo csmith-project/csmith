@@ -67,7 +67,7 @@ public:
 
   int get_indirect_level(void) const;
 
-  const Variable *get_var(void) const { return &var; };
+  const Variable *get_var(void) const { return &var; }
   //
   virtual std::vector<const ExpressionVariable *>
   get_dereferenced_ptrs(void) const override;

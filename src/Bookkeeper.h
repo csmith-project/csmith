@@ -45,8 +45,6 @@ public:
   Bookkeeper(void);
   ~Bookkeeper(void);
 
-  static void doFinalization();
-
   static void output_statistics(std::ostream &out);
 
   static void output_struct_union_statistics(std::ostream &out);
@@ -67,10 +65,6 @@ public:
                               int starting_pos = 0);
 
   static void output_oob_statistics(std::ostream &out);
-
-  static void update_ptr_aliases(const vector<Fact *> &facts,
-                                 vector<const Variable *> &ptrs,
-                                 vector<vector<const Variable *>> &aliases);
 
   static void record_address_taken(const Variable *var);
 

@@ -29,10 +29,6 @@
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
-
 #include "ArrayVariable.h"
 #include <cassert>
 
@@ -56,66 +52,6 @@
 #include "util.h"
 
 using namespace std;
-
-/*
- * count the "key" variable of an binary/unary operation.
- * return 0 for constants, 2 for function calls
- */
-static int count_expr_key_var(const Expression *e) {
-  if (e->term_type == eTermType::eVariable) {
-    return 1;
-  } else if (e->term_type == eTermType::eConstant) {
-    return 0;
-  } else if (e->term_type == eTermType::eFunction) {
-    const ExpressionFuncall *ef = dynamic_cast<const ExpressionFuncall *>(e);
-    assert(ef);
-    const FunctionInvocation *fi = ef->get_invoke();
-    // for calls
-    if (fi->invoke_type == eInvocationType::eFuncCall) {
-      return 2;
-    }
-    // for unary operations
-    if (fi->param_value.size() == 1) {
-      return count_expr_key_var(fi->param_value[0]);
-    }
-    // for binary operations
-    assert(fi->param_value.size() == 2);
-    return count_expr_key_var(fi->param_value[0]) +
-           count_expr_key_var(fi->param_value[1]);
-  }
-  // shouldn't be here
-  assert(0);
-  return 0;
-}
-
-/*
- * find the "key" variable of an expression.
- * return nullptr if expression is a function call, constant, or a binary
- * operation involves at least two variables
- */
-static const Variable *find_expr_key_var(const Expression *e) {
-  if (e->term_type == eTermType::eVariable) {
-    return static_cast<const ExpressionVariable *>(e)->get_var();
-  } else if (e->term_type == eTermType::eFunction) {
-    const ExpressionFuncall *ef = dynamic_cast<const ExpressionFuncall *>(e);
-    assert(ef);
-    const FunctionInvocation &fi = *(ef->get_invoke());
-    if (fi.invoke_type == eInvocationType::eBinaryPrim ||
-        fi.invoke_type == eInvocationType::eUnaryPrim) {
-      if (fi.param_value.size() == 1) {
-        return find_expr_key_var(fi.param_value[0]);
-      }
-      assert(fi.param_value.size() == 2);
-      const Variable *v0 = find_expr_key_var(fi.param_value[0]);
-      const Variable *v1 = find_expr_key_var(fi.param_value[1]);
-      if (v0 == nullptr && v1 != nullptr)
-        return v1;
-      if (v0 != nullptr && v1 == nullptr)
-        return v0;
-    }
-  }
-  return nullptr;
-}
 
 //=======================================================================================
 ArrayVariable *ArrayVariable::CreateArrayVariable(
@@ -159,26 +95,15 @@ ArrayVariable *ArrayVariable::CreateArrayVariable(
   }
   // create a list of alternative initial values
   unsigned int init_num = rnd_upto_or_zero(total_size / 2);
-  if (0) { // keep the code for comparing the bug finding power with the else
-           // branch
-    if (type->eType == eTypeDesc::eSimple || type->eType == eTypeDesc::eStruct) {
-      unsigned int init_num = rnd_upto_or_zero(total_size - 1);
-      for (size_t i = 0; i < init_num; i++) {
-        Expression *e = Constant::make_random(type);
-        var->add_init_value(e);
-      }
+  for (size_t i = 0; i < init_num; i++) {
+    Expression *e = nullptr;
+    if (type->eType != eTypeDesc::ePointer || CGOptions::strict_const_arrays()) {
+      e = Constant::make_random(type);
+    } else {
+      e = VariableSelector::make_init_value(Effect::Access::READ, cg_context, type,
+                                            qfer, blk);
     }
-  } else {
-    for (size_t i = 0; i < init_num; i++) {
-      Expression *e = nullptr;
-      if (type->eType != eTypeDesc::ePointer || CGOptions::strict_const_arrays()) {
-        e = Constant::make_random(type);
-      } else {
-        e = VariableSelector::make_init_value(Effect::Access::READ, cg_context, type,
-                                              qfer, blk);
-      }
-      var->add_init_value(e);
-    }
+    var->add_init_value(e);
   }
 
   // add it to global list or local variable list
@@ -221,26 +146,6 @@ ArrayVariable::~ArrayVariable(void) {
 
 void ArrayVariable::add_index(const Expression *e) { indices.push_back(e); }
 
-void ArrayVariable::set_index(size_t index, const Expression *e) {
-  indices[index] = e;
-}
-
-unsigned long ArrayVariable::get_size(void) const {
-  unsigned long len = 1;
-  for (size_t i = 0; i < sizes.size(); i++) {
-    len *= sizes[i];
-  }
-  return len;
-}
-
-unsigned long ArrayVariable::size_in_bytes(void) const {
-  unsigned long len = type->SizeInBytes();
-  for (size_t i = 0; i < sizes.size(); i++) {
-    len *= sizes[i];
-  }
-  return len;
-}
-
 ArrayVariable *ArrayVariable::itemize(void) const {
   assert(collective == 0);
   ArrayVariable *av = new ArrayVariable(*this);
@@ -275,27 +180,6 @@ ArrayVariable *ArrayVariable::itemize(const vector<int> &const_indices) const {
 }
 
 ArrayVariable *
-ArrayVariable::itemize(const std::vector<const Variable *> &indices,
-                       Block *blk) const {
-  // Looks like this function is dead.
-  assert(0 && "Invoke a dead function?");
-  assert(collective == 0);
-  ArrayVariable *av = new ArrayVariable(*this);
-  VariableSelector::AllVars.push_back(av);
-  for (size_t i = 0; i < sizes.size(); i++) {
-    av->add_index(new ExpressionVariable(*indices[i]));
-  }
-  av->collective = this;
-  av->parent = blk;
-  // only expand struct/union for itemized array variable
-  if (type->is_aggregate()) {
-    av->create_field_vars(type);
-  }
-  blk->local_vars.push_back(av);
-  return av;
-}
-
-ArrayVariable *
 ArrayVariable::itemize(const std::vector<const Expression *> &indices,
                        Block *blk) const {
   assert(collective == 0);
@@ -312,81 +196,6 @@ ArrayVariable::itemize(const std::vector<const Expression *> &indices,
   }
   blk->local_vars.push_back(av);
   return av;
-}
-
-ArrayVariable *ArrayVariable::rnd_mutate(void) {
-  assert(0 && "invalid call to rnd_mutate");
-  bool use_existing = rnd_flipcoin(20);
-  if (use_existing) {
-    vector<Variable *> ok_vars;
-    for (size_t i = 0; i < parent->local_vars.size(); i++) {
-      if (is_variant(parent->local_vars[i])) {
-        ok_vars.push_back(parent->local_vars[i]);
-      }
-    }
-    Variable *v = VariableSelector::choose_ok_var(ok_vars);
-    if (v) {
-      ArrayVariable *av = dynamic_cast<ArrayVariable *>(v);
-      return av;
-    }
-  }
-  vector<const Expression *> new_indices;
-  vector<bool> mutate_flags;
-  bool no_mutate = true;
-  for (size_t i = 0; i < get_dimension(); i++) {
-    bool mutate = rnd_flipcoin(10);
-    mutate_flags.push_back(mutate);
-    if (mutate) {
-      no_mutate = false;
-    }
-  }
-  // if no mutation, return self
-  if (no_mutate) {
-    return this;
-  }
-  for (size_t i = 0; i < get_dimension(); i++) {
-    if (mutate_flags[i]) {
-      const Expression *e = indices[i];
-      assert(e->term_type == eTermType::eVariable);
-      const ExpressionVariable *ev =
-          dynamic_cast<const ExpressionVariable *>(e);
-      // create a mutated index from the original by adding an constant offset
-      FunctionInvocation *fi = new FunctionInvocationBinary(eBinaryOps::eAdd, 0);
-      fi->add_operand(new ExpressionVariable(*(ev->get_var())));
-      int offset = rnd_upto(sizes[i]);
-      if (offset == 0)
-        offset = 1; // give offset 1 more chance
-      ostringstream oss;
-      oss << offset;
-      fi->add_operand(new Constant(get_int_type(), oss.str()));
-      Expression *mutated_e = new ExpressionFuncall(*fi);
-      new_indices.push_back(mutated_e);
-    } else {
-      new_indices.push_back(indices[i]->clone());
-    }
-  }
-  // if index of at least one dimension mutated, return the new variable
-  return VariableSelector::create_mutated_array_var(this, new_indices);
-}
-
-bool ArrayVariable::is_variant(const Variable *v) const {
-  if (v->isArray) {
-    const ArrayVariable *av = dynamic_cast<const ArrayVariable *>(v);
-    assert(av);
-    if (av->collective != 0 && collective == av->collective &&
-        av->indices.size() == this->indices.size()) {
-      for (size_t i = 0; i < indices.size(); i++) {
-        const Expression *e = indices[i];
-        const Expression *other_e = av->indices[i];
-        if (count_expr_key_var(e) != 1 || count_expr_key_var(other_e) != 1 ||
-            find_expr_key_var(e) != find_expr_key_var(other_e)) {
-          return false;
-        }
-      }
-      return true;
-    }
-  }
-  return false;
 }
 
 // --------------------------------------------------------------
@@ -522,26 +331,9 @@ void ArrayVariable::Output(std::ostream &out) const {
     out << get_actual_name();
     assert(!indices.empty());
     for (size_t i = 0; i < indices.size(); i++) {
-      if (1) { // indices[i]->less_than(sizes[i])) {
-        out << "[";
-        indices[i]->Output(out);
-        out << "]";
-      } else {
-        out << "[";
-        const Type *t = &(indices[i]->get_type());
-        // cast signed variable to it's corresponding unsigned type, just in
-        // case we get a negative index
-        if (t->is_signed()) {
-          const Type *unsigned_type = t->to_unsigned();
-          assert(unsigned_type);
-          out << "(";
-          unsigned_type->Output(out);
-          out << ")";
-        }
-        out << "(";
-        indices[i]->Output(out);
-        out << ") % " << sizes[i] << "]";
-      }
+      out << "[";
+      indices[i]->Output(out);
+      out << "]";
     }
   }
 }
@@ -570,26 +362,6 @@ void ArrayVariable::output_with_indices(
     cvs[i]->Output(out);
     out << "]";
   }
-}
-
-void ArrayVariable::output_checksum_with_indices(
-    std::ostream &out, const std::vector<const Variable *> &cvs,
-    const string &field_name) const {
-  out << "printf(\"...checksum after hashing ";
-
-  out << get_actual_name();
-  for (size_t i = 0; i < get_dimension(); i++) {
-    out << "[%d]";
-  }
-  out << field_name;
-
-  out << " : %X\\n\"";
-  for (size_t i = 0; i < get_dimension(); i++) {
-    out << " ,";
-    cvs[i]->Output(out);
-  }
-
-  out << ", crc32_context ^ 0xFFFFFFFFUL);";
 }
 
 // --------------------------------------------------------------
@@ -636,58 +408,6 @@ void ArrayVariable::output_init(std::ostream &out, const Expression *init,
 }
 
 // --------------------------------------------------------------
-void ArrayVariable::output_addr_checks(std::ostream &out, const Variable *var,
-                                       const string &field_name,
-                                       int indent) const {
-  vector<const Variable *> &ctrl_vars = Variable::get_new_ctrl_vars();
-  // declare control variables
-  OutputArrayCtrlVars(ctrl_vars, out, get_dimension(), indent);
-  for (size_t i = 0; i < get_dimension(); i++) {
-    output_tab(out, indent);
-    out << "for (";
-    out << ctrl_vars[i]->get_actual_name();
-    out << " = 0; ";
-    out << ctrl_vars[i]->get_actual_name();
-    out << " < " << sizes[i] << "; ";
-    out << ctrl_vars[i]->get_actual_name();
-    if (CGOptions::post_incr_operator()) {
-      out << "++)";
-    } else {
-      out << " = " << ctrl_vars[i]->get_actual_name() << " + 1)";
-    }
-    outputln(out);
-    output_open_encloser("{", out, indent);
-  }
-  output_tab(out, indent);
-  out << "if (";
-  var->Output(out);
-  out << " == &";
-  output_with_indices(out, ctrl_vars);
-  out << field_name;
-  out << ")" << endl;
-  output_open_encloser("{", out, indent);
-  output_tab(out, indent);
-  out << "printf(\"   ";
-  var->Output(out);
-  out << " = &";
-  out << get_actual_name();
-  for (size_t i = 0; i < get_dimension(); i++) {
-    out << "[%d]";
-  }
-  out << ";\\n\"";
-  for (size_t i = 0; i < get_dimension(); i++) {
-    out << ", ";
-    out << ctrl_vars[i]->get_actual_name();
-  }
-  out << ");" << endl;
-  output_tab(out, indent);
-  out << "break;";
-  output_close_encloser("}", out, indent);
-  // output the closing bracelets
-  for (size_t i = 0; i < get_dimension(); i++) {
-    output_close_encloser("}", out, indent);
-  }
-}
 
 string
 ArrayVariable::make_print_index_str(const vector<const Variable *> &cvs) const {

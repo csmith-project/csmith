@@ -59,7 +59,6 @@ Lhs *Lhs::make_random(CGContext &cg_context, const Type *t,
   Function *curr_func = cg_context.get_current_func();
   FactMgr *fm = get_fact_mgr_for_func(curr_func);
   vector<const Variable *> dummy;
-  // static int cnt = 0;				// for debug
 
   // save effects, in case we need to backtrack
   Effect effect_accum = cg_context.get_accum_effect();
@@ -176,12 +175,6 @@ const Type &Lhs::get_c_type(void) const {
   return get_indirect_level() == 0 ? *var.type : *type;
 }
 
-void Lhs::get_lvars(const vector<const Fact *> &facts,
-                    vector<const Variable *> &vars) const {
-  vars = FactPointTo::merge_pointees_of_pointer(get_var()->get_collective(),
-                                                get_indirect_level(), facts);
-}
-
 /*
  *
  */
@@ -204,15 +197,7 @@ CVQualifiers Lhs::get_qualifiers(void) const {
  */
 void Lhs::Output(std::ostream &out) const {
   ExpressionVariable ev(var, type);
-  if (var.is_volatile() && CGOptions::wrap_volatiles()) {
-    out << "VOL_LVAL(";
-    ev.Output(out);
-    out << ", ";
-    type->Output(out);
-    out << ")";
-  } else {
-    ev.Output(out);
-  }
+  ev.Output(out);
 }
 
 bool Lhs::is_volatile(void) const {

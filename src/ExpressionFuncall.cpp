@@ -169,7 +169,6 @@ void ExpressionFuncall::get_referenced_ptrs(
     const FunctionInvocationUser *fiu =
         dynamic_cast<const FunctionInvocationUser *>(&invoke);
     assert(fiu);
-    // cout << "follow " << fiu->get_func()->name << endl;
     add_variables_to_set(ptrs, fiu->get_func()->get_referenced_ptrs());
   }
 }

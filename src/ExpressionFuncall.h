@@ -62,7 +62,7 @@ public:
     subs.push_back(this);
   }
 
-  virtual const FunctionInvocation *get_invoke(void) const override { return &invoke; };
+  virtual const FunctionInvocation *get_invoke(void) const override { return &invoke; }
 
   virtual const Type &get_type(void) const override;
 
@@ -92,10 +92,8 @@ public:
 private:
   const FunctionInvocation &invoke;
 
-  explicit ExpressionFuncall(const ExpressionFuncall &efun);
-
-  // unimplementable
-  ExpressionFuncall &operator=(const ExpressionFuncall &ec);
+  ExpressionFuncall(const ExpressionFuncall &efun) = delete;
+  ExpressionFuncall &operator=(const ExpressionFuncall &ec) = delete;
 };
 
 ///////////////////////////////////////////////////////////////////////////////

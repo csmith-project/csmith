@@ -29,10 +29,6 @@
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
-
 #include "Block.h"
 #include "Bookkeeper.h"
 #include "CGOptions.h"
@@ -74,10 +70,6 @@ StatementIf *StatementIf::make_random(CGContext &cg_context) {
       cg_context.reset_effect_accum(pre_effect);
       cg_context.curr_blk = cg_context.get_current_block();
       bool ok = expr->visit_facts(pre_facts, cg_context);
-      if (!ok) {
-        //	print_facts(pre_facts);
-        //	expr->indented_output(cout, 0);
-      }
       assert(ok);
       fm->global_facts = pre_facts;
     }
@@ -106,15 +98,6 @@ StatementIf *StatementIf::make_random(CGContext &cg_context) {
 StatementIf::StatementIf(Block *b, const Expression &test, const Block &if_true,
                          const Block &if_false)
     : Statement(eStatementType::eIfElse, b), test(test), if_true(if_true), if_false(if_false) {
-  // Nothing else to do.
-}
-
-/*
- *
- */
-StatementIf::StatementIf(const StatementIf &si)
-    : Statement(si.get_type(), si.parent), test(si.test), if_true(si.if_true),
-      if_false(si.if_false) {
   // Nothing else to do.
 }
 

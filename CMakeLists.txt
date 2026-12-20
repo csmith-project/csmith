@@ -41,8 +41,7 @@ project(csmith)
 
 ###############################################################################
 
-# Determine the short git hash for the source tree.  The logic here follows the
-# logic in the `git-hash.sh` script.
+# Determine the short git hash for the source tree.
 #
 ## METHOD 1: The source tree is the result of `git archive'.
 # `git archive' inserts the abbreviated hash of the archive's commit into this
@@ -78,16 +77,6 @@ endif()
 # Generate the "config.h" file.
 #
 check_include_file("bsd/stdlib.h"	HAVE_BSD_STDLIB_H)
-check_include_file("dlfcn.h"		HAVE_DLFCN_H)
-check_include_file("inttypes.h"		HAVE_INTTYPES_H)
-check_include_file("memory.h"		HAVE_MEMORY_H)
-check_include_file("stdint.h"		HAVE_STDINT_H)
-check_include_file("stdlib.h"		HAVE_STDLIB_H)
-check_include_file("strings.h"		HAVE_STRINGS_H)
-check_include_file("string.h"		HAVE_STRING_H)
-check_include_file("sys/stat.h"		HAVE_SYS_STAT_H)
-check_include_file("sys/types.h"	HAVE_SYS_TYPES_H)
-check_include_file("unistd.h"		HAVE_UNISTD_H)
 
 set(arc4random_hdrs "stdlib.h")
 if(HAVE_BSD_STDLIB_H)
@@ -105,17 +94,9 @@ check_symbol_exists(lrand48
 check_symbol_exists(srand48_deterministic
 		    "stdlib.h"		HAVE_SRAND48_DETERMINISTIC)
 
-set(csmith_PACKAGE			"csmith")
-set(csmith_PACKAGE_BUGREPORT		"csmith-bugs@flux.utah.edu")
-set(csmith_PACKAGE_NAME			"csmith")
 set(csmith_PACKAGE_STRING		"csmith 2.4.0")
-set(csmith_PACKAGE_TARNAME		"csmith")
-set(csmith_PACKAGE_URL			"http://embed.cs.utah.edu/csmith/")
-set(csmith_PACKAGE_VERSION		"2.4.0")
-set(csmith_VERSION			"2.4.0")
 
 configure_file("cmake_config.h.in" "${PROJECT_BINARY_DIR}/config.h")
-add_definitions("-DHAVE_CONFIG_H")
 
 ###############################################################################
 

@@ -38,9 +38,6 @@
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
 #include "Function.h"
 
 #include <cassert>
@@ -73,8 +70,6 @@ static vector<Function *> FuncList; // List of all functions in the program
 static vector<FactMgr *> FMList;    // list of fact managers for each function
 static bool param_first = true; // Flag to track output of commas
 static int builtin_functions_cnt;
-
-static std::vector<string> common_func_attributes;
 
 void Function::InitializeAttributes() {
   if (CGOptions::func_attr_flag()) {
@@ -140,37 +135,6 @@ FactMgr *get_fact_mgr(const CGContext *cg) {
   return get_fact_mgr_for_func(cg->get_current_func());
 }
 
-int find_function_in_set(const vector<const Function *> &set,
-                         const Function *f) {
-  for (size_t i = 0; i < set.size(); i++) {
-    if (set[i] == f) {
-      return i;
-    }
-  }
-  return -1;
-}
-
-const Block *find_blk_for_var(const Variable *v) {
-  if (v->is_global()) {
-    return nullptr;
-  }
-  for (size_t i = 0; i < FuncList.size(); i++) {
-    const Function *func = FuncList[i];
-    // for a parameter of a function, pretend it's a variable belongs to the top
-    // block
-    if (v->is_argument() && find_variable_in_set(func->param, v) != -1) {
-      return func->body;
-    }
-    for (size_t j = 0; j < func->blocks.size(); j++) {
-      const Block *blk = func->blocks[j];
-      if (find_variable_in_set(blk->local_vars, v) != -1) {
-        return blk;
-      }
-    }
-  }
-  return nullptr;
-}
-
 bool Function::is_var_on_stack(const Variable *var,
                                const Statement *stm) const {
   for (size_t i = 0; i < param.size(); i++) {
@@ -202,7 +166,6 @@ bool Function::is_var_visible(const Variable *var, const Statement *stm) const {
  */
 bool Function::is_var_oos(const Variable *var, const Statement *stm) const {
   if (!is_var_visible(var, stm)) {
-    // return true;
     for (size_t i = 0; i < blocks.size(); i++) {
       if (find_variable_in_set(blocks[i]->local_vars, var) != -1) {
         return true;
@@ -276,10 +239,6 @@ Function *Function::choose_func(const vector<Function *> &funcs,
     // if type = 0, we don't care
     if (type && !type->is_convertable((*i)->return_type))
       continue;
-    // Changing the behavior of is_convertable is quite dangerous.
-    // Making constraint here has less global effect.
-    // if (type && (*i)->return_type->is_float() && !type->is_float())
-    //	continue;
     if (qfer && (*i)->rv && !qfer->match((*i)->rv->qfer))
       continue;
     // We cannot call a function that has an as-yet unknown effect.
@@ -298,16 +257,7 @@ Function *Function::choose_func(const vector<Function *> &funcs,
         continue;
       }
     }
-    //// TODO: is this too strong for what we want?
-    // if (!((*i)->get_feffect().is_side_effect_free())
-    //	&& !effect_context.is_side_effect_free()) {
-    //	continue;
-    // }
-    //// We cannot call a function that has a race with the current context.
-    // if ((*i)->get_feffect().has_race_with(effect_context)) {
-    //	continue;
-    // }
-    //  Otherwise, this is an acceptable choice.
+    // Otherwise, this is an acceptable choice.
     if ((*i)->is_builtin)
       ok_builtin_funcs.push_back(*i);
     else
@@ -412,16 +362,6 @@ Function *Function::make_random_signature(const CGContext &cg_context,
 /*
  *
  */
-Function *Function::make_random(const CGContext &cg_context, const Type *type,
-                                const CVQualifiers *qfer) {
-  Function *f = make_random_signature(cg_context, type, qfer);
-  f->GenerateBody(cg_context);
-  return f;
-}
-
-/*
- *
- */
 Function *Function::make_first(void) {
   const Type *ty = RandomReturnType();
 
@@ -464,7 +404,6 @@ static int OutputFormalParam(Variable *var, std::ostream *pOut) {
   if (!param_first)
     out << ", ";
   param_first = false;
-  // var->type->Output( out );
   if (!CGOptions::arg_structs() && var->type)
     assert(var->type->eType != eTypeDesc::eStruct);
   if (!CGOptions::arg_unions() && var->type)
@@ -552,11 +491,6 @@ void Function::Output(std::ostream &out) {
   OutputHeader(out);
   outputln(out);
 
-  if (CGOptions::depth_protect()) {
-    out << "if (DEPTH < MAX_DEPTH) ";
-    outputln(out);
-  }
-
   FactMgr *fm = get_fact_mgr_for_func(this);
   // if nothing interesting happens, we don't want to see facts for statements
   if (!fact_changed && !union_field_read && !is_pointer_referenced()) {
@@ -564,34 +498,8 @@ void Function::Output(std::ostream &out) {
   }
   body->Output(out, fm);
 
-  if (CGOptions::depth_protect()) {
-    out << "else";
-    outputln(out);
-
-    // TODO: Needs to be fixed when return types are no longer simple
-    // types.
-
-    out << "return ";
-    ret_c->Output(out);
-    out << ";";
-    outputln(out);
-  }
-
   outputln(out);
   outputln(out);
-}
-
-/*
- * Used for protecting depth
- */
-void Function::make_return_const() {
-  if (CGOptions::depth_protect() && need_return_stmt()) {
-    assert(return_type);
-    if (return_type->eType == eTypeDesc::eSimple)
-      assert(return_type->simple_type != eSimpleType::eVoid);
-    Constant *c = Constant::make_random(return_type);
-    this->ret_c = c;
-  }
 }
 
 bool Function::need_return_stmt() {
@@ -623,7 +531,6 @@ void Function::GenerateBody(const CGContext &prev_context) {
     body = Block::make_dummy_block(cg_context);
   else
     body = Block::make_random(cg_context);
-  body->set_depth_protect(true);
 
   // compute the pointers that are statically referenced in the function
   // including ones referenced by its callees
@@ -631,10 +538,7 @@ void Function::GenerateBody(const CGContext &prev_context) {
 
   // Compute the function's externally visible effect.  Currently, this
   // is just the effect on globals.
-  // effect.add_external_effect(*cg_context.get_effect_accum());
   feffect.add_external_effect(fm->map_stm_effect[body]);
-
-  make_return_const();
 
   // Mark this function as built.
   build_state = BuildState::Built;
@@ -662,11 +566,8 @@ void Function::generate_body_with_known_params(const CGContext &prev_context,
 
   // Fill in the Function body.
   body = Block::make_random(cg_context);
-  body->set_depth_protect(true);
 
   compute_summary();
-
-  make_return_const();
 
   // Mark this function as built.
   build_state = BuildState::Built;
@@ -752,7 +653,6 @@ void Function::compute_summary(void) {
   body->get_referenced_ptrs(referenced_ptrs);
 
   // Compute the function's externally visible effect.
-  // effect.add_external_effect(*cg_context.get_effect_accum());
   feffect.add_external_effect(fm->map_stm_effect[body]);
 
   // determine whether an union field is read
@@ -837,11 +737,6 @@ Function::~Function() {
   if (body) {
     delete body;
     body = nullptr;
-  }
-
-  if (CGOptions::depth_protect() && ret_c) {
-    delete ret_c;
-    ret_c = nullptr;
   }
 }
 

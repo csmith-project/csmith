@@ -224,7 +224,6 @@ const Type &FunctionInvocationBinary::get_type(void) const {
   case eBinaryOps::eAnd:
   case eBinaryOps::eOr:
     return Type::get_simple_type(eSimpleType::eInt);
-    break;
 
   case eBinaryOps::eRShift:
   case eBinaryOps::eLShift: {

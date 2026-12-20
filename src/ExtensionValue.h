@@ -44,13 +44,9 @@ public:
 
   const Type *get_type(void) const { return type_; }
 
-  Constant *get_value(void) const { return value_; }
-
   const std::string &get_name(void) const { return name_; }
 
   CVQualifiers get_qfer() const { return qfer_; }
-
-  void set_value(Constant *value) { value_ = value; }
 
 private:
   const Type *type_;

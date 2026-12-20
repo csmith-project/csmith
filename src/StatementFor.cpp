@@ -245,12 +245,7 @@ const Variable *StatementFor::make_iteration(CGContext &cg_context,
 
   test = new ExpressionFuncall(*invocation);
 
-  // canonize before validation
-  // const ExpressionVariable exp_var(*var);
-  // const FunctionInvocationBinary fb(eBinaryOps::eAdd, &exp_var, c_incr);
-  // const ExpressionFuncall funcall(fb);
   Lhs *lhs1 = dynamic_cast<Lhs *>(lhs->clone());
-  // SafeOpFlags *flags2 = SafeOpFlags::make_random(SafeOpKind::sOpAssign);
 
   Constant *c_incr = Constant::make_int(incr_n);
 
@@ -361,21 +356,6 @@ StatementFor::StatementFor(Block *b, const StatementAssign &init,
   // Nothing else to do.
 }
 
-#if 0
-/*
- * unimplement it
- */
-StatementFor::StatementFor(const StatementFor &sf)
-	: Statement(sf.get_type()),
-	  init(sf.init),
-	  test(sf.test),
-	  incr(sf.incr),
-	  body(sf.body)
-{
-	// Nothing else to do.
-}
-#endif
-
 /*
  *
  */
@@ -412,7 +392,6 @@ bool StatementFor::visit_facts(vector<const Fact *> &inputs,
   if (!init.visit_facts(inputs, cg_context)) {
     return log_analysis_fail("StatementFor init");
   }
-  // print_facts(inputs);
   FactVec facts_copy = inputs;
   Effect eff = cg_context.get_effect_stm();
 

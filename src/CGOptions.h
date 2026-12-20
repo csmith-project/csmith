@@ -68,9 +68,6 @@ public:
   static bool compute_hash(void);
   static bool compute_hash(bool p);
 
-  static bool depth_protect(void);
-  static bool depth_protect(bool p);
-
   static int max_split_files(void);
   static int max_split_files(int p);
 
@@ -94,12 +91,6 @@ public:
 
   static int max_expr_depth(void);
   static int max_expr_depth(int p);
-
-  static bool wrap_volatiles(void);
-  static bool wrap_volatiles(bool p);
-
-  static bool allow_const_volatile(void);
-  static bool allow_const_volatile(bool p);
 
   static bool avoid_signed_overflow(void);
   static bool avoid_signed_overflow(bool p);
@@ -239,9 +230,6 @@ public:
   static bool global_variables(void);
   static bool global_variables(bool p);
 
-  static std::string vol_tests_mach(void);
-  static bool set_vol_tests(const std::string &s);
-
   static bool access_once(bool p);
   static bool access_once(void);
 
@@ -322,8 +310,6 @@ public:
 
   static int max_array_num_in_loop();
   static int max_array_num_in_loop(int p);
-
-  static bool x86_64();
 
   static bool identify_wrappers(void);
   static bool identify_wrappers(bool p);
@@ -441,7 +427,6 @@ private:
 
   // Until I do this right, just make them all static.
   static bool compute_hash_;
-  static bool depth_protect_;
   static int max_funcs_;
   static int max_split_files_;
   static std::string split_files_dir_;
@@ -450,8 +435,6 @@ private:
   static int max_block_size_;
   static int max_blk_depth_;
   static int max_expr_depth_;
-  static bool wrap_volatiles_;
-  static bool allow_const_volatile_;
   static bool avoid_signed_overflow_;
   static int max_struct_fields_;
   static int max_union_fields_;
@@ -501,7 +484,6 @@ private:
   static bool volatile_pointers_;
   static bool const_pointers_;
   static bool global_variables_;
-  static std::string vol_tests_mach_;
   static bool access_once_;
   static bool strict_volatile_rule_;
   static bool addr_taken_of_locals_;

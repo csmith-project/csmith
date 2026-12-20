@@ -105,11 +105,10 @@ public:
 
   bool is_simple_assign(void) const { return op == eAssignOps::eSimpleAssign; }
 
-  const Lhs *get_lhs(void) const { return &lhs; };
-  const Expression *get_rhs(void) const { return rhs; };
-  const Expression *get_expr(void) const { return &expr; };
+  const Lhs *get_lhs(void) const { return &lhs; }
+  const Expression *get_rhs(void) const { return rhs; }
+  const Expression *get_expr(void) const { return &expr; }
 
-  static eAssignOps number_to_op(unsigned int value);
   // StatementAssign canonize();
 
   static eBinaryOps compound_to_binary_ops(eAssignOps op);
@@ -118,7 +117,7 @@ public:
 
   virtual ~StatementAssign(void) override;
 
-  virtual void get_blocks(std::vector<const Block *> & /* blks */) const override {};
+  virtual void get_blocks(std::vector<const Block *> & /* blks */) const override {}
   virtual void get_exprs(std::vector<const Expression *> &exps) const override {
     exps.push_back(&expr);
     exps.push_back(&lhs);
@@ -156,7 +155,7 @@ private:
 
   static DistributionTable assignOpsTable_;
 
-  StatementAssign(const StatementAssign &sa); // unimplemented
+  StatementAssign(const StatementAssign &sa) = delete;
 
   StatementAssign &operator=(const StatementAssign &se) = delete;
 };

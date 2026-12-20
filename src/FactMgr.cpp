@@ -29,10 +29,6 @@
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
-
 #include "FactMgr.h"
 
 #include <cassert>
@@ -140,14 +136,12 @@ void FactMgr::update_facts_for_oos_vars(const vector<Variable *> &vs,
 
 void FactMgr::update_facts_for_oos_vars(const vector<const Variable *> &vars,
                                         FactVec &facts) {
-  // print_facts(facts);
-  //  remove all facts related to vars, as they become irrelevant going out of
-  //  scope
+  // remove all facts related to vars, as they become irrelevant going out of
+  // scope
   for (const Variable *var : vars) {
     size_t len = facts.size();
     for (size_t j = 0; j < len; j++) {
-      // print_facts(facts);
-      //  remove all facts related to this variable
+      // remove all facts related to this variable
       const Fact *f = facts[j];
       if (var->match(f->get_var())) {
         facts.erase(facts.begin() + j);
@@ -241,8 +235,6 @@ void FactMgr::setup_in_out_maps(bool first_time) {
       combine_facts(facts1, facts2);
     }
   }
-  // JYTODO: beef up the sanity check
-  // sanity_check_map();
 }
 
 void FactMgr::set_fact_in(const Statement *s, const FactVec &facts) {
@@ -475,8 +467,6 @@ FactMgr::~FactMgr(void) {
 void FactMgr::add_interested_facts(int interests) {
   // create meta facts for subsequent iterations
   if (interests & static_cast<int>(eFactCategory::ePointTo)) {
-    // meta_facts.push_back(new FactPointTo(0));
-    // meta_facts.push_back(FactPointTo::make_fact(0));
     FactPointTo *fp = FactPointTo::make_fact(0);
     meta_facts.push_back(fp);
   }
@@ -649,21 +639,6 @@ void FactMgr::output_assertions(std::ostream &out, const Statement *stm,
   }
 }
 
-void FactMgr::find_updated_facts(const Statement *stm,
-                                 vector<const Fact *> &facts) {
-  const FactVec &facts_in = map_facts_in[stm];
-  const FactVec &facts_out = map_facts_out[stm];
-
-  for (size_t i = 0; i < facts_out.size(); i++) {
-    const Fact *f = facts_out[i];
-    const Fact *prev_f = find_related_fact(facts_in, f);
-    assert(prev_f);
-    if (!f->equal(*prev_f)) {
-      facts.push_back(f);
-    }
-  }
-}
-
 void FactMgr::find_updated_final_facts(const Statement *stm,
                                        vector<Fact *> &facts) {
   vector<Fact *> &facts_in = map_facts_in_final[stm];
@@ -695,35 +670,6 @@ void FactMgr::find_dangling_global_ptrs(Function *f) {
         continue;
       if (fp->is_dead()) {
         f->dead_globals.push_back(v);
-      }
-    }
-  }
-}
-
-void FactMgr::sanity_check_map() const {
-  for (auto iter = map_facts_in.begin(); iter != map_facts_in.end(); ++iter) {
-    const Statement *stm = iter->first;
-    const vector<const Fact *> &facts = iter->second;
-    for (size_t i = 0; i < facts.size(); i++) {
-      const Variable *v = facts[i]->get_var();
-      if (!v->is_visible(stm->parent)) {
-        // exception: the input facts to a function body could include the
-        // parameter facts
-        if (stm->parent == 0 && find_variable_in_set(func->param, v) != -1) {
-          continue;
-        }
-        // assert(0);
-      }
-    }
-  }
-
-  for (auto iter = map_facts_out.begin(); iter != map_facts_out.end(); ++iter) {
-    const Statement *stm = iter->first;
-    const vector<const Fact *> &facts = iter->second;
-    for (size_t i = 0; i < facts.size(); i++) {
-      const Variable *v = facts[i]->get_var();
-      if (!v->is_visible(stm->parent) && !func->rv->match(v)) {
-        // assert(0);
       }
     }
   }

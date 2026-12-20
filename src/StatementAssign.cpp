@@ -110,11 +110,9 @@ StatementAssign *StatementAssign::make_random(CGContext &cg_context,
                                               const CVQualifiers *qf) {
   // decide assignment operator
   eAssignOps op = AssignOpsProbability(type);
-  // bool stand_alone_assign = false;
 
   // decide type
   if (type == nullptr) {
-    // stand_alone_assign = true;
     type = Type::SelectLType(
         !cg_context.get_effect_context().is_side_effect_free(), op);
   }
@@ -255,15 +253,6 @@ StatementAssign *StatementAssign::make_possible_compound_assign(
     rhs = new ExpressionFuncall(*fi);
   } else {
     rhs = &e;
-#if 0
-		if (e.term_type == eTermType::eFunction) {
-			const ExpressionFuncall* func = dynamic_cast<const ExpressionFuncall*>(&e);
-			if (!func->get_invoke().safe_invocation()) {
-				fs = SafeOpFlags::make_dummy_flags();
-				fs = nullptr;
-			}
-		}
-#endif
     if (op != eAssignOps::eSimpleAssign) {
       fs = SafeOpFlags::make_random_binary(type, &(l.get_type()),
                                            &(rhs->get_type()), SafeOpKind::sOpAssign, bop);
@@ -365,7 +354,6 @@ bool StatementAssign::visit_facts(vector<const Fact *> &inputs,
     return log_analysis_fail("StatementAssign lhs");
   }
   cg_context.merge_param_context(lhs_cg_context, true);
-  // cg_context.get_effect_stm() = lhs_cg_context.get_effect_stm();
   FactMgr::update_fact_for_assign(this, inputs);
   // save effect
   FactMgr *fm = get_fact_mgr(&cg_context);
@@ -401,21 +389,6 @@ StatementAssign::StatementAssign(Block *b, const Lhs &l, eAssignOps op,
                                  std::string &tmp_name1, std::string &tmp_name2)
     : Statement(eStatementType::eAssign, b), op(op), lhs(l), expr(e), rhs(er), op_flags(flags),
       tmp_var1(tmp_name1), tmp_var2(tmp_name2) {}
-
-#if 0
-/*
- *
- */
-StatementAssign::StatementAssign(const StatementAssign &sa)
-	: Statement(sa.get_type()),
-	  op(sa.op),
-	  lhs(sa.lhs),
-	  rhs(sa.rhs),
-	  expr(sa.expr)
-{
-	op_flags = sa.op_flags.clone();
-}
-#endif
 
 /*
  *

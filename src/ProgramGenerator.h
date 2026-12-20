@@ -27,37 +27,33 @@
 // ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 // POSSIBILITY OF SUCH DAMAGE.
 
-#ifndef ABS_PROGRAM_GENERATOR_H
-#define ABS_PROGRAM_GENERATOR_H
-
-#include <string>
+#ifndef PROGRAM_GENERATOR_H
+#define PROGRAM_GENERATOR_H
 
 class OutputMgr;
 
-class AbsProgramGenerator {
+class ProgramGenerator {
 public:
-  static AbsProgramGenerator *CreateInstance(int argc, char *argv[],
-                                             unsigned long seed);
+  // Return nullptr if the probability configuration file is invalid.
+  static ProgramGenerator *CreateInstance(int argc, char *argv[],
+                                          unsigned long seed);
 
-  static AbsProgramGenerator *GetInstance();
+  ~ProgramGenerator();
 
-  AbsProgramGenerator();
-
-  virtual ~AbsProgramGenerator();
-
-  static OutputMgr *GetOutputMgr();
-
-  virtual void goGenerator() = 0;
-
-  virtual OutputMgr *getOutputMgr() = 0;
-
-protected:
-  virtual void initialize() = 0;
+  void goGenerator();
 
 private:
-  static AbsProgramGenerator *current_generator_;
+  ProgramGenerator(int argc, char *argv[], unsigned long seed);
+  ProgramGenerator(const ProgramGenerator &) = delete;
+  ProgramGenerator &operator=(const ProgramGenerator &) = delete;
 
-  static OutputMgr *getmgr(AbsProgramGenerator *gen);
+  int argc_;
+
+  char **argv_;
+
+  unsigned long seed_;
+
+  OutputMgr *output_mgr_;
 };
 
-#endif
+#endif // PROGRAM_GENERATOR_H

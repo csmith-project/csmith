@@ -29,10 +29,6 @@
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
-
 #include "VariableSelector.h"
 #include <cassert>
 #include <map>
@@ -429,23 +425,6 @@ Variable *VariableSelector::choose_var(
     }
   }
 
-  // artificially increase the odds of using volatile variable
-  // JY: unncessary now
-  if (0) { // ok_vars.size() > 1) {
-    vector<Variable *> volatile_vars;
-    for (size_t j = 0; j < ok_vars.size(); j++) {
-      Variable *vv = ok_vars[j];
-      const int deref_level =
-          vv->type->get_indirect_level() - type->get_indirect_level();
-      if (vv->is_volatile_after_deref(deref_level) || vv->is_volatile()) {
-        volatile_vars.push_back(vv);
-      }
-    }
-    Variable *var = choose_ok_var(volatile_vars);
-    if (var != nullptr)
-      return var;
-  }
-
   // artificially increase the odds of dereferencing a pointer
   if (type && ok_vars.size() > 1) {
     vector<Variable *> ptrs;
@@ -586,22 +565,6 @@ VariableSelector::SelectGlobal(Effect::Access access,
   return var;
 }
 
-void VariableSelector::find_all_non_bitfield_visible_vars(
-    const Block *b, vector<Variable *> &vars) {
-  for (auto i = GlobalList.begin(); i != GlobalList.end(); ++i) {
-    if (!((*i)->isBitfield_))
-      vars.push_back(*i);
-  }
-
-  while (b) {
-    for (size_t j = 0; j < b->local_vars.size(); ++j) {
-      if (!((b->local_vars[j])->isBitfield_))
-        vars.push_back(b->local_vars[j]);
-    }
-    b = b->parent;
-  }
-}
-
 void VariableSelector::find_all_non_array_visible_vars(
     const Block *b, vector<Variable *> &vars) {
   for (size_t i = 0; i < GlobalList.size(); i++) {
@@ -678,33 +641,6 @@ Block *VariableSelector::expand_block_for_goto(Block *b,
     }
   }
   return b;
-}
-
-/*
- * enlarge the block to contains all variables in the list. This is used to
- * create itemized array variable
- */
-Block *VariableSelector::lower_block_for_vars(const vector<Block *> &blks,
-                                              vector<const Variable *> &vars) {
-  for (size_t j = 0; j < blks.size(); j++) {
-    Block *b = blks[j];
-    size_t len = vars.size();
-    for (size_t i = 0; i < len; i++) {
-      if (find_variable_in_set(b->local_vars, vars[i]) != -1) {
-        vars.erase(vars.begin() + i);
-        i--;
-        len--;
-      }
-    }
-    if (vars.empty()) {
-      return b;
-    }
-  }
-  // we break out of loop when either all vars have been covered, or
-  // there is no more higher block to go - most likely there are global
-  // variables or pameters in the list - in that case, returning 0
-  // properly indicate only global scope covers all variables
-  return 0;
 }
 
 /*************************************************************************************
@@ -914,7 +850,6 @@ VariableSelectionProbability(eVariableScope upper = eVariableScope::MAX_VAR_SCOP
       return scope;
     }
   } while (true);
-  return eVariableScope::MAX_VAR_SCOPE;
 }
 
 // --------------------------------------------------------------
@@ -1309,12 +1244,6 @@ VariableSelector::select_must_use_var(Effect::Access access,
         } else {
           var = v;
         }
-      } else if (0) { // var = v->match_field(type, mt)) { // JYTODO: match a
-                      // field of array of structs
-        if (v->isArray) {
-          // var = VariableSelector::select_random_array_var(var,
-          // cg_context.ivs);
-        }
       }
     }
     if (var) {
@@ -1325,19 +1254,6 @@ VariableSelector::select_must_use_var(Effect::Access access,
     }
   }
   return var;
-}
-
-ArrayVariable *VariableSelector::create_mutated_array_var(
-    const ArrayVariable *av, const vector<const Expression *> &new_indices) {
-  assert(0 && "invalid call to create_mutated_array_var!");
-  ArrayVariable *new_av = new ArrayVariable(*av);
-  for (size_t i = 0; i < new_indices.size(); i++) {
-    new_av->set_index(i, new_indices[i]);
-  }
-  // add new variable to local list and all-variable list
-  AllVars.push_back(new_av);
-  av->parent->local_vars.push_back(new_av);
-  return new_av;
 }
 
 Variable *VariableSelector::make_dummy_static_variable(const string &name) {
