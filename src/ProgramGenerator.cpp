@@ -29,36 +29,67 @@
 
 #include <config.h>
 
+#include "ProgramGenerator.h"
+
 #include "CGOptions.h"
-#include "DefaultOutputMgr.h"
-#include "DefaultProgramGenerator.h"
 #include "ExtensionMgr.h"
 #include "Finalization.h"
 #include "Function.h"
+#include "OutputMgr.h"
+#include "Probabilities.h"
 #include "SafeOpFlags.h"
 #include "Type.h"
 #include "random.h"
-#include <cassert>
-#include <sstream>
+#include <cstdlib>
+#include <fstream>
+#include <iostream>
+#include <string>
 
-DefaultProgramGenerator::DefaultProgramGenerator(int argc, char *argv[],
-                                                 unsigned long seed)
-    : argc_(argc), argv_(argv), seed_(seed), output_mgr_(nullptr) {}
+using namespace std;
 
-DefaultProgramGenerator::~DefaultProgramGenerator() {
+ProgramGenerator *ProgramGenerator::CreateInstance(int argc, char *argv[],
+                                                   unsigned long seed) {
+  ProgramGenerator *generator = new ProgramGenerator(argc, argv, seed);
+
+  if (!(CGOptions::dump_default_probabilities().empty())) {
+    CGOptions::random_random(false);
+    Probabilities *prob = Probabilities::GetInstance();
+    prob->dump_default_probabilities(CGOptions::dump_default_probabilities());
+    exit(0);
+  } else if (!(CGOptions::dump_random_probabilities().empty())) {
+    CGOptions::random_random(true);
+    Probabilities *prob = Probabilities::GetInstance();
+    prob->dump_actual_probabilities(CGOptions::dump_random_probabilities(),
+                                    seed);
+    exit(0);
+  }
+
+  Probabilities *prob = Probabilities::GetInstance();
+  if (!(CGOptions::probability_configuration().empty())) {
+    string msg;
+    if (!prob->parse_configuration(msg,
+                                   CGOptions::probability_configuration())) {
+      cout << "parsing configuration file error:" << msg << endl;
+      return nullptr;
+    }
+  }
+
+  return generator;
+}
+
+ProgramGenerator::ProgramGenerator(int argc, char *argv[], unsigned long seed)
+    : argc_(argc), argv_(argv), seed_(seed), output_mgr_(nullptr) {
+  seed_random(seed_);
+  output_mgr_ = OutputMgr::CreateInstance();
+  ExtensionMgr::CreateExtension();
+}
+
+ProgramGenerator::~ProgramGenerator() {
   Finalization::doFinalization();
   delete output_mgr_;
 }
 
-void DefaultProgramGenerator::initialize() {
-  seed_random(seed_);
-  output_mgr_ = DefaultOutputMgr::CreateInstance();
-  assert(output_mgr_);
-
-  ExtensionMgr::CreateExtension();
-}
-
-void DefaultProgramGenerator::goGenerator() {
+void ProgramGenerator::goGenerator() {
   output_mgr_->OutputHeader(argc_, argv_, seed_);
 
   GenerateAllTypes();

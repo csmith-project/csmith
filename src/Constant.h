@@ -50,7 +50,6 @@ public:
   // Factory method.
   static Constant *make_random(const Type *type);
   static Constant *make_random_upto(unsigned int limit);
-  static Constant *make_random_nonzero(const Type *type);
 
   // Factory method.
   static Constant *make_int(int v);
@@ -70,8 +69,6 @@ public:
   //
 
   virtual const Type &get_type(void) const override;
-  // Unused:
-  const std::string &get_value(void) const { return value; }
 
   string get_field(size_t fid) const;
 
@@ -80,9 +77,8 @@ public:
   virtual bool equals(int num) const override;
 
   virtual void
-  get_referenced_ptrs(std::vector<const Variable *> & /*ptrs*/) const override {};
+  get_referenced_ptrs(std::vector<const Variable *> & /*ptrs*/) const override {}
   virtual unsigned int get_complexity(void) const override { return 1; }
-  // unsigned long SizeInBytes(void) const;
   virtual void Output(std::ostream &) const override;
 
 private:

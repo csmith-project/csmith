@@ -39,12 +39,9 @@
 typedef std::vector<int> intvec;
 
 std::string gensym(const char *basename);
-std::string gensym(const std::string &basename);
-std::vector<intvec> permute(intvec in);
 int expand_within_ranges(const std::vector<unsigned int> &,
                          std::vector<intvec> &out);
 void outputln(std::ostream &out);
-void really_outputln(std::ostream &out);
 void output_comment_line(std::ostream &out, const std::string &comment);
 void output_tab(std::ostream &out, int indent);
 void output_print_str(std::ostream &out, const std::string &str,

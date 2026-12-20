@@ -152,8 +152,6 @@ const FactPointTo *FactPointTo::mark_func_end(const Statement *stm) const {
   return 0;
 }
 
-int FactPointTo::size() const { return point_to_vars.size(); }
-
 vector<const Fact *>
 FactPointTo::rhs_to_lhs_transfer(const vector<const Fact *> &facts,
                                  const vector<const Variable *> &lvars,
@@ -373,18 +371,6 @@ FactPointTo::FactPointTo(const Variable *v, const Variable *point_to)
   point_to_vars.push_back(point_to);
 }
 
-#if 0
-/*
- *
- */
-FactPointTo::FactPointTo(const FactPointTo& f) :
-    Fact(eFactCategory::ePointTo),
-    var(f.get_var()),
-    point_to_vars(f.get_point_to_vars())
-{
-}
-#endif
-
 /*
  *
  */
@@ -416,22 +402,6 @@ bool FactPointTo::is_valid_ptr(const Variable *p,
   return fact &&
          (CGOptions::null_pointer_dereference_prob() > 0 || !fact->is_null()) &&
          (CGOptions::dead_pointer_dereference_prob() > 0 || !fact->is_dead());
-}
-
-/*
- * return true if ptr is either null nore dangling in the given context
- */
-bool FactPointTo::is_valid_ptr(const char *name,
-                               const std::vector<const Fact *> &facts) {
-  for (size_t i = 0; i < facts.size(); i++) {
-    if (facts[i]->get_var()->name == name) {
-      if (facts[i]->eCat == eFactCategory::ePointTo) {
-        const FactPointTo *fact = static_cast<const FactPointTo *>(facts[i]);
-        return (!fact->is_null() && !fact->is_dead());
-      }
-    }
-  }
-  return true;
 }
 
 /*
@@ -525,19 +495,6 @@ bool FactPointTo::is_pointing_to_locals(const Variable *v, const Block *b,
     }
   }
   return false;
-}
-
-std::string FactPointTo::point_to_str(const Variable *v) {
-  if (v == null_ptr) {
-    return "0";
-  } else if (v == tbd_ptr) {
-    return "tbd";
-  } else if (v == garbage_ptr) {
-    return "garbage";
-  }
-  string s = "&";
-  s += v->name;
-  return s;
 }
 
 bool FactPointTo::equal(const Fact &f) const {
@@ -700,65 +657,6 @@ std::vector<const Variable *> FactPointTo::merge_pointees_of_pointers(
     }
   }
   return pointee_vars;
-}
-
-/*
- * check if one of the array indices is based on given variable, if yes,
- * modifying given variable would render the point-to fact undeterministic. For
- * example, if pointer p points to a[j], and j is modified, now instead of a
- * single array member, p could be pointing to any member in array a. We use
- * constant -1 to denote this fact
- */
-const FactPointTo *
-FactPointTo::update_with_modified_index(const Variable *index_var) const {
-  vector<const Variable *> pointees = point_to_vars;
-  bool changed = false;
-  for (size_t j = 0; j < point_to_vars.size(); j++) {
-    const Variable *v = point_to_vars[j];
-    while (v->field_var_of) {
-      v = v->field_var_of;
-    }
-    // if v is an itemized array variable, check it's indices
-    if (v->isArray && v->get_collective() != v) {
-      const ArrayVariable *av = static_cast<const ArrayVariable *>(v);
-      ArrayVariable *new_av = 0;
-      vector<size_t> modified;
-      for (size_t k = 0; k < av->get_indices().size(); k++) {
-        const Expression *exp = av->get_indices()[k];
-        if (exp->use_var(index_var)) {
-          modified.push_back(k);
-        }
-      }
-      if (!modified.empty()) {
-        new_av = new ArrayVariable(*av);
-        for (size_t k = 0; k < modified.size(); k++) {
-          Constant *neg1 = new Constant(get_int_type(), "-1");
-          new_av->set_index(modified[k], neg1);
-        }
-      }
-      if (new_av) {
-        pointees[j] = new_av;
-        changed = true;
-      }
-    }
-  }
-  if (changed) {
-    return make_fact(var, pointees);
-  }
-  return this;
-}
-
-void FactPointTo::update_facts_with_modified_index(
-    std::vector<const Fact *> &facts, const Variable *index_var) {
-  for (size_t i = 0; i < facts.size(); i++) {
-    if (facts[i]->eCat == eFactCategory::ePointTo) {
-      const FactPointTo *fp = static_cast<const FactPointTo *>(facts[i]);
-      const FactPointTo *new_fp = fp->update_with_modified_index(index_var);
-      if (new_fp != fp) {
-        facts[i] = new_fp;
-      }
-    }
-  }
 }
 
 void FactPointTo::update_ptr_aliases(

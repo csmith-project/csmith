@@ -64,7 +64,7 @@ public:
   RWDirective(const VariableSet &no_reads, const VariableSet &no_writes,
               VariableSet &reads, VariableSet &writes)
       : no_read_vars(no_reads), no_write_vars(no_writes), must_read_vars(reads),
-        must_write_vars(writes) {};
+        must_write_vars(writes) {}
 
   void find_must_use_arrays(std::vector<const Variable *> &avs) const;
 
@@ -85,7 +85,6 @@ public:
  */
 class CGContext {
 public:
-  static const VariableSet empty_variable_set;
 
   // original constructor, created at the beginning of generating a function
   CGContext(Function *current_func, const Effect &eff_context,
@@ -100,8 +99,6 @@ public:
             unsigned int bound);
 
   ~CGContext(void);
-
-  void output_call_chain(std::ostream &out);
 
   bool is_frame_var(const Variable *v) const;
 
@@ -149,8 +146,6 @@ public:
   void merge_param_context(const CGContext &param_cg_context,
                            bool include_lhs_effects = false);
 
-  int find_variable_scope(const Variable *var) const;
-
   void extend_call_chain(const CGContext &cg_context);
 
   void reset_effect_accum(const Effect &e) {
@@ -158,9 +153,6 @@ public:
       *effect_accum = e;
   }
   void reset_effect_stm(const Effect &e) { effect_stm = e; }
-
-  bool allow_volatile() const;
-  bool allow_const(Effect::Access access) const;
 
 private:
   Function *const current_func; // may be null.

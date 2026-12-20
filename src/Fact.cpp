@@ -260,22 +260,6 @@ bool subset_facts(const FactVec &facts1, const FactVec &facts2) {
   return false;
 }
 
-void print_facts(const FactVec &facts) {
-  for (size_t i = 0; i < facts.size(); i++) {
-    const Fact *f = facts[i];
-    f->OutputAssertion(cout);
-  }
-}
-
-void print_var_fact(const FactVec &facts, const char *vname) {
-  for (size_t i = 0; i < facts.size(); i++) {
-    const Fact *f = facts[i];
-    if (f->get_var()->name == vname) {
-      f->OutputAssertion(cout);
-    }
-  }
-}
-
 ///////////////////////////////////////////////////////////////////////////////
 
 // Local Variables:

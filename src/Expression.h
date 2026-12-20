@@ -55,18 +55,6 @@ class FunctionInvocationUser;
 class ExpressionVariable;
 class CVQualifiers;
 
-#if 0
-/*
- *
- */
-enum class eBinaryOp
-{
-	eAdd,
-	eSub
-};
-#define MAX_BINARY_OPS (static_cast<eBinaryOp>(static_cast<unsigned int>(eBinaryOp::eSub) + 1))
-#endif // 0
-
 /*
  *
  */
@@ -118,14 +106,14 @@ public:
   virtual void get_eval_to_subexps(vector<const Expression *> &subs) const = 0;
 
   virtual void get_called_funcs(
-      std::vector<const FunctionInvocationUser *> & /*funcs*/) const {};
+      std::vector<const FunctionInvocationUser *> & /*funcs*/) const {}
 
-  virtual const FunctionInvocation *get_invoke(void) const { return nullptr; };
+  virtual const FunctionInvocation *get_invoke(void) const { return nullptr; }
 
   virtual bool visit_facts(vector<const Fact *> & /*inputs*/,
                            CGContext & /*cg_context*/) const {
     return true;
-  };
+  }
 
   virtual std::vector<const ExpressionVariable *>
   get_dereferenced_ptrs(void) const;
@@ -145,15 +133,9 @@ public:
   virtual void Output(std::ostream &) const = 0;
   virtual void indented_output(std::ostream &out, int indent) const;
 
-#if 0
-	void OutputBinaryOp(std::ostream &) const;
-#endif
-
   unsigned int func_count(void) const;
 
   std::string to_string(void) const;
-
-  static void record_dereference_level(int level);
 
   void check_and_set_cast(const Type *t);
   void output_cast(std::ostream &out) const;

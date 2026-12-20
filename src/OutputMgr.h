@@ -31,19 +31,20 @@
 #define OUTPUT_MGR_H
 
 #include "StdLibAliases.h"
+#include <fstream>
 #include <ostream>
 #include <string>
 #include <vector>
-class Variable;
 
-inline constexpr const char TAB[] =
-    "    "; // to beautify output: 1 tab is 4 spaces
+class Variable;
 
 class OutputMgr {
 public:
-  OutputMgr();
+  static OutputMgr *CreateInstance();
 
-  virtual ~OutputMgr() = 0;
+  ~OutputMgr();
+
+  static bool create_output_dir(const std::string &dir);
 
   static void OutputHashFuncDef(std::ostream &out);
 
@@ -58,21 +59,11 @@ public:
 
   static void OutputStepHashFuncDef(std::ostream &out);
 
-  static void really_outputln(std::ostream &out);
-
   static void set_curr_func(const std::string &fname);
 
-  virtual void OutputHeader(int argc, char *argv[], unsigned long seed) = 0;
+  void OutputHeader(int argc, char *argv[], unsigned long seed);
 
-  virtual void Output() = 0;
-
-  virtual void outputln(ostream &out) { out << std::endl; }
-
-  virtual void output_comment_line(ostream &out, const std::string &comment);
-
-  virtual void output_tab(ostream &out, int indent);
-
-  void OutputPtrResets(ostream &out, const vector<const Variable *> &ptrs);
+  void Output();
 
   static const char *hash_func_name;
 
@@ -80,19 +71,42 @@ public:
 
   static vector<std::string> monitored_funcs_;
 
-protected:
-  virtual std::ostream &get_main_out() = 0;
+private:
+  explicit OutputMgr(std::ofstream *ofile);
+  OutputMgr(const OutputMgr &) = delete;
+  OutputMgr &operator=(const OutputMgr &) = delete;
 
-  static void output_tab_(ostream &out, int indent);
+  std::ostream &get_main_out();
+
+  void OutputPtrResets(ostream &out, const vector<const Variable *> &ptrs);
 
   void OutputTail(std::ostream &out);
 
   void OutputMain(std::ostream &out);
 
-private:
+  bool is_split();
+
+  std::ofstream *open_one_output_file(int num);
+
+  void init();
+
+  void OutputGlobals();
+
+  void OutputAllHeaders();
+
+  void RandomOutputDefs();
+
+  void RandomOutputVarDefs();
+
+  void RandomOutputFuncDefs();
+
   static bool is_monitored_func(void);
 
   static std::string curr_func_;
+
+  std::vector<std::ofstream *> outs;
+
+  std::ofstream *ofile_;
 };
 
 #endif // OUTPUT_MGR_H

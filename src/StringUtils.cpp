@@ -179,13 +179,6 @@ void StringUtils::chop(string &str) {
   }
 }
 
-bool StringUtils::end_with(const string &s, const string &tail) {
-  if (tail.length() > s.length()) {
-    return false;
-  }
-  return s.compare(s.length() - tail.length(), tail.length(), tail) == 0;
-}
-
 //////////////////////////////////////////////////////////////////////////////
 StringUtils::StringUtils() {}
 

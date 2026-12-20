@@ -67,12 +67,9 @@ public:
 
   virtual void indented_output(std::ostream &out, int indent) const override;
 
-  virtual bool safe_invocation() const override { return false; }
-
   virtual bool visit_facts(vector<const Fact *> &inputs,
                            CGContext &cg_context) const override;
 
-  eBinaryOps get_operation(void) const { return eFunc; }
   void set_operation(eBinaryOps op) { eFunc = op; }
 
   const std::string &get_tmp_var1() const { return tmp_var1; }

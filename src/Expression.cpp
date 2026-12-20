@@ -189,11 +189,6 @@ Expression *Expression::make_random(CGContext &cg_context, const Type *type,
   default:
     break;
   }
-#if 0
-	if (!cg_context.get_effect_context().is_side_effect_free()) {
-		assert(e->effect.is_side_effect_free());
-	}
-#endif
 
   // increment expression depth. A function call increase the depth by 1
   if (e->term_type == eTermType::eConstant || e->term_type == eTermType::eVariable ||

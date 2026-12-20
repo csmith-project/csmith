@@ -38,10 +38,6 @@
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
-
 #include "Common.h"
 #include "Statement.h"
 #include <cassert>
@@ -175,8 +171,6 @@ bool StatementFilter::filter(int value) const {
   } else {
     return false;
   }
-
-  return false;
 }
 
 int find_stm_in_set(const vector<const Statement *> &set, const Statement *s) {
@@ -337,12 +331,6 @@ int Statement::get_blk_depth(void) const {
   return depth;
 }
 
-bool Statement::is_ptr_used(void) const {
-  vector<const Variable *> ptrs;
-  get_referenced_ptrs(ptrs);
-  return !ptrs.empty();
-}
-
 /*
  *
  */
@@ -370,46 +358,6 @@ bool Statement::in_block(const Block *b) const {
     tmp = tmp->parent;
   }
   return false;
-}
-
-/*
- * return true if this statement dominates s
- */
-bool Statement::dominate(const Statement *s) const {
-  if (s->parent == this) {
-    return true;
-  }
-  if (parent == s->parent) {
-    return stm_id <= s->stm_id;
-  }
-  const Statement *container = s->find_container_stm();
-  if (container == 0) {
-    container = s->parent;
-  }
-  if (container != 0) {
-    return dominate(container);
-  }
-  return false;
-}
-
-/*
- * find the parent for-statement or while-statement (to be implemented)
- * that contains this statement or block
- */
-const Statement *Statement::find_container_stm(void) const {
-  const Block *b =
-      (eType == eStatementType::eBlock) ? static_cast<const Block *>(this) : parent;
-  if (b != 0 && b->parent != 0) {
-    for (size_t i = 0; i < b->parent->stms.size(); i++) {
-      const Statement *s = b->parent->stms[i];
-      vector<const Block *> blks;
-      s->get_blocks(blks);
-      if (std::find(blks.begin(), blks.end(), b) != blks.end()) {
-        return s;
-      }
-    }
-  }
-  return 0;
 }
 
 /*
@@ -516,9 +464,6 @@ int Statement::shortcut_analysis(vector<const Fact *> &inputs,
   // represent all variables visible in subsequent statement)
   if (same_facts(inputs, fm->map_facts_in[this]) && !is_ctrl_stmt() &&
       !contains_unfixed_goto()) {
-    // cg_context.get_effect_context().Output(cout);
-    // print_facts(inputs);
-    // fm->map_stm_effect[this].Output(cout);
     if (cg_context.in_conflict(fm->map_stm_effect[this])) {
       return 1;
     }
@@ -582,8 +527,6 @@ bool Statement::stm_visit_facts(vector<const Fact *> &inputs,
   if (!ok && !is_compound(eType)) {
     failed_stm = this;
   }
-  // if (!FactPointTo::is_valid_ptr("g_75", inputs))
-  //	Output(cout, fm);
   fm->remove_rv_facts(inputs);
   fm->map_accum_effect[this] = *(cg_context.get_effect_accum());
   fm->map_visited[this] = true;
@@ -610,22 +553,6 @@ int Statement::find_typed_stmts(vector<const Statement *> &stms,
     }
   }
   return stms.size();
-}
-
-bool Statement::is_1st_stm(void) const {
-  return parent && parent->stms.size() && parent->stms[0] == this;
-}
-
-bool Statement::is_jump_target_from_other_blocks(void) const {
-  vector<const StatementGoto *> gotos;
-  if (find_jump_sources(gotos)) {
-    for (size_t i = 0; i < gotos.size(); i++) {
-      if (gotos[i]->parent != this->parent) {
-        return true;
-      }
-    }
-  }
-  return false;
 }
 
 bool Statement::read_union_field(void) const {
@@ -834,9 +761,6 @@ int Statement::pre_output(std::ostream &out, FactMgr * /* fm */,
     label_attr_generator.Output(out);
     out << endl;
     return 1;
-    // for (j=0; j<gotos.size(); j++) {
-    //	gotos[j]->output_skipped_var_inits(out, indent);
-    // }
   }
   output_hash(out, indent);
   return 0;

@@ -38,11 +38,6 @@
 enum class eFactCategory {
   ePointTo = 1,
   eUnionWrite = 2,
-  /* todo
-      eIntRange=8,
-  eEquality=16,
-  eAlias=32,
-      */
 };
 
 class Statement;
@@ -64,7 +59,7 @@ public:
 
   virtual Fact *clone(void) const = 0;
 
-  virtual int join(const Fact & /*fact*/) { return 0; };
+  virtual int join(const Fact & /*fact*/) { return 0; }
 
   virtual int join_visits(const Fact &fact) { return join(fact); }
 
@@ -82,14 +77,14 @@ public:
     return eCat == fact.eCat && get_var() == fact.get_var();
   }
 
-  virtual bool equal(const Fact &fact) const { return this == &fact; };
+  virtual bool equal(const Fact &fact) const { return this == &fact; }
 
   virtual void Output(std::ostream &out) const = 0;
 
   virtual void OutputAssertion(std::ostream &out,
                                const Statement *s = nullptr) const;
 
-  virtual const Variable *get_var(void) const { return 0; };
+  virtual const Variable *get_var(void) const { return 0; }
 
   /// Given existing facts, LHS and RHS of the assignment, derive the new facts,
   /// and return the number of possible assignees. In most cases that's 1. But
@@ -118,7 +113,6 @@ protected:
 
 ///////////////////////////////////////////////////////////////////////////////
 typedef std::vector<const Fact *> FactVec;
-typedef FactVec *FactVecP;
 
 /******************* Fact Manipulating Functions **********************/
 /* find a fact from facts env */
@@ -152,15 +146,6 @@ vector<Fact *> copy_facts(const FactVec &facts_in);
 
 /* combine facts in two env, discard facts not exist in one of them */
 void combine_facts(vector<Fact *> &facts1, const FactVec &facts2);
-
-/* add a new variable fact to env */
-void add_new_var_fact(const Variable *v, FactVec &facts);
-
-/* print facts env */
-void print_facts(const FactVec &facts);
-
-/* print fact(s) in env regarding a given variable */
-void print_var_fact(const FactVec &facts, const char *vname);
 
 #endif // FACT_H
 

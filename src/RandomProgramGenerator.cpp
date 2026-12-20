@@ -85,10 +85,6 @@ the pointer to pass by value)
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
-
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -96,8 +92,8 @@ the pointer to pass by value)
 
 #include "Common.h"
 
-#include "AbsProgramGenerator.h"
 #include "CGOptions.h"
+#include "ProgramGenerator.h"
 
 #include "git_version.h"
 #include "platform.h"
@@ -105,7 +101,6 @@ the pointer to pass by value)
 
 using namespace std;
 
-// #define PACKAGE_STRING "csmith 1.1.1"
 ///////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------------------
@@ -1360,8 +1355,6 @@ int main(int argc, char **argv) {
     }
 
     if (strcmp(argv[i], "--concise") == 0) {
-      // CGOptions::quiet(true);
-      // CGOptions::paranoid(false);
       CGOptions::concise(true);
       continue;
     }
@@ -1677,12 +1670,6 @@ int main(int argc, char **argv) {
 
     // OMIT compute-hash
 
-    // OMIT depth-protect
-
-    // OMIT wrap-volatiles
-
-    // OMIT allow-const-volatile
-
     // OMIT allow-int64
 
     // OMIT avoid-signed-overflow
@@ -1704,8 +1691,8 @@ int main(int argc, char **argv) {
     exit(-1);
   }
 
-  AbsProgramGenerator *generator =
-      AbsProgramGenerator::CreateInstance(argc, argv, g_Seed);
+  ProgramGenerator *generator =
+      ProgramGenerator::CreateInstance(argc, argv, g_Seed);
   if (!generator) {
     cout << "error: can't create generator!" << std::endl;
     exit(-1);
@@ -1713,7 +1700,6 @@ int main(int argc, char **argv) {
   generator->goGenerator();
   delete generator;
 
-  //	file.close();
   return 0;
 }
 

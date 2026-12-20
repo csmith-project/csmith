@@ -117,7 +117,7 @@ private:
 
   SafeOpFlags(bool op1, bool op2, bool is_func, SafeOpSize size);
 
-  SafeOpFlags &operator=(const SafeOpFlags &flags); // unimplemented;
+  SafeOpFlags &operator=(const SafeOpFlags &flags) = delete;
 };
 
 #endif // SAFEOPFLAGS_H

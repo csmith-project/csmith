@@ -68,11 +68,6 @@ void ExtensionMgr::DestroyExtension() {
   ExtensionMgr::extension_ = nullptr;
 }
 
-AbsExtension *ExtensionMgr::GetExtension() {
-  assert(ExtensionMgr::extension_);
-  return ExtensionMgr::extension_;
-}
-
 void ExtensionMgr::GenerateFirstParameterList(Function &curFunc) {
   if (ExtensionMgr::extension_ == nullptr)
     return;

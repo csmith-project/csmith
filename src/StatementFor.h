@@ -64,10 +64,6 @@ public:
 
   void post_loop_analysis(CGContext &cg_context,
                           vector<const Fact *> &pre_facts, Effect &pre_effect);
-  const StatementAssign *get_init(void) const { return &init; };
-  const Expression *get_test(void) const { return &test; };
-  const StatementAssign *get_incr(void) const { return &incr; };
-  const Block *get_body(void) const { return &body; };
   void output_header(std::ostream &out, int indent) const;
   //
   virtual void get_blocks(std::vector<const Block *> &blks) const override {
@@ -92,9 +88,7 @@ private:
 
   const Block &body;
 
-  //
-
-  StatementFor(const StatementFor &sf);
+  StatementFor(const StatementFor &sf) = delete;
   StatementFor &operator=(const StatementFor &sf) = delete;
 };
 

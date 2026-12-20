@@ -29,10 +29,6 @@
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
-
 #include "ArrayVariable.h"
 #include "Block.h"
 #include "Bookkeeper.h"
@@ -54,14 +50,6 @@ using namespace std;
  *
  */
 StatementBreak *StatementBreak::make_random(CGContext &cg_context) {
-  // quick fix: don't generate break statement for nested loops (this including
-  // multi-dimension array operations) JYTODO: treat "break" for nested loops as
-  // "continue", because it's effect is going back to the head of loop body,
-  // same as continue
-  // if (cg_context.focus_var && cg_context.focus_var->get_dimension() > 1) {
-  //	return 0;
-  //}
-  // FactMgr* fm = get_fact_mgr(&cg_context);
   // find the closest looping parent block: the one "continue"
   // would apply to
   Block *b = cg_context.get_current_block();
@@ -73,7 +61,7 @@ StatementBreak *StatementBreak::make_random(CGContext &cg_context) {
   Expression *expr = Expression::make_random(cg_context, get_int_type(), 0,
                                              true, true, eTermType::eVariable);
   StatementBreak *sc =
-      new StatementBreak(cg_context.get_current_block(), *expr, *b);
+      new StatementBreak(cg_context.get_current_block(), *expr);
   b->break_stms.push_back(sc);
   return sc;
 }
@@ -81,18 +69,8 @@ StatementBreak *StatementBreak::make_random(CGContext &cg_context) {
 /*
  *
  */
-StatementBreak::StatementBreak(Block *parent, const Expression &test,
-                               const Block &b)
-    : Statement(eStatementType::eBreak, parent), test(test), loop_blk(b) {
-  // Nothing else to do.
-}
-
-/*
- *
- */
-StatementBreak::StatementBreak(const StatementBreak &sc)
-    : Statement(sc.get_type(), sc.parent), test(sc.test),
-      loop_blk(sc.loop_blk) {
+StatementBreak::StatementBreak(Block *parent, const Expression &test)
+    : Statement(eStatementType::eBreak, parent), test(test) {
   // Nothing else to do.
 }
 
