@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push cancels any run still in progress for the same branch or PR.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux, gcc
+            os: ubuntu-latest
+            cc: gcc
+            cxx: g++
+            build_type: Release
+          - name: Linux, clang
+            os: ubuntu-latest
+            cc: clang
+            cxx: clang++
+            build_type: Release
+          - name: macOS, clang
+            os: macos-latest
+            cc: clang
+            cxx: clang++
+            build_type: Release
+          - name: Linux, clang, ASan+UBSan
+            os: ubuntu-latest
+            cc: clang
+            cxx: clang++
+            build_type: RelWithDebInfo
+            flags: -fsanitize=address,undefined -fno-sanitize-recover=all
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+      # csmith does not free everything it allocates before exiting.
+      ASAN_OPTIONS: detect_leaks=0
+      UBSAN_OPTIONS: print_stacktrace=1
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install m4
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y m4
+
+      - name: Configure
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+          -DCMAKE_C_FLAGS="${{ matrix.flags }}"
+          -DCMAKE_CXX_FLAGS="${{ matrix.flags }}"
+          -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+          -DCMAKE_INSTALL_PREFIX="$PWD/build/install"
+
+      - name: Build and install
+        run: cmake --build build --parallel 4 --target install
+
+      - name: Check that csmith's output is unchanged
+        run: python3 scripts/check_reference.py build/install/bin/csmith
+
+      # Run this even if the output changed, to vet an intentional change.
+      - name: Compile and run generated programs
+        if: ${{ !cancelled() && hashFiles('build/install/bin/csmith') != '' }}
+        run: python3 scripts/check_generated.py build/install/bin/csmith build/install/include
