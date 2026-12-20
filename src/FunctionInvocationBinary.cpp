@@ -345,6 +345,16 @@ std::string FunctionInvocationBinary::get_binop_string(eBinaryOps bop) {
 }
 
 /*
+ * C11 6.5.9p2 only allows comparing pointers to compatible types, but we
+ * generate comparisons such as "int **" vs. "const int **". Converting one
+ * side to void* makes any comparison of object pointers valid.
+ */
+void FunctionInvocationBinary::output_ptr_cmp_cast(std::ostream &out) const {
+  if (ptr_cmp && CGOptions::pedantic_pointer_compares())
+    out << "(void*)";
+}
+
+/*
  *
  */
 void FunctionInvocationBinary::Output(std::ostream &out) const {
@@ -411,6 +421,7 @@ void FunctionInvocationBinary::Output(std::ostream &out) const {
         op_flags->OutputSize(out);
         out << ")";
       }
+      output_ptr_cmp_cast(out);
       param_value[1]->Output(out);
       break;
     }
@@ -477,6 +488,7 @@ void FunctionInvocationBinary::indented_output(std::ostream &out,
       OutputStandardFuncName(eFunc, out);
       out << " ";
       outputln(out);
+      output_ptr_cmp_cast(out);
       param_value[1]->indented_output(out, indent);
       break;
     }

@@ -522,6 +522,12 @@ static void print_advanced_help() {
        << endl
        << endl;
 
+  cout << "  --pedantic-pointer-compares: cast one side of each pointer "
+          "comparison to void*, so that pointers to incompatible types are "
+          "never compared. (disabled by default)"
+       << endl
+       << endl;
+
   cout << "  --dangling-global-pointers | --no-dangling-global-pointers: "
           "enable | disable to reset all dangling global pointers to null at "
           "the end of main. (enabled by default)"
@@ -1085,6 +1091,11 @@ int main(int argc, char **argv) {
 
     if (strcmp(argv[i], "--strict-const-arrays") == 0) {
       CGOptions::strict_const_arrays(true);
+      continue;
+    }
+
+    if (strcmp(argv[i], "--pedantic-pointer-compares") == 0) {
+      CGOptions::pedantic_pointer_compares(true);
       continue;
     }
 
