@@ -91,6 +91,8 @@ private:
 private:
   bool is_return_type_float() const;
 
+  void output_ptr_cmp_cast(std::ostream &out) const;
+
   static bool safe_ops(eBinaryOps op);
 
   // unimplemented

@@ -112,7 +112,7 @@ void StatementReturn::Output(std::ostream &out, FactMgr * /*fm*/,
                              int indent) const {
   output_tab(out, indent);
   out << "return ";
-  var.Output(out);
+  var.output_converted_to(*func->return_type, out);
   out << ";";
   outputln(out);
 }

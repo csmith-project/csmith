@@ -213,6 +213,50 @@ void Expression::output_cast(std::ostream &out) const {
 }
 
 /*
+ * The type that an expression has in the generated C code. This can differ
+ * from get_type(), which for a variable that is neither dereferenced nor has
+ * its address taken may be the type that was asked for, e.g., int* when the
+ * variable is declared as unsigned*.
+ */
+static const Type &get_c_type(const Expression &e) {
+  switch (e.term_type) {
+  case eTermType::eVariable: {
+    const auto &ev = static_cast<const ExpressionVariable &>(e);
+    return ev.get_indirect_level() == 0 ? *ev.get_var()->type : ev.get_type();
+  }
+  case eTermType::eAssignment:
+    return static_cast<const ExpressionAssign &>(e).get_lhs()->get_c_type();
+  case eTermType::eCommaExpr:
+    return get_c_type(*static_cast<const ExpressionComma &>(e).get_rhs());
+  default:
+    return e.get_type();
+  }
+}
+
+/*
+ * Output this expression in a context that implicitly converts it to the
+ * target type: assignment, argument passing, or return. Pointers to integer
+ * types that differ in signedness are considered convertible by
+ * Type::is_convertable, but C11 6.5.16.1p1 requires a cast.
+ */
+void Expression::output_converted_to(const Type &target,
+                                     std::ostream &out) const {
+  if (CGOptions::pedantic_pointers() &&
+      target.eType == eTypeDesc::ePointer &&
+      term_type != eTermType::eConstant) {
+    const Type *from = get_c_type(*this).get_base_type();
+    const Type *to = target.get_base_type();
+    if (from->eType == eTypeDesc::eSimple && to->eType == eTypeDesc::eSimple &&
+        from->simple_type != to->simple_type) {
+      out << "(";
+      target.Output(out);
+      out << ")";
+    }
+  }
+  Output(out);
+}
+
+/*
  *
  */
 Expression *Expression::make_random_param(CGContext &cg_context,
