@@ -56,12 +56,7 @@ class SafeOpFlags;
 class Variable;
 class CVQualifiers;
 
-enum class eUnaryOps {
-  ePlus,
-  eMinus,
-  eNot,
-  eBitNot
-};
+enum class eUnaryOps { ePlus, eMinus, eNot, eBitNot };
 inline constexpr unsigned int MAX_UNARY_OP =
     static_cast<unsigned int>(eUnaryOps::eBitNot) + 1;
 
@@ -86,8 +81,7 @@ enum class eBinaryOps {
   eLShift
 };
 inline constexpr eBinaryOps MAX_BINARY_OP =
-    static_cast<eBinaryOps>(static_cast<unsigned int>(eBinaryOps::eLShift) +
-                            1);
+    static_cast<eBinaryOps>(static_cast<unsigned int>(eBinaryOps::eLShift) + 1);
 
 enum class eInvocationType { eBinaryPrim, eUnaryPrim, eFuncCall };
 
@@ -169,10 +163,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // FUNCTION_INVOCATION_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

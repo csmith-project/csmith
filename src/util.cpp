@@ -45,12 +45,9 @@ using namespace std;
 
 static int gensym_count = 0;
 
-/*
- *
- */
 string gensym(const char *basename) {
   ostringstream ss; //(basename, ios_base::ate); somehow this yields weird
-                    //result on windows
+                    // result on windows
   ss << basename;
   ss << ++gensym_count;
   return ss.str();
@@ -141,10 +138,3 @@ void output_tab(std::ostream &out, int indent) {
   }
 }
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

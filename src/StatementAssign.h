@@ -68,13 +68,9 @@ enum class eAssignOps {
   ePostIncr,
   ePostDecr
 };
-inline constexpr eAssignOps MAX_ASSIGN_OP =
-    static_cast<eAssignOps>(static_cast<unsigned int>(eAssignOps::ePostDecr) +
-                            1);
+inline constexpr eAssignOps MAX_ASSIGN_OP = static_cast<eAssignOps>(
+    static_cast<unsigned int>(eAssignOps::ePostDecr) + 1);
 
-/*
- *
- */
 class StatementAssign : public Statement {
 public:
   // Factory method.
@@ -117,7 +113,8 @@ public:
 
   virtual ~StatementAssign(void) override;
 
-  virtual void get_blocks(std::vector<const Block *> & /* blks */) const override {}
+  virtual void
+  get_blocks(std::vector<const Block *> & /* blks */) const override {}
   virtual void get_exprs(std::vector<const Expression *> &exps) const override {
     exps.push_back(&expr);
     exps.push_back(&lhs);
@@ -163,10 +160,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // STATEMENT_ASSIGN_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

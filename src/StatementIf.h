@@ -41,9 +41,6 @@ class CGContext;
 class Expression;
 class FactMgr;
 
-/*
- *
- */
 class StatementIf : public Statement {
 public:
   // Factory method.
@@ -88,10 +85,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // STATEMENT_IF_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

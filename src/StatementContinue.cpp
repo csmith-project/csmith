@@ -45,9 +45,6 @@ using namespace std;
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 StatementContinue *StatementContinue::make_random(CGContext &cg_context) {
   FactMgr *fm = get_fact_mgr(&cg_context);
   // find the closest looping parent block: the one "continue"
@@ -71,17 +68,11 @@ StatementContinue *StatementContinue::make_random(CGContext &cg_context) {
   return sc;
 }
 
-/*
- *
- */
 StatementContinue::StatementContinue(Block *parent, const Expression &test)
     : Statement(eStatementType::eContinue, parent), test(test) {
   // Nothing else to do.
 }
 
-/*
- *
- */
 StatementContinue::~StatementContinue(void) { delete &test; }
 
 /*
@@ -89,9 +80,6 @@ StatementContinue::~StatementContinue(void) { delete &test; }
  */
 bool StatementContinue::must_jump(void) const { return test.not_equals(0); }
 
-/*
- *
- */
 void StatementContinue::Output(std::ostream &out, FactMgr * /*fm*/,
                                int indent) const {
   output_tab(out, indent);
@@ -116,10 +104,3 @@ bool StatementContinue::visit_facts(vector<const Fact *> &inputs,
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

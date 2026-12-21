@@ -46,9 +46,6 @@ using namespace std;
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 StatementReturn *StatementReturn::make_random(CGContext &cg_context) {
   Function *curr_func = cg_context.get_current_func();
   assert(curr_func);
@@ -92,22 +89,13 @@ bool StatementReturn::visit_facts(vector<const Fact *> &inputs,
   return true;
 }
 
-/*
- *
- */
 StatementReturn::StatementReturn(Block *b, const ExpressionVariable &v)
     : Statement(eStatementType::eReturn, b), var(v) {
   // Nothing else to do.
 }
 
-/*
- *
- */
 StatementReturn::~StatementReturn(void) { delete &var; }
 
-/*
- *
- */
 void StatementReturn::Output(std::ostream &out, FactMgr * /*fm*/,
                              int indent) const {
   output_tab(out, indent);
@@ -118,10 +106,3 @@ void StatementReturn::Output(std::ostream &out, FactMgr * /*fm*/,
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

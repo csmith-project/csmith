@@ -104,16 +104,10 @@ CGContext::CGContext(const CGContext &cgc, RWDirective *rwd, const Variable *iv,
   }
 }
 
-/*
- *
- */
 CGContext::~CGContext(void) {
   // Nothing else to do.
 }
 
-/*
- *
- */
 bool CGContext::is_nonreadable(const Variable *v) const {
   if (rw_directive) {
     VariableSet::size_type len = rw_directive->no_read_vars.size();
@@ -126,9 +120,6 @@ bool CGContext::is_nonreadable(const Variable *v) const {
   return false;
 }
 
-/*
- *
- */
 bool CGContext::is_nonwritable(const Variable *v) const {
   if (rw_directive) {
     VariableSet::size_type len = rw_directive->no_write_vars.size();
@@ -168,9 +159,6 @@ bool CGContext::check_deref_volatile(const Variable *v, int deref_level) {
   return true;
 }
 
-/*
- *
- */
 void CGContext::read_var(const Variable *v) {
   v = v->get_collective();
   if (is_nonreadable(v)) {
@@ -184,9 +172,6 @@ void CGContext::read_var(const Variable *v) {
   sanity_check();
 }
 
-/*
- *
- */
 bool CGContext::check_read_var(const Variable *v,
                                const std::vector<const Fact *> &facts) {
   if (!read_indices(v, facts)) {
@@ -290,9 +275,6 @@ bool CGContext::write_pointed(const Lhs *v,
   return true;
 }
 
-/*
- *
- */
 void CGContext::write_var(const Variable *v) {
   v = v->get_collective();
   if (is_nonwritable(v)) {
@@ -306,9 +288,6 @@ void CGContext::write_var(const Variable *v) {
   sanity_check();
 }
 
-/*
- *
- */
 bool CGContext::check_write_var(const Variable *v,
                                 const std::vector<const Fact *> &facts) {
   if (!read_indices(v, facts)) {
@@ -335,9 +314,6 @@ bool CGContext::check_write_var(const Variable *v,
   return true;
 }
 
-/*
- *
- */
 bool CGContext::read_indices(const Variable *v,
                              const vector<const Fact *> &facts) {
   vector<const Variable *> vars;
@@ -365,9 +341,6 @@ bool CGContext::read_indices(const Variable *v,
   return true;
 }
 
-/*
- *
- */
 void CGContext::add_effect(const Effect &e, bool include_lhs_effects) {
   if (effect_accum) {
     effect_accum->add_effect(e, include_lhs_effects);
@@ -382,9 +355,6 @@ void CGContext::merge_param_context(const CGContext &param_cg_context,
   expr_depth = param_cg_context.expr_depth;
 }
 
-/*
- *
- */
 void CGContext::add_external_effect(const Effect &e) {
   if (effect_accum) {
     effect_accum->add_external_effect(e);
@@ -393,9 +363,6 @@ void CGContext::add_external_effect(const Effect &e) {
   sanity_check();
 }
 
-/*
- *
- */
 void CGContext::add_visible_effect(const Effect &e, const Block *b) {
   std::vector<const Block *> callers = call_chain;
   callers.push_back(b);
@@ -547,17 +514,6 @@ void RWDirective::find_must_use_arrays(vector<const Variable *> &avs) const {
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
-void CGContext::sanity_check(void) {
-}
+void CGContext::sanity_check(void) {}
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

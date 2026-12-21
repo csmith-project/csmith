@@ -91,10 +91,3 @@ unsigned int rnd_upto_or_zero(const unsigned int n) {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

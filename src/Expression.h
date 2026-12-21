@@ -55,9 +55,6 @@ class FunctionInvocationUser;
 class ExpressionVariable;
 class CVQualifiers;
 
-/*
- *
- */
 enum class eTermType {
   eConstant,
   eVariable,
@@ -68,15 +65,11 @@ enum class eTermType {
   eCommaExpr,
   eLhs
 };
-inline constexpr eTermType MAX_TERM_TYPES =
-    static_cast<eTermType>(static_cast<unsigned int>(eTermType::eCommaExpr) +
-                           1);
+inline constexpr eTermType MAX_TERM_TYPES = static_cast<eTermType>(
+    static_cast<unsigned int>(eTermType::eCommaExpr) + 1);
 
 template <class Key, class Value> class ProbabilityTable;
 
-/*
- *
- */
 class Expression {
 public:
   // Factory method.
@@ -156,10 +149,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // EXPRESSION_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

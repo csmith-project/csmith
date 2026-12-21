@@ -342,8 +342,8 @@ CVQualifiers CVQualifiers::random_qualifiers(
  * and no volatile allowed
  */
 CVQualifiers CVQualifiers::random_qualifiers(const Type *t) {
-  return random_qualifiers(t, Effect::Access::READ, CGContext::get_empty_context(),
-                           true);
+  return random_qualifiers(t, Effect::Access::READ,
+                           CGContext::get_empty_context(), true);
 }
 
 /*
@@ -353,8 +353,9 @@ CVQualifiers CVQualifiers::random_qualifiers(const Type *t) {
 CVQualifiers CVQualifiers::random_qualifiers(const Type *t,
                                              unsigned int const_prob,
                                              unsigned int volatile_prob) {
-  return random_qualifiers(t, Effect::Access::READ, CGContext::get_empty_context(),
-                           false, const_prob, volatile_prob);
+  return random_qualifiers(t, Effect::Access::READ,
+                           CGContext::get_empty_context(), false, const_prob,
+                           volatile_prob);
 }
 
 vector<bool> CVQualifiers::random_stricter_consts(void) const {

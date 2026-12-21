@@ -309,14 +309,16 @@ std::string SafeOpFlags::to_string(eBinaryOps op) const {
   OutputFuncOrMacro(oss);
   OutputSize(oss);
   OutputOp1(oss);
-  (op == eBinaryOps::eLShift || op == eBinaryOps::eRShift) ? OutputOp2(oss) : OutputOp1(oss);
+  (op == eBinaryOps::eLShift || op == eBinaryOps::eRShift) ? OutputOp2(oss)
+                                                           : OutputOp1(oss);
   s += oss.str();
   return s;
 }
 
 /* find the safe math function/macro name */
 std::string SafeOpFlags::to_string(eUnaryOps op) const {
-  assert((op_size_ != SafeOpSize::sFloat) && "No safe unary function on floating point!");
+  assert((op_size_ != SafeOpSize::sFloat) &&
+         "No safe unary function on floating point!");
   string s;
   switch (op) {
   case eUnaryOps::eMinus:

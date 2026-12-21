@@ -103,10 +103,3 @@ const Fact *get_return_fact_for_invocation(const FunctionInvocationUser *fiu,
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // FUNCTION_INVOCATION_USER_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

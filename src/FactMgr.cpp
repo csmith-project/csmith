@@ -219,16 +219,14 @@ void FactMgr::setup_in_out_maps(bool first_time) {
     // combine facts_in and facts_out from this invocation with facts from
     // previous invocations
     for (auto iter = map_facts_in_final.begin();
-         iter != map_facts_in_final.end();
-         ++iter) {
+         iter != map_facts_in_final.end(); ++iter) {
       const Statement *stm = iter->first;
       vector<Fact *> &facts1 = iter->second;
       const FactVec &facts2 = map_facts_in[stm];
       combine_facts(facts1, facts2);
     }
     for (auto iter = map_facts_out_final.begin();
-         iter != map_facts_out_final.end();
-         ++iter) {
+         iter != map_facts_out_final.end(); ++iter) {
       const Statement *stm = iter->first;
       vector<Fact *> &facts1 = iter->second;
       const FactVec &facts2 = map_facts_out[stm];
@@ -247,7 +245,8 @@ void FactMgr::set_fact_in(const Statement *s, const FactVec &facts) {
  * local varibles of the function
  */
 void FactMgr::set_fact_out(const Statement *s, const FactVec &facts) {
-  if (s->eType == eStatementType::eContinue || s->eType == eStatementType::eBreak) {
+  if (s->eType == eStatementType::eContinue ||
+      s->eType == eStatementType::eBreak) {
     FactVec facts_copy = facts;
     remove_loop_local_facts(s, facts_copy);
     map_facts_out[s] = facts_copy;
@@ -275,7 +274,8 @@ void FactMgr::add_fact_out(const Statement *stm, const Fact *fact) {
   if (func->is_var_visible(var, stm)) {
     if (stm->eType == eStatementType::eReturn && !var->is_global())
       return;
-    if (stm->eType == eStatementType::eBreak || stm->eType == eStatementType::eContinue) {
+    if (stm->eType == eStatementType::eBreak ||
+        stm->eType == eStatementType::eContinue) {
       Block *b = stm->parent;
       while (b && !b->looping) {
         b = b->parent;
@@ -449,14 +449,8 @@ void FactMgr::update_facts_for_dest(const FactVec &facts_in, FactVec &facts_out,
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 FactMgr::FactMgr(const Function *f) : func(f) {}
 
-/*
- *
- */
 FactMgr::~FactMgr(void) {
   for (size_t i = 0; i < cfg_edges.size(); i++) {
     delete cfg_edges[i];
@@ -590,8 +584,9 @@ void FactMgr::create_cfg_edge(const Statement *src, const Statement *dest,
 
 void FactMgr::remove_loop_local_facts(const Statement *s, FactVec &facts) {
   // filter out out-of-scope facts
-  const Block *b =
-      (s->eType == eStatementType::eBlock) ? static_cast<const Block *>(s) : s->parent;
+  const Block *b = (s->eType == eStatementType::eBlock)
+                       ? static_cast<const Block *>(s)
+                       : s->parent;
   vector<Variable *> local_vars = b->local_vars;
   while (b && !b->looping) {
     b = b->parent;
@@ -612,13 +607,17 @@ void FactMgr::output_assertions(std::ostream &out, const Statement *stm,
   if (facts.empty())
     return;
 
-  if (stm->eType == eStatementType::eFor || stm->eType == eStatementType::eIfElse) {
+  if (stm->eType == eStatementType::eFor ||
+      stm->eType == eStatementType::eIfElse) {
     output_tab(out, indent);
     std::ostringstream ss;
-    ss << "facts after " << (stm->eType == eStatementType::eFor ? "for loop" : "branching");
+    ss << "facts after "
+       << (stm->eType == eStatementType::eFor ? "for loop" : "branching");
     output_comment_line(out, ss.str());
   }
-  if (stm->eType == eStatementType::eAssign || stm->eType == eStatementType::eInvoke || stm->eType == eStatementType::eReturn) {
+  if (stm->eType == eStatementType::eAssign ||
+      stm->eType == eStatementType::eInvoke ||
+      stm->eType == eStatementType::eReturn) {
     output_tab(out, indent);
     std::ostringstream ss;
     ss << "statement id: " << stm->stm_id;
@@ -686,10 +685,3 @@ void FactMgr::doFinalization() {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

@@ -45,9 +45,6 @@ using namespace std;
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 StatementIf *StatementIf::make_random(CGContext &cg_context) {
   FactMgr *fm = get_fact_mgr(&cg_context);
   FactVec pre_facts;
@@ -92,27 +89,19 @@ StatementIf *StatementIf::make_random(CGContext &cg_context) {
   return si;
 }
 
-/*
- *
- */
 StatementIf::StatementIf(Block *b, const Expression &test, const Block &if_true,
                          const Block &if_false)
-    : Statement(eStatementType::eIfElse, b), test(test), if_true(if_true), if_false(if_false) {
+    : Statement(eStatementType::eIfElse, b), test(test), if_true(if_true),
+      if_false(if_false) {
   // Nothing else to do.
 }
 
-/*
- *
- */
 StatementIf::~StatementIf(void) {
   delete &test;
   delete &if_true;
   delete &if_false;
 }
 
-/*
- *
- */
 void StatementIf::Output(std::ostream &out, FactMgr *fm, int indent) const {
   output_condition(out, fm, indent);
   output_branches(out, fm, indent);
@@ -209,10 +198,3 @@ void StatementIf::combine_branch_facts(vector<const Fact *> &pre_facts) const {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

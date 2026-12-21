@@ -40,9 +40,6 @@ class CGContext;
 class Variable;
 class Constant;
 
-/*
- *
- */
 class Lhs : public Expression {
 public:
   // Factory method.
@@ -60,7 +57,8 @@ public:
 
   virtual CVQualifiers get_qualifiers(void) const override;
 
-  virtual void get_eval_to_subexps(vector<const Expression *> &subs) const override {
+  virtual void
+  get_eval_to_subexps(vector<const Expression *> &subs) const override {
     subs.push_back(this);
   }
 
@@ -107,10 +105,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // ELHS_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

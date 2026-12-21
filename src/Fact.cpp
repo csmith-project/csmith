@@ -43,16 +43,10 @@ std::vector<Fact *> Fact::facts_;
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 Fact::Fact(eFactCategory e) : eCat(e) {
   // Nothing else to do.
 }
 
-/*
- *
- */
 Fact::~Fact(void) {
   // Nothing else to do.
 }
@@ -85,13 +79,14 @@ Fact::abstract_fact_for_return(const std::vector<const Fact *> &facts,
 vector<const Fact *> Fact::abstract_fact_for_var_init(const Variable *v) {
   vector<const Fact *> empty;
   // only consider points-to facts and union-write-field facts for now
-  if (v->type == nullptr ||
-      (v->type->eType != eTypeDesc::ePointer && v->type->eType != eTypeDesc::eUnion))
+  if (v->type == nullptr || (v->type->eType != eTypeDesc::ePointer &&
+                             v->type->eType != eTypeDesc::eUnion))
     return empty;
 
   Lhs lhs(*v);
   vector<const Fact *> facts;
-  [[maybe_unused]] int lvar_cnt = abstract_fact_for_assign(empty, &lhs, v->init, facts);
+  [[maybe_unused]] int lvar_cnt =
+      abstract_fact_for_assign(empty, &lhs, v->init, facts);
   assert(lvar_cnt == 1);
 
   if (v->isArray) {
@@ -261,10 +256,3 @@ bool subset_facts(const FactVec &facts1, const FactVec &facts2) {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

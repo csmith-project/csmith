@@ -39,15 +39,11 @@
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
-
 // Needs cast only if it is nullptr
 void cast_if_needed(Expression *exp) {
   const Type &exp_type = exp->get_type();
-  if ((exp->term_type == eTermType::eConstant) && (exp_type.eType == eTypeDesc::ePointer) &&
-      exp->equals(0)) {
+  if ((exp->term_type == eTermType::eConstant) &&
+      (exp_type.eType == eTypeDesc::ePointer) && exp->equals(0)) {
     exp->cast_type = &exp_type;
   }
 }
@@ -71,9 +67,6 @@ ExpressionComma::ExpressionComma(const Expression &l, const Expression &r)
   // nothing else to do
 }
 
-/*
- *
- */
 ExpressionComma::~ExpressionComma(void) {
   delete &lhs;
   delete &rhs;
@@ -121,10 +114,3 @@ void ExpressionComma::indented_output(std::ostream &out, int indent) const {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

@@ -146,8 +146,8 @@ bool StatementFilter::filter(int value) const {
   eStatementType type = Statement::number_to_type(value);
 
   const Type *return_type = cg_context_.get_current_func()->return_type;
-  bool no_return =
-      (return_type->eType == eTypeDesc::eSimple && return_type->simple_type == eSimpleType::eVoid);
+  bool no_return = (return_type->eType == eTypeDesc::eSimple &&
+                    return_type->simple_type == eSimpleType::eVoid);
 
   if (type == eStatementType::eBlock) {
     return true;
@@ -156,7 +156,8 @@ bool StatementFilter::filter(int value) const {
     return true;
   }
 
-  if ((type == eStatementType::eBreak || type == eStatementType::eContinue) && !(cg_context_.flags & IN_LOOP)) {
+  if ((type == eStatementType::eBreak || type == eStatementType::eContinue) &&
+      !(cg_context_.flags & IN_LOOP)) {
     return true;
   }
 
@@ -197,9 +198,9 @@ unsigned int probabilityStatement[eStatementType] =
 {
         100, 	//	eStatementType::eAssign,
         75, 	//	eStatementType::eIfElse,
-        30,		//	eStatementType::eFor,		// Make this a generic loop
-construct (while/for/do) 30,		//	eStatementType::eInvoke, 10,		//
-eStatementType::eReturn,
+        30,		//	eStatementType::eFor,		// Make this a
+generic loop construct (while/for/do) 30,		//
+eStatementType::eInvoke, 10,		// eStatementType::eReturn,
 }
 
 probability probStatement
@@ -219,9 +220,6 @@ static eStatementType StatementProbability(const StatementFilter *filter) {
 }
 
 int Statement::sid = 0;
-/*
- *
- */
 Statement *Statement::make_random(CGContext &cg_context, eStatementType t) {
   // Should initialize table first
   Statement::InitProbabilityTable();
@@ -331,18 +329,12 @@ int Statement::get_blk_depth(void) const {
   return depth;
 }
 
-/*
- *
- */
 Statement::Statement(eStatementType st, Block *b)
     : eType(st), func(b ? b->func : 0), parent(b) {
   stm_id = Statement::sid;
   Statement::sid++;
 }
 
-/*
- *
- */
 Statement::~Statement(void) {
   // Nothing to do.
 }
@@ -540,8 +532,7 @@ bool Statement::stm_visit_facts(vector<const Fact *> &inputs,
 int Statement::find_typed_stmts(vector<const Statement *> &stms,
                                 const vector<int> &stmt_types) const {
   if (std::find(stmt_types.begin(), stmt_types.end(),
-                static_cast<int>(eType)) !=
-      stmt_types.end()) {
+                static_cast<int>(eType)) != stmt_types.end()) {
     stms.push_back(this);
   }
   vector<const Block *> blks;
@@ -636,8 +627,8 @@ bool Statement::contains_unfixed_goto(void) const {
         !fm->map_visited[edge->src] && !contains_stmt(edge->dest)) {
       return true;
     }
-    if (edge->src->eType == eStatementType::eGoto && fm->map_visited[edge->src] &&
-        contains_stmt(edge->dest)) {
+    if (edge->src->eType == eStatementType::eGoto &&
+        fm->map_visited[edge->src] && contains_stmt(edge->dest)) {
       // take care the special case caused by StatementGoto::visit_facts
       if (!fm->map_facts_out[edge->src].empty() &&
           fm->map_facts_in[edge->dest].empty()) {
@@ -766,16 +757,10 @@ int Statement::pre_output(std::ostream &out, FactMgr * /* fm */) const {
 
 void Statement::post_output(std::ostream &out, FactMgr *fm, int indent) const {
   // don't print facts after block because it would mess up "if ... else ..."
-  if (fm && CGOptions::paranoid() && !CGOptions::concise() && eType != eStatementType::eBlock) {
+  if (fm && CGOptions::paranoid() && !CGOptions::concise() &&
+      eType != eStatementType::eBlock) {
     fm->output_assertions(out, this, indent, true);
   }
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

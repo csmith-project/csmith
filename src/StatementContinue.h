@@ -37,9 +37,6 @@
 class Expression;
 class Block;
 class CGContext;
-/*
- *
- */
 class StatementContinue : public Statement {
 public:
   // Factory method.
@@ -50,7 +47,8 @@ public:
   virtual ~StatementContinue(void) override;
   //
   virtual bool must_jump(void) const override;
-  virtual void get_blocks(std::vector<const Block *> & /* blks */) const override {}
+  virtual void
+  get_blocks(std::vector<const Block *> & /* blks */) const override {}
   virtual void get_exprs(std::vector<const Expression *> &exps) const override {
     exps.push_back(&test);
   }
@@ -65,10 +63,3 @@ public:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // STATEMENT_CONTINUE_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

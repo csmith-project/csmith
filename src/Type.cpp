@@ -55,9 +55,6 @@ using namespace std;
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 const Type *Type::simple_types[MAX_SIMPLE_TYPES];
 
 Type *Type::void_type = nullptr;
@@ -116,7 +113,8 @@ NonVoidTypeFilter::~NonVoidTypeFilter() {}
 bool NonVoidTypeFilter::filter(int v) const {
   assert(static_cast<unsigned int>(v) < AllTypes.size());
   Type *type = AllTypes[v];
-  if (type->eType == eTypeDesc::eSimple && type->simple_type == eSimpleType::eVoid)
+  if (type->eType == eTypeDesc::eSimple &&
+      type->simple_type == eSimpleType::eVoid)
     return true;
 
   if (!type->used) {
@@ -159,7 +157,8 @@ NonVoidNonVolatileTypeFilter::~NonVoidNonVolatileTypeFilter() {}
 bool NonVoidNonVolatileTypeFilter::filter(int v) const {
   assert(static_cast<unsigned int>(v) < AllTypes.size());
   Type *type = AllTypes[v];
-  if (type->eType == eTypeDesc::eSimple && type->simple_type == eSimpleType::eVoid)
+  if (type->eType == eTypeDesc::eSimple &&
+      type->simple_type == eSimpleType::eVoid)
     return true;
 
   if (type->is_aggregate() && type->is_volatile_struct_union())
@@ -224,7 +223,8 @@ bool ChooseRandomTypeFilter::filter(int v) const {
   if (typ_->eType == eTypeDesc::eSimple) {
     Filter *filter = SIMPLE_TYPES_PROB_FILTER();
     return filter->filter(static_cast<int>(typ_->simple_type));
-  } else if ((typ_->eType == eTypeDesc::eStruct) && (!CGOptions::return_structs())) {
+  } else if ((typ_->eType == eTypeDesc::eStruct) &&
+             (!CGOptions::return_structs())) {
     return true;
   }
 
@@ -259,7 +259,8 @@ checkImplicitNontrivialAssignOps(const vector<const Type *> &fields) {
   for (size_t i = 0; i < fields.size(); ++i) {
     const Type *field = fields[i];
     if (field->has_implicit_nontrivial_assign_ops()) {
-      assert((field->eType == eTypeDesc::eStruct) || (field->eType == eTypeDesc::eUnion));
+      assert((field->eType == eTypeDesc::eStruct) ||
+             (field->eType == eTypeDesc::eUnion));
       return true;
     }
   }
@@ -329,8 +330,8 @@ const Type &Type::get_simple_type(eSimpleType st) {
   }
 
   if (Type::simple_types[to_index(st)] == 0) {
-    // find if type is in the allTypes already (most likely only "eSimpleType::eVoid" is not
-    // there)
+    // find if type is in the allTypes already (most likely only
+    // "eSimpleType::eVoid" is not there)
     for (size_t i = 0; i < AllTypes.size(); i++) {
       Type *tt = AllTypes[i];
       if (tt->eType == eTypeDesc::eSimple && tt->simple_type == st) {
@@ -545,8 +546,8 @@ void Type::make_one_bitfield(vector<const Type *> &random_fields,
   int max_length = CGOptions::int_size() * 8;
   bool sign = rnd_flipcoin(BitFieldsSignedProb());
 
-  const Type *type =
-      sign ? &Type::get_simple_type(eSimpleType::eInt) : &Type::get_simple_type(eSimpleType::eUInt);
+  const Type *type = sign ? &Type::get_simple_type(eSimpleType::eInt)
+                          : &Type::get_simple_type(eSimpleType::eUInt);
   random_fields.push_back(type);
   CVQualifiers qual = CVQualifiers::random_qualifiers(type, FieldConstProb(),
                                                       FieldVolatileProb());
@@ -614,7 +615,8 @@ void Type::make_one_union_field(vector<const Type *> &fields,
       if (AllTypes[i]->contain_pointer_field())
         continue;
 
-      if ((AllTypes[i]->eType != eTypeDesc::eStruct) && (AllTypes[i]->eType != eTypeDesc::eUnion)) {
+      if ((AllTypes[i]->eType != eTypeDesc::eStruct) &&
+          (AllTypes[i]->eType != eTypeDesc::eUnion)) {
         ok_nonstruct_types.push_back(AllTypes[i]);
         continue;
       }
@@ -678,8 +680,8 @@ void Type::make_normal_struct_fields(size_t field_cnt,
 }
 
 bool Type::has_aggregate_field(const vector<const Type *> &fields) {
-  for (auto iter = fields.begin(), iter_end = fields.end();
-       iter != iter_end; ++iter) {
+  for (auto iter = fields.begin(), iter_end = fields.end(); iter != iter_end;
+       ++iter) {
     if ((*iter)->is_aggregate())
       return true;
   }
@@ -687,8 +689,8 @@ bool Type::has_aggregate_field(const vector<const Type *> &fields) {
 }
 
 bool Type::has_longlong_field(const vector<const Type *> &fields) {
-  for (auto iter = fields.begin(), iter_end = fields.end();
-       iter != iter_end; ++iter) {
+  for (auto iter = fields.begin(), iter_end = fields.end(); iter != iter_end;
+       ++iter) {
     if ((*iter)->is_long_long())
       return true;
   }
@@ -959,14 +961,16 @@ bool Type::is_convertable(const Type *t) const {
     // forbiden conversion from float to int
     if (t->is_float() && !is_float())
       return false;
-    if ((simple_type != eSimpleType::eVoid && t->simple_type != eSimpleType::eVoid) ||
+    if ((simple_type != eSimpleType::eVoid &&
+         t->simple_type != eSimpleType::eVoid) ||
         simple_type == t->simple_type)
       return true;
   } else if (eType == eTypeDesc::ePointer && t->eType == eTypeDesc::ePointer) {
     if (ptr_type == t->ptr_type) {
       return true;
     }
-    if (ptr_type->eType == eTypeDesc::eSimple && t->ptr_type->eType == eTypeDesc::eSimple) {
+    if (ptr_type->eType == eTypeDesc::eSimple &&
+        t->ptr_type->eType == eTypeDesc::eSimple) {
       if (ptr_type->simple_type == t->ptr_type->simple_type)
         return true;
       else if (CGOptions::strict_float() &&
@@ -984,7 +988,8 @@ bool Type::is_convertable(const Type *t) const {
   return false;
 }
 
-// eSimpleType::eLong & eSimpleType::eInt, eSimpleType::eULong & eSimpleType::eUInt are equivalent
+// eSimpleType::eLong & eSimpleType::eInt, eSimpleType::eULong &
+// eSimpleType::eUInt are equivalent
 bool Type::is_equivalent(const Type *t) const {
   if (this == t)
     return true;
@@ -1438,7 +1443,8 @@ void OutputStructUnionDeclarations(std::ostream &out) {
   output_comment_line(out, "--- Struct/Union Declarations ---");
   for (size_t i = 0; i < AllTypes.size(); i++) {
     Type *t = AllTypes[i];
-    if (t->used && (t->eType == eTypeDesc::eStruct || t->eType == eTypeDesc::eUnion)) {
+    if (t->used &&
+        (t->eType == eTypeDesc::eStruct || t->eType == eTypeDesc::eUnion)) {
       OutputStructUnion(AllTypes[i], out);
     }
   }
@@ -1474,9 +1480,6 @@ std::string Type::printf_directive(void) const {
   return ret;
 }
 
-/*
- *
- */
 void Type::doFinalization(void) {
   for (auto j = AllTypes.begin(); j != AllTypes.end(); ++j)
     delete (*j);
@@ -1488,10 +1491,3 @@ void Type::doFinalization(void) {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

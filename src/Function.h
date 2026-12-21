@@ -161,10 +161,3 @@ FactMgr *get_fact_mgr(const CGContext *cg);
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // FUNCTION_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

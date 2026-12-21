@@ -313,19 +313,20 @@ void Probabilities::set_single_name(const char *sname, ProbName pname,
 }
 
 #define SET_SINGLE_NAME(s, type, value)                                        \
-  set_single_name(s, ProbName::p##type##Prob,                                 \
+  set_single_name(s, ProbName::p##type##Prob,                                  \
                   static_cast<unsigned int>(eSimpleType::e##type));            \
   m[ProbName::p##type##Prob] = value;
 
 #define SET_SINGLE_NAME1(str, type, value)                                     \
-  set_single_name(str, ProbName::p##type##Prob,                               \
+  set_single_name(str, ProbName::p##type##Prob,                                \
                   static_cast<unsigned int>(SafeOpSize::s##type));             \
   m[ProbName::p##type##Prob] = value;
 
 void Probabilities::set_single_name_maps() {
   // for single probs
   // for generating more struct or union types
-  set_single_name("more_struct_union_type_prob", ProbName::pMoreStructUnionProb);
+  set_single_name("more_struct_union_type_prob",
+                  ProbName::pMoreStructUnionProb);
 
   set_single_name("bitfields_creation_prob", ProbName::pBitFieldsCreationProb);
 
@@ -339,7 +340,8 @@ void Probabilities::set_single_name_maps() {
 
   // Unused. Kept because removing it would reject existing probability
   // configuration files and change --random-random output for a given seed.
-  set_single_name("exhaustive_bitfield_prob", ProbName::pExhaustiveBitFieldsProb);
+  set_single_name("exhaustive_bitfield_prob",
+                  ProbName::pExhaustiveBitFieldsProb);
 
   // for signed flag of struct/union fields.
   set_single_name("bitfields_signed_prob", ProbName::pBitFieldsSignedProb);
@@ -348,7 +350,8 @@ void Probabilities::set_single_name_maps() {
   set_single_name("safe_ops_signed_prob", ProbName::pSafeOpsSignedProb);
 
   // for selecting deref pointer
-  set_single_name("select_deref_pointer_prob", ProbName::pSelectDerefPointerProb);
+  set_single_name("select_deref_pointer_prob",
+                  ProbName::pSelectDerefPointerProb);
 
   // for regular volatile
   set_single_name("regular_volatile_prob", ProbName::pRegularVolatileProb);
@@ -372,7 +375,8 @@ void Probabilities::set_single_name_maps() {
   set_single_name("std_unary_func_prob", ProbName::pStdUnaryFuncProb);
 
   // for shift by non constant
-  set_single_name("shift_by_non_constant_prob", ProbName::pShiftByNonConstantProb);
+  set_single_name("shift_by_non_constant_prob",
+                  ProbName::pShiftByNonConstantProb);
 
   // for choosing pointer as LType
   set_single_name("pointer_as_ltype_prob", ProbName::pPointerAsLTypeProb);
@@ -653,8 +657,8 @@ void Probabilities::set_default_simple_types_prob() {
 
 #undef SET_SINGLE_NAME
 #define SET_SINGLE_NAME(s, type, value)                                        \
-  set_single_name(s, ProbName::p##type##Prob,                                 \
-                  static_cast<unsigned int>(eUnaryOps::e##type));             \
+  set_single_name(s, ProbName::p##type##Prob,                                  \
+                  static_cast<unsigned int>(eUnaryOps::e##type));              \
   m[ProbName::p##type##Prob] = value;
 
 void Probabilities::set_default_unary_ops_prob() {
@@ -677,8 +681,8 @@ void Probabilities::set_default_unary_ops_prob() {
 
 #undef SET_SINGLE_NAME
 #define SET_SINGLE_NAME(s, type, value)                                        \
-  set_single_name(s, ProbName::p##type##Prob,                                 \
-                  static_cast<unsigned int>(eBinaryOps::e##type));            \
+  set_single_name(s, ProbName::p##type##Prob,                                  \
+                  static_cast<unsigned int>(eBinaryOps::e##type));             \
   m[ProbName::p##type##Prob] = value;
 
 void Probabilities::set_default_binary_ops_prob() {
@@ -721,7 +725,7 @@ void Probabilities::set_default_binary_ops_prob() {
 
 #undef SET_SINGLE_NAME
 #define SET_SINGLE_NAME(s, type, value)                                        \
-  set_single_name(s, ProbName::p##type##Prob,                                 \
+  set_single_name(s, ProbName::p##type##Prob,                                  \
                   static_cast<unsigned int>(eStatementType::e##type));         \
   m[ProbName::p##type##Prob] = value;
 

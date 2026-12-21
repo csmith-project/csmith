@@ -42,9 +42,6 @@
 class CGContext;
 class Variable;
 
-/*
- *
- */
 class Constant : public Expression {
 public:
   // Factory method.
@@ -54,11 +51,14 @@ public:
   // Factory method.
   static Constant *make_int(int v);
 
-  Expression *clone() const override ;
+  Expression *clone() const override;
 
-  CVQualifiers get_qualifiers(void) const override { return CVQualifiers(true, false); }
+  CVQualifiers get_qualifiers(void) const override {
+    return CVQualifiers(true, false);
+  }
 
-  virtual void get_eval_to_subexps(vector<const Expression *> &subs) const override {
+  virtual void
+  get_eval_to_subexps(vector<const Expression *> &subs) const override {
     subs.push_back(this);
   }
 
@@ -77,7 +77,8 @@ public:
   virtual bool equals(int num) const override;
 
   virtual void
-  get_referenced_ptrs(std::vector<const Variable *> & /*ptrs*/) const override {}
+  get_referenced_ptrs(std::vector<const Variable *> & /*ptrs*/) const override {
+  }
   virtual unsigned int get_complexity(void) const override { return 1; }
   virtual void Output(std::ostream &) const override;
 
@@ -89,10 +90,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // CONSTANT_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

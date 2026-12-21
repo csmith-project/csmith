@@ -55,9 +55,6 @@ class Fact;
 class FactMgr;
 class Effect;
 
-/*
- *
- */
 class Block : public Statement {
 public:
   // Factory method.
@@ -87,10 +84,12 @@ public:
   virtual void get_blocks(std::vector<const Block *> &blks) const override {
     blks.push_back(this);
   }
-  virtual void get_exprs(std::vector<const Expression *> & /* exps */) const override {}
+  virtual void
+  get_exprs(std::vector<const Expression *> & /* exps */) const override {}
   const Statement *get_last_stm(void) const;
   bool is_var_on_stack(const Variable *v) const;
-  std::vector<const ExpressionVariable *> get_dereferenced_ptrs(void) const override ;
+  std::vector<const ExpressionVariable *>
+  get_dereferenced_ptrs(void) const override;
 
   Statement *append_return_stmt(CGContext &cg_context);
   virtual bool must_return(void) const override;
@@ -133,10 +132,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // BLOCK_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

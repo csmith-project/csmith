@@ -80,12 +80,8 @@ public:
   VariableSet &must_write_vars;
 };
 
-/*
- *
- */
 class CGContext {
 public:
-
   // original constructor, created at the beginning of generating a function
   CGContext(Function *current_func, const Effect &eff_context,
             Effect *eff_accum);
@@ -184,10 +180,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // CGCONTEXT_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

@@ -62,9 +62,6 @@ using namespace std;
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 static unsigned int BlockProbability(Block &block) {
   return rnd_upto(block.block_size());
 }
@@ -86,9 +83,6 @@ Block *Block::make_dummy_block(CGContext &cg_context) {
   return b;
 }
 
-/*
- *
- */
 Block *Block::make_random(CGContext &cg_context, bool looping) {
   Function *const curr_func = cg_context.get_current_func();
   assert(curr_func);
@@ -132,16 +126,10 @@ Block *Block::make_random(CGContext &cg_context, bool looping) {
   return b;
 }
 
-/*
- *
- */
 Block::Block(Block *b, int block_size)
     : Statement(eStatementType::eBlock, b), need_revisit(false),
       block_size_(block_size) {}
 
-/*
- *
- */
 Block::~Block(void) {
   for (auto i = stms.begin(); i != stms.end(); ++i) {
     delete (*i);
@@ -173,9 +161,6 @@ void Block::OutputTmpVariableList(std::ostream &out, int indent) const {
   }
 }
 
-/*
- *
- */
 static void OutputStatementList(const vector<Statement *> &stms,
                                 std::ostream &out, FactMgr *fm, int indent) {
   for (size_t i = 0; i < stms.size(); i++) {
@@ -186,9 +171,6 @@ static void OutputStatementList(const vector<Statement *> &stms,
   }
 }
 
-/*
- *
- */
 void Block::Output(std::ostream &out, FactMgr *fm, int indent) const {
   output_tab(out, indent);
   out << "{ ";
@@ -313,7 +295,8 @@ Statement *Block::append_return_stmt(CGContext &cg_context) {
   Statement *sr = Statement::make_random(cg_context, eStatementType::eReturn);
   stms.push_back(sr);
   fm->makeup_new_var_facts(pre_facts, fm->global_facts);
-  [[maybe_unused]] const bool visited = sr->visit_facts(fm->global_facts, cg_context);
+  [[maybe_unused]] const bool visited =
+      sr->visit_facts(fm->global_facts, cg_context);
   assert(visited);
 
   fm->set_fact_in(sr, pre_facts);
@@ -354,7 +337,8 @@ Statement *Block::append_nested_loop(CGContext &cg_context) {
   FactVec pre_facts = fm->global_facts;
   cg_context.get_effect_stm().clear();
 
-  Statement *const sf = Statement::make_random(cg_context, eStatementType::eFor);
+  Statement *const sf =
+      Statement::make_random(cg_context, eStatementType::eFor);
   stms.push_back(sf);
   fm->makeup_new_var_facts(pre_facts, fm->global_facts);
 
@@ -611,7 +595,7 @@ void Block::post_creation_analysis(CGContext &cg_context,
     cg_context.reset_effect_accum(pre_effect);
     while (!find_fixed_point(facts_copy, post_facts, cg_context, index,
                              need_revisit)) {
-	  size_t len = stms.size();
+      size_t len = stms.size();
       for (size_t i = index; i < len; i++) {
         remove_stmt(stms[i]);
         i = index - 1;
@@ -645,10 +629,3 @@ void Block::post_creation_analysis(CGContext &cg_context,
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

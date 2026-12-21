@@ -104,10 +104,3 @@ unsigned long platform_gen_seed() { return (long)read_time(); }
 #endif
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

@@ -166,7 +166,8 @@ FactPointTo::rhs_to_lhs_transfer(const vector<const Fact *> &facts,
   if (rhs == nullptr) {
     return FactPointTo::make_facts(lvars, garbage_ptr);
   }
-  if (rhs->get_type().eType != eTypeDesc::ePointer && rhs->get_type().eType != eTypeDesc::eUnion) {
+  if (rhs->get_type().eType != eTypeDesc::ePointer &&
+      rhs->get_type().eType != eTypeDesc::eUnion) {
     if (rhs->equals(0) && rhs->get_type().SizeInBytes() != SIZE_UNKNOWN &&
         rhs->get_type().SizeInBytes() >= 8) {
       return FactPointTo::make_facts(lvars, null_ptr);
@@ -236,8 +237,9 @@ FactPointTo::rhs_to_lhs_transfer(const vector<const Fact *> &facts,
         vector<const Variable *> pointers;
         fiu->get_func()->rv->find_pointer_fields(pointers);
         for (size_t i = 0; i < lvars.size(); i++) {
-          const FactPointTo *rv_fact = dynamic_cast<const FactPointTo *>(
-              get_return_fact_for_invocation(fiu, pointers[i], eFactCategory::ePointTo));
+          const FactPointTo *rv_fact =
+              dynamic_cast<const FactPointTo *>(get_return_fact_for_invocation(
+                  fiu, pointers[i], eFactCategory::ePointTo));
           const FactPointTo *fp =
               FactPointTo::make_fact(lvars[i], rv_fact->get_point_to_vars());
           ret_facts.push_back(fp);
@@ -245,8 +247,9 @@ FactPointTo::rhs_to_lhs_transfer(const vector<const Fact *> &facts,
         return ret_facts;
       } else {
         // find the fact regarding return variable
-        const FactPointTo *rv_fact = dynamic_cast<const FactPointTo *>(
-            get_return_fact_for_invocation(fiu, fiu->get_func()->rv, eFactCategory::ePointTo));
+        const FactPointTo *rv_fact =
+            dynamic_cast<const FactPointTo *>(get_return_fact_for_invocation(
+                fiu, fiu->get_func()->rv, eFactCategory::ePointTo));
         assert(rv_fact);
         return FactPointTo::make_facts(lvars, rv_fact->get_point_to_vars());
       }
@@ -349,31 +352,20 @@ FactPointTo::make_facts(const vector<const Variable *> &vars,
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-/*
- *
- */
-FactPointTo::FactPointTo(const Variable *v) : Fact(eFactCategory::ePointTo), var(v) {
+FactPointTo::FactPointTo(const Variable *v)
+    : Fact(eFactCategory::ePointTo), var(v) {
   // every pointer starts from un-initialized state
   point_to_vars.push_back(garbage_ptr);
 }
 
-/*
- *
- */
 FactPointTo::FactPointTo(const Variable *v, const vector<const Variable *> &set)
     : Fact(eFactCategory::ePointTo), var(v), point_to_vars(set) {}
 
-/*
- *
- */
 FactPointTo::FactPointTo(const Variable *v, const Variable *point_to)
     : Fact(eFactCategory::ePointTo), var(v) {
   point_to_vars.push_back(point_to);
 }
 
-/*
- *
- */
 FactPointTo::~FactPointTo(void) {
   // Nothing else to do.
 }
@@ -406,9 +398,8 @@ bool FactPointTo::is_valid_ptr(const Variable *p,
  * return true if var can be used to get a value of the given type without
  * dereferencing a null or dangling pointer
  */
-bool FactPointTo::is_safe_to_deref(
-    const Variable *var, const Type *type,
-    const std::vector<const Fact *> &facts) {
+bool FactPointTo::is_safe_to_deref(const Variable *var, const Type *type,
+                                   const std::vector<const Fact *> &facts) {
   if (var->type->get_indirect_level() <= type->get_indirect_level()) {
     return true;
   }
@@ -562,9 +553,6 @@ void output_var(const Variable *var, std::ostream &out) {
   }
 }
 
-/*
- *
- */
 void FactPointTo::Output(std::ostream &out) const {
   // C11 6.5.8p2 and 6.5.9p2 require the compared pointers to have compatible
   // types, but the pointee may differ from the pointer's type (e.g., in
@@ -717,10 +705,3 @@ int FactPointTo::find_union_pointees(const vector<const Fact *> &facts,
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

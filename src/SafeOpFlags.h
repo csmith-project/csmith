@@ -40,9 +40,8 @@ enum class SafeOpKind {
   sOpAssign,
 };
 
-inline constexpr SafeOpKind MAX_SAFE_OP_KIND =
-    static_cast<SafeOpKind>(static_cast<unsigned int>(SafeOpKind::sOpAssign) +
-                            1);
+inline constexpr SafeOpKind MAX_SAFE_OP_KIND = static_cast<SafeOpKind>(
+    static_cast<unsigned int>(SafeOpKind::sOpAssign) + 1);
 
 enum class SafeOpSize {
   sInt8,

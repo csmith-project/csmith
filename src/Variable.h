@@ -69,7 +69,8 @@ public:
                                   const CVQualifiers *qfer);
   static Variable *CreateVariable(const std::string &name, const Type *type,
                                   const vector<bool> &isConsts,
-                                  const vector<bool> &isVolatiles, bool isBitfield,
+                                  const vector<bool> &isVolatiles,
+                                  bool isBitfield,
                                   const Variable *isFieldVarOf);
 
   static void doFinalization(void);
@@ -108,7 +109,9 @@ public:
   bool is_aggregate(void) const { return type && type->is_aggregate(); }
   bool match(const Variable *v) const;
   bool loose_match(const Variable *v) const;
-  bool is_pointer(void) const { return type && type->eType == eTypeDesc::ePointer; }
+  bool is_pointer(void) const {
+    return type && type->eType == eTypeDesc::ePointer;
+  }
   bool is_rv(void) const { return name.find("_rv") != string::npos; }
   void find_pointer_fields(vector<const Variable *> &ptr_fields) const;
 
@@ -159,8 +162,7 @@ private:
            bool isArray);
   Variable(const std::string &name, const Type *type,
            const vector<bool> &isConsts, const vector<bool> &isVolatiles,
-           bool isBitfield,
-           const Variable *isFieldVarOf);
+           bool isBitfield, const Variable *isFieldVarOf);
 
   static std::vector<const Variable *> &new_ctrl_vars(void);
   static std::vector<std::vector<const Variable *> *> ctrl_vars_vectors;
@@ -199,10 +201,3 @@ void combine_variable_sets(const vector<const Variable *> &set1,
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // VARIABLE_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

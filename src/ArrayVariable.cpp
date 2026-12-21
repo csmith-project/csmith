@@ -97,11 +97,12 @@ ArrayVariable *ArrayVariable::CreateArrayVariable(
   unsigned int init_num = rnd_upto_or_zero(total_size / 2);
   for (size_t i = 0; i < init_num; i++) {
     Expression *e = nullptr;
-    if (type->eType != eTypeDesc::ePointer || CGOptions::strict_const_arrays()) {
+    if (type->eType != eTypeDesc::ePointer ||
+        CGOptions::strict_const_arrays()) {
       e = Constant::make_random(type);
     } else {
-      e = VariableSelector::make_init_value(Effect::Access::READ, cg_context, type,
-                                            qfer, blk);
+      e = VariableSelector::make_init_value(Effect::Access::READ, cg_context,
+                                            type, qfer, blk);
     }
     var->add_init_value(e);
   }
@@ -112,9 +113,6 @@ ArrayVariable *ArrayVariable::CreateArrayVariable(
   return var;
 }
 
-/*
- *
- */
 ArrayVariable::ArrayVariable(Block *blk, const std::string &name,
                              const Type *type, const Expression *init,
                              const CVQualifiers *qfer,
@@ -131,9 +129,6 @@ ArrayVariable::ArrayVariable(const ArrayVariable &av)
       indices(av.indices), init_values(av.init_values) {
   // nothing else to do
 }
-/*
- *
- */
 ArrayVariable::~ArrayVariable(void) {
   // use Variable's destructor for collective variable
   if (collective != 0) {
@@ -216,8 +211,9 @@ bool ArrayVariable::is_visible_local(const Block *blk) const {
 bool ArrayVariable::no_loop_initializer(void) const {
   // can not use loop initializer if either array member are structs, or they
   // are constants, or it has > 1 initial values
-  return type->eType == eTypeDesc::eStruct || type->eType == eTypeDesc::eUnion || is_const() ||
-         is_global() || (init_values.size() > 0);
+  return type->eType == eTypeDesc::eStruct ||
+         type->eType == eTypeDesc::eUnion || is_const() || is_global() ||
+         (init_values.size() > 0);
 }
 
 // print the initializer recursively for multi-dimension arrays
@@ -514,10 +510,3 @@ void ArrayVariable::hash(std::ostream &out) const {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

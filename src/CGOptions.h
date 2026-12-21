@@ -56,9 +56,6 @@ inline constexpr int CGOPTIONS_DEFAULT_MAX_ARRAY_NUM_IN_LOOP = 4;
 inline constexpr const char CGOPTIONS_DEFAULT_OUTPUT_FILE[] = "";
 inline constexpr const char PLATFORM_CONFIG_FILE[] = "platform.info";
 
-/*
- *
- */
 class CGOptions {
 public:
   static bool compute_hash(void);
@@ -485,10 +482,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // CGOPTIONS_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

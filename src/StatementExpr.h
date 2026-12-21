@@ -43,9 +43,6 @@ class FunctionInvocation;
 class FunctionInvocationUser;
 class FactMgr;
 
-/*
- *
- */
 class StatementExpr : public Statement {
 public:
   // Factory method.
@@ -56,9 +53,7 @@ public:
   virtual ~StatementExpr(void) override;
 
   //
-  const FunctionInvocation *get_invoke(void) const {
-    return expr.get_invoke();
-  }
+  const FunctionInvocation *get_invoke(void) const { return expr.get_invoke(); }
 
   virtual bool visit_facts(vector<const Fact *> &inputs,
                            CGContext &cg_context) const override;
@@ -68,7 +63,8 @@ public:
 
   virtual bool has_uncertain_call_recursive(void) const override;
 
-  virtual void get_blocks(std::vector<const Block *> & /* blks */) const override {}
+  virtual void
+  get_blocks(std::vector<const Block *> & /* blks */) const override {}
   virtual void get_exprs(std::vector<const Expression *> &exps) const override {
     exps.push_back(&expr);
   }
@@ -87,10 +83,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // STATEMENT_EXPR_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

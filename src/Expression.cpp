@@ -92,9 +92,6 @@ void Expression::InitProbabilityTables() {
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 static eTermType ExpressionTypeProbability(const VectorFilter *filter) {
   assert(filter);
 
@@ -126,9 +123,6 @@ void Expression::indented_output(std::ostream &out, int indent) const {
   Output(out);
 }
 
-/*
- *
- */
 Expression *Expression::make_random(CGContext &cg_context, const Type *type,
                                     const CVQualifiers *qfer, bool no_func,
                                     bool no_const, eTermType tt) {
@@ -148,11 +142,13 @@ Expression *Expression::make_random(CGContext &cg_context, const Type *type,
   // if no term type is provided, choose a random term type with restrictions
   if (tt == MAX_TERM_TYPES) {
     VectorFilter filter(&Expression::exprTable_);
-    if (no_func || (!CGOptions::return_structs() && type->eType == eTypeDesc::eStruct)) {
+    if (no_func ||
+        (!CGOptions::return_structs() && type->eType == eTypeDesc::eStruct)) {
       filter.add(static_cast<unsigned int>(eTermType::eFunction));
     }
     // struct constants can't be subexpressions (union constant can't either?)
-    if (no_const || type->eType == eTypeDesc::eStruct || type->eType == eTypeDesc::eUnion) {
+    if (no_const || type->eType == eTypeDesc::eStruct ||
+        type->eType == eTypeDesc::eUnion) {
       filter.add(static_cast<unsigned int>(eTermType::eConstant));
     }
     // can't assign to constant struct/unions. on the other hand, assign to a
@@ -162,7 +158,9 @@ Expression *Expression::make_random(CGContext &cg_context, const Type *type,
       filter.add(static_cast<unsigned int>(eTermType::eAssignment));
     }
     if (cg_context.expr_depth + 2 > CGOptions::max_expr_depth()) {
-      filter.add(static_cast<unsigned int>(eTermType::eFunction)).add(static_cast<unsigned int>(eTermType::eAssignment)).add(static_cast<unsigned int>(eTermType::eCommaExpr));
+      filter.add(static_cast<unsigned int>(eTermType::eFunction))
+          .add(static_cast<unsigned int>(eTermType::eAssignment))
+          .add(static_cast<unsigned int>(eTermType::eCommaExpr));
     }
     tt = ExpressionTypeProbability(&filter);
   }
@@ -190,7 +188,8 @@ Expression *Expression::make_random(CGContext &cg_context, const Type *type,
   }
 
   // increment expression depth. A function call increase the depth by 1
-  if (e->term_type == eTermType::eConstant || e->term_type == eTermType::eVariable ||
+  if (e->term_type == eTermType::eConstant ||
+      e->term_type == eTermType::eVariable ||
       (e->get_invoke() &&
        e->get_invoke()->invoke_type == eInvocationType::eFuncCall)) {
     cg_context.expr_depth++;
@@ -241,8 +240,7 @@ static const Type &get_c_type(const Expression &e) {
  */
 void Expression::output_converted_to(const Type &target,
                                      std::ostream &out) const {
-  if (CGOptions::pedantic_pointers() &&
-      target.eType == eTypeDesc::ePointer &&
+  if (CGOptions::pedantic_pointers() && target.eType == eTypeDesc::ePointer &&
       term_type != eTermType::eConstant) {
     const Type *from = get_c_type(*this).get_base_type();
     const Type *to = target.get_base_type();
@@ -256,9 +254,6 @@ void Expression::output_converted_to(const Type &target,
   Output(out);
 }
 
-/*
- *
- */
 Expression *Expression::make_random_param(CGContext &cg_context,
                                           const Type *type,
                                           const CVQualifiers *qfer,
@@ -268,8 +263,9 @@ Expression *Expression::make_random_param(CGContext &cg_context,
   // if a term type is provided, no need to choose random term type
   if (tt == MAX_TERM_TYPES) {
     VectorFilter filter(&Expression::paramTable_);
-    filter.add(static_cast<unsigned int>(eTermType::eConstant)); // don't call functions with constant parameters
-                           // because it is not interesting
+    filter.add(static_cast<unsigned int>(
+        eTermType::eConstant)); // don't call functions with constant parameters
+                                // because it is not interesting
     if (!CGOptions::return_structs() && type->eType == eTypeDesc::eStruct) {
       filter.add(static_cast<unsigned int>(eTermType::eFunction));
     }
@@ -277,7 +273,9 @@ Expression *Expression::make_random_param(CGContext &cg_context,
       filter.add(static_cast<unsigned int>(eTermType::eAssignment));
     }
     if (cg_context.expr_depth + 2 > CGOptions::max_expr_depth()) {
-      filter.add(static_cast<unsigned int>(eTermType::eFunction)).add(static_cast<unsigned int>(eTermType::eAssignment)).add(static_cast<unsigned int>(eTermType::eCommaExpr));
+      filter.add(static_cast<unsigned int>(eTermType::eFunction))
+          .add(static_cast<unsigned int>(eTermType::eAssignment))
+          .add(static_cast<unsigned int>(eTermType::eCommaExpr));
     }
     tt = ExpressionTypeProbability(&filter);
   }
@@ -304,7 +302,8 @@ Expression *Expression::make_random_param(CGContext &cg_context,
     break;
   }
 
-  if (e->term_type == eTermType::eConstant || e->term_type == eTermType::eVariable ||
+  if (e->term_type == eTermType::eConstant ||
+      e->term_type == eTermType::eVariable ||
       (e->get_invoke() &&
        e->get_invoke()->invoke_type == eInvocationType::eFuncCall)) {
     cg_context.expr_depth++;
@@ -312,28 +311,14 @@ Expression *Expression::make_random_param(CGContext &cg_context,
   return e;
 }
 
-/*
- *
- */
-Expression::Expression(eTermType e)
-    : term_type(e), cast_type(nullptr) {
+Expression::Expression(eTermType e) : term_type(e), cast_type(nullptr) {
   // Nothing to do.
 }
 
 Expression::Expression(const Expression &expr)
     : term_type(expr.term_type), cast_type(nullptr) {}
-/*
- *
- */
 Expression::~Expression(void) {
   // Nothing to do.
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

@@ -73,12 +73,3 @@ DECLARE_VOLATILE_WRAPPERS(uint64_t)
 /*****************************************************************************/
 
 #endif /* VOLATILE_RUNTIME_H */
-
-/*
- * Local Variables:
- * c-basic-offset: 4
- * tab-width: 4
- * End:
- */
-
-/* End of file. */

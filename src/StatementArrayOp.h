@@ -43,9 +43,6 @@ class Expression;
 class FactMgr;
 class ArrayVariable;
 
-/*
- *
- */
 class StatementArrayOp : public Statement {
 public:
   // Factory method.
@@ -62,8 +59,8 @@ public:
     if (init_value)
       exps.push_back(init_value);
   }
-  virtual void get_blocks(std::vector<const Block *> & /*blks*/) const override {
-  }
+  virtual void
+  get_blocks(std::vector<const Block *> & /*blks*/) const override {}
   virtual bool visit_facts(vector<const Fact *> &inputs,
                            CGContext &cg_context) const override;
   virtual void Output(std::ostream &out, FactMgr *fm,
@@ -79,10 +76,3 @@ public:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // STATEMENT_ARRAY_OP_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

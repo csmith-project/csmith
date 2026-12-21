@@ -322,9 +322,9 @@ void Variable::create_field_vars(const Type *type) {
     quals.set_const(is_const_var || quals.is_const());
     quals.set_volatile(is_vol_var || quals.is_volatile());
     bool isBitfield = type->is_bitfield(i);
-    Variable *var = Variable::CreateVariable(
-        ss.str(), type->fields[i], quals.get_consts(), quals.get_volatiles(),
-        isBitfield, this);
+    Variable *var =
+        Variable::CreateVariable(ss.str(), type->fields[i], quals.get_consts(),
+                                 quals.get_volatiles(), isBitfield, this);
     assert(var->qfer.sanity_check(var->type));
     field_vars.push_back(var);
   }
@@ -332,9 +332,11 @@ void Variable::create_field_vars(const Type *type) {
 
 Variable *Variable::CreateVariable(const std::string &name, const Type *type,
                                    const vector<bool> &isConsts,
-                                   const vector<bool> &isVolatiles, bool isBitfield,
+                                   const vector<bool> &isVolatiles,
+                                   bool isBitfield,
                                    const Variable *isFieldVarOf) {
-  Variable *var = new Variable(name, type, isConsts, isVolatiles, isBitfield, isFieldVarOf);
+  Variable *var =
+      new Variable(name, type, isConsts, isVolatiles, isBitfield, isFieldVarOf);
   assert(type);
   if (type->eType == eTypeDesc::eSimple)
     assert(type->simple_type != eSimpleType::eVoid);
@@ -342,7 +344,8 @@ Variable *Variable::CreateVariable(const std::string &name, const Type *type,
   const Variable *top = isFieldVarOf;
   while (top->field_var_of)
     top = top->field_var_of;
-  var->init = (top->type->eType == eTypeDesc::eUnion) ? 0 : Constant::make_random(type);
+  var->init =
+      (top->type->eType == eTypeDesc::eUnion) ? 0 : Constant::make_random(type);
 
   if (type->is_aggregate()) {
     var->create_field_vars(type);
@@ -368,41 +371,33 @@ Variable *Variable::CreateVariable(const std::string &name, const Type *type,
   return var;
 }
 
-/*
- *
- */
 Variable::Variable(const std::string &name, const Type *type,
                    const vector<bool> &isConsts,
                    const vector<bool> &isVolatiles, bool isBitfield,
                    const Variable *isFieldVarOf)
-    : name(name), type(type), init(0), isBitfield_(isBitfield), isAddrTaken(false),
-      isAccessOnce(false), field_var_of(isFieldVarOf), isArray(false),
-      qfer(isConsts, isVolatiles) {
+    : name(name), type(type), init(0), isBitfield_(isBitfield),
+      isAddrTaken(false), isAccessOnce(false), field_var_of(isFieldVarOf),
+      isArray(false), qfer(isConsts, isVolatiles) {
   // nothing else to do
 }
 
-/*
- *
- */
 Variable::Variable(const std::string &name, const Type *type,
                    const Expression *init, const CVQualifiers *qfer)
-    : name(name), type(type), init(init), isBitfield_(false), isAddrTaken(false),
-      isAccessOnce(false), field_var_of(0), isArray(false), qfer(*qfer) {
+    : name(name), type(type), init(init), isBitfield_(false),
+      isAddrTaken(false), isAccessOnce(false), field_var_of(0), isArray(false),
+      qfer(*qfer) {
   // nothing else to do
 }
 
 Variable::Variable(const std::string &name, const Type *type,
                    const Expression *init, const CVQualifiers *qfer,
                    const Variable *isFieldVarOf, bool isArray)
-    : name(name), type(type), init(init), isBitfield_(false), isAddrTaken(false),
-      isAccessOnce(false), field_var_of(isFieldVarOf), isArray(isArray),
-      qfer(*qfer) {
+    : name(name), type(type), init(init), isBitfield_(false),
+      isAddrTaken(false), isAccessOnce(false), field_var_of(isFieldVarOf),
+      isArray(isArray), qfer(*qfer) {
   // nothing else to do
 }
 
-/*
- *
- */
 Variable::~Variable(void) {
   // delete field vars explicitly because they are not stored in AllVars anymore
   for (auto i = field_vars.begin(); i != field_vars.end(); ++i)
@@ -605,9 +600,7 @@ void Variable::OutputDecl(std::ostream &out) const {
   out << get_actual_name();
 }
 
-std::string Variable::get_actual_name() const {
-  return name;
-}
+std::string Variable::get_actual_name() const { return name; }
 
 // --------------------------------------------------------------
 void Variable::Output(std::ostream &out) const {
@@ -905,10 +898,3 @@ bool Variable::is_packed_after_bitfield(void) const {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.
