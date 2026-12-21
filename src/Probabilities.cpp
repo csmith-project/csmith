@@ -422,9 +422,6 @@ void Probabilities::set_single_name_maps() {
 
   /*------------GCC C Extensions---------------*/
 
-  // for choosing function attributes
-  set_single_name("func_attr_flag", ProbName::pFuncAttrProb);
-
   // for choosing type attributes
   set_single_name("type_attr_flag", ProbName::pTypeAttrProb);
 
@@ -470,7 +467,6 @@ void Probabilities::initialize_single_probs() {
   m[ProbName::pSafeOpsSignedProb] = 50;
 
   // GCC C Extensions
-  m[ProbName::pFuncAttrProb] = 30;
   m[ProbName::pTypeAttrProb] = 50;
   m[ProbName::pLabelAttrProb] = 30;
   m[ProbName::pVarAttrProb] = 30;

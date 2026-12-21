@@ -41,21 +41,13 @@ public:
 // Generates alignment attribute
 class AlignedAttribute : public Attribute {
 public:
-  // alignment factor - [functions] = 16 and [types] = 8 i.e. functions can take
-  // alignment upto 2^16 where as type can take upto 2^8
+  // log2 of the maximum alignment, e.g. 8 allows alignments up to 2^8
   int alignment;
   AlignedAttribute(const string &, int, int);
   string make_random();
 };
 
-// Generates usersections to put functions in different sections
-class SectionAttribute : public Attribute {
-public:
-  SectionAttribute(const string &, int);
-  string make_random();
-};
-
-// Generates function and types attributes
+// Generates type, label, and variable attributes
 class AttributeGenerator {
 public:
   // stores instances of Attribute

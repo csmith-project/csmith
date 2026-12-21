@@ -149,7 +149,6 @@ enum class ProbName {
   pInt64Prob,
 
   // for function attributes
-  pFuncAttrProb,
   pTypeAttrProb,
   pLabelAttrProb,
   pVarAttrProb,
@@ -183,7 +182,6 @@ inline unsigned int NewArrayVariableProb();
 inline unsigned int AccessOnceVariableProb();
 inline unsigned int InlineFunctionProb();
 inline unsigned int BuiltinFunctionProb();
-inline unsigned int FuncAttrProb();
 inline unsigned int TypeAttrProb();
 inline unsigned int VarAttrProb();
 inline unsigned int BinaryConstProb();
@@ -497,10 +495,6 @@ inline unsigned int InlineFunctionProb() {
 
 inline unsigned int BuiltinFunctionProb() {
   return Probabilities::get_prob(ProbName::pBuiltinFunctionProb);
-}
-
-inline unsigned int FuncAttrProb() {
-  return Probabilities::get_prob(ProbName::pFuncAttrProb);
 }
 
 inline unsigned int TypeAttrProb() {

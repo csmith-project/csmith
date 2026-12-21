@@ -171,9 +171,6 @@ private:
 
 void OutputVariableList(const std::vector<Variable *> &var, std::ostream &out,
                         int indent = 0);
-void OutputVariableDeclList(const std::vector<Variable *> &var,
-                            std::ostream &out, const std::string &prefix = "",
-                            int indent = 0);
 void OutputArrayInitializers(const vector<Variable *> &vars, std::ostream &out,
                              int indent);
 void OutputArrayCtrlVars(const vector<const Variable *> &ctrl_vars,

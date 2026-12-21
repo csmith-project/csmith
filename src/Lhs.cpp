@@ -94,7 +94,7 @@ Lhs *Lhs::make_random(CGContext &cg_context, const Type *t,
     }
     assert(var);
     bool valid =
-        FactPointTo::opportunistic_validate(var, t, fm->global_facts) &&
+        FactPointTo::is_safe_to_deref(var, t, fm->global_facts) &&
         !cg_context.get_effect_stm().is_written(var);
     // we don't want signed integer for some operations, such as ++/-- which has
     // potential of overflowing it's possible for unsigned bitfield to overflow:

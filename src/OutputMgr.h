@@ -44,32 +44,9 @@ public:
 
   ~OutputMgr();
 
-  static bool create_output_dir(const std::string &dir);
-
-  static void OutputHashFuncDef(std::ostream &out);
-
-  static void OutputHashFuncDecl(std::ostream &out);
-
-  static void OutputHashFuncInvocation(std::ostream &out, int indent);
-
-  static void OutputStepHashFuncInvocation(std::ostream &out, int indent,
-                                           int stmt_id);
-
-  static void OutputStepHashFuncDecl(std::ostream &out);
-
-  static void OutputStepHashFuncDef(std::ostream &out);
-
-  static void set_curr_func(const std::string &fname);
-
   void OutputHeader(int argc, char *argv[], unsigned long seed);
 
   void Output();
-
-  static const char *hash_func_name;
-
-  static const char *step_hash_func_name;
-
-  static vector<std::string> monitored_funcs_;
 
 private:
   explicit OutputMgr(std::ofstream *ofile);
@@ -83,28 +60,6 @@ private:
   void OutputTail(std::ostream &out);
 
   void OutputMain(std::ostream &out);
-
-  bool is_split();
-
-  std::ofstream *open_one_output_file(int num);
-
-  void init();
-
-  void OutputGlobals();
-
-  void OutputAllHeaders();
-
-  void RandomOutputDefs();
-
-  void RandomOutputVarDefs();
-
-  void RandomOutputFuncDefs();
-
-  static bool is_monitored_func(void);
-
-  static std::string curr_func_;
-
-  std::vector<std::ofstream *> outs;
 
   std::ofstream *ofile_;
 };

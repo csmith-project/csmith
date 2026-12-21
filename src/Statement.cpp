@@ -751,8 +751,7 @@ void Statement::post_creation_analysis(vector<const Fact *> &pre_facts,
 /*
  * return: 1 means this is a goto target, 0 otherwise
  */
-int Statement::pre_output(std::ostream &out, FactMgr * /* fm */,
-                          int indent) const {
+int Statement::pre_output(std::ostream &out, FactMgr * /* fm */) const {
   // output label if this is a goto target
   vector<const StatementGoto *> gotos;
   if (find_jump_sources(gotos)) {
@@ -762,7 +761,6 @@ int Statement::pre_output(std::ostream &out, FactMgr * /* fm */,
     out << endl;
     return 1;
   }
-  output_hash(out, indent);
   return 0;
 }
 
@@ -770,13 +768,6 @@ void Statement::post_output(std::ostream &out, FactMgr *fm, int indent) const {
   // don't print facts after block because it would mess up "if ... else ..."
   if (fm && CGOptions::paranoid() && !CGOptions::concise() && eType != eStatementType::eBlock) {
     fm->output_assertions(out, this, indent, true);
-  }
-}
-
-void Statement::output_hash(std::ostream &out, int indent) const {
-  // compute checksum and print out the value
-  if (CGOptions::step_hash_by_stmt()) {
-    OutputMgr::OutputStepHashFuncInvocation(out, indent, stm_id);
   }
 }
 

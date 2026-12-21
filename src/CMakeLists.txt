@@ -45,8 +45,6 @@ include_directories(${PROJECT_SOURCE_DIR}) # needed for gen'ed .cpp files
 
 set(csmith_SOURCES
   ${CMAKE_BINARY_DIR}/config.h
-  AbsExtension.cpp
-  AbsExtension.h
   ArrayVariable.cpp
   ArrayVariable.h
   Attribute.cpp
@@ -66,10 +64,6 @@ set(csmith_SOURCES
   Common.h
   Constant.cpp
   Constant.h
-  CoverageTestExtension.cpp
-  CoverageTestExtension.h
-  CrestExtension.cpp
-  CrestExtension.h
   Effect.cpp
   Effect.h
   Expression.cpp
@@ -82,10 +76,6 @@ set(csmith_SOURCES
   ExpressionFuncall.h
   ExpressionVariable.cpp
   ExpressionVariable.h
-  ExtensionMgr.cpp
-  ExtensionMgr.h
-  ExtensionValue.cpp
-  ExtensionValue.h
   Fact.cpp
   Fact.h
   FactMgr.cpp
@@ -108,8 +98,6 @@ set(csmith_SOURCES
   FunctionInvocationUnary.h
   FunctionInvocationUser.cpp
   FunctionInvocationUser.h
-  KleeExtension.cpp
-  KleeExtension.h
   Lhs.cpp
   Lhs.h
   OutputMgr.cpp

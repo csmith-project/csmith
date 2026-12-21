@@ -211,7 +211,6 @@ private:
 };
 
 void OutputGlobalVariables(std::ostream &);
-void OutputGlobalVariablesDecls(std::ostream &, const std::string &prefix = "");
 void HashGlobalVariables(std::ostream &);
 
 ///////////////////////////////////////////////////////////////////////////////

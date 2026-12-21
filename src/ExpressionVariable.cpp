@@ -98,8 +98,8 @@ ExpressionVariable *ExpressionVariable::make_random(CGContext &cg_context,
                                            indirection, fm->global_facts)) {
       continue;
     }
-    int valid =
-        FactPointTo::opportunistic_validate(var, type, fm->global_facts);
+    bool valid =
+        FactPointTo::is_safe_to_deref(var, type, fm->global_facts);
     if (valid) {
       ExpressionVariable tmp(*var, type);
       if (tmp.visit_facts(fm->global_facts, cg_context)) {

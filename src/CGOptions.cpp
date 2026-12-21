@@ -46,7 +46,6 @@ using namespace std;
 vector<int> CGOptions::safe_math_wrapper_ids_;
 map<string, bool> CGOptions::enabled_builtin_kinds_;
 int CGOptions::int_size_ = 0;
-int CGOptions::pointer_size_ = 0;
 
 /*
  *
@@ -77,8 +76,6 @@ int CGOptions::pointer_size_ = 0;
 ///////////////////////////////////////////////////////////////////////////////
 
 DEFINE_GETTER_SETTER_BOOL(compute_hash)
-DEFINE_GETTER_SETTER_INT(max_split_files)
-DEFINE_GETTER_SETTER_STRING_REF(split_files_dir)
 DEFINE_GETTER_SETTER_STRING_REF(output_file)
 DEFINE_GETTER_SETTER_INT(max_funcs)
 DEFINE_GETTER_SETTER_INT(max_params)
@@ -101,12 +98,7 @@ DEFINE_GETTER_SETTER_BOOL(paranoid)
 DEFINE_GETTER_SETTER_BOOL(quiet)
 DEFINE_GETTER_SETTER_BOOL(concise)
 DEFINE_GETTER_SETTER_BOOL(nomain)
-DEFINE_GETTER_SETTER_INT(func1_max_params)
-DEFINE_GETTER_SETTER_BOOL(klee)
-DEFINE_GETTER_SETTER_BOOL(crest)
 DEFINE_GETTER_SETTER_BOOL(ccomp)
-DEFINE_GETTER_SETTER_BOOL(coverage_test)
-DEFINE_GETTER_SETTER_INT(coverage_test_size)
 DEFINE_GETTER_SETTER_BOOL(packed_struct)
 DEFINE_GETTER_SETTER_BOOL(bitfields)
 DEFINE_GETTER_SETTER_BOOL(math64)
@@ -124,7 +116,6 @@ DEFINE_GETTER_SETTER_BOOL(pedantic_pointers)
 DEFINE_GETTER_SETTER_BOOL(jumps)
 DEFINE_GETTER_SETTER_BOOL(return_structs)
 DEFINE_GETTER_SETTER_BOOL(arg_structs)
-DEFINE_GETTER_SETTER_BOOL(return_unions)
 DEFINE_GETTER_SETTER_BOOL(arg_unions)
 DEFINE_GETTER_SETTER_BOOL(volatiles)
 DEFINE_GETTER_SETTER_BOOL(volatile_pointers)
@@ -142,7 +133,6 @@ DEFINE_GETTER_SETTER_BOOL(muls)
 DEFINE_GETTER_SETTER_BOOL(accept_argc)
 DEFINE_GETTER_SETTER_BOOL(random_random)
 DEFINE_GETTER_SETTER_INT(stop_by_stmt)
-DEFINE_GETTER_SETTER_BOOL(step_hash_by_stmt)
 DEFINE_GETTER_SETTER_BOOL(compound_assignment)
 DEFINE_GETTER_SETTER_STRING_REF(dump_default_probabilities)
 DEFINE_GETTER_SETTER_STRING_REF(dump_random_probabilities)
@@ -160,8 +150,6 @@ DEFINE_GETTER_SETTER_BOOL(force_globals_static)
 DEFINE_GETTER_SETTER_BOOL(force_non_uniform_array_init)
 DEFINE_GETTER_SETTER_INT(inline_function_prob)
 DEFINE_GETTER_SETTER_INT(builtin_function_prob)
-DEFINE_GETTER_SETTER_INT(null_pointer_dereference_prob)
-DEFINE_GETTER_SETTER_INT(dead_pointer_dereference_prob)
 DEFINE_GETTER_SETTER_BOOL(pre_incr_operator)
 DEFINE_GETTER_SETTER_BOOL(pre_decr_operator)
 DEFINE_GETTER_SETTER_BOOL(post_incr_operator)
@@ -174,11 +162,9 @@ DEFINE_GETTER_SETTER_BOOL(vol_struct_union_fields)
 DEFINE_GETTER_SETTER_BOOL(const_struct_union_fields)
 DEFINE_GETTER_SETTER_BOOL(lang_cpp)
 DEFINE_GETTER_SETTER_BOOL(cpp11)
-DEFINE_GETTER_SETTER_BOOL(fast_execution)
 DEFINE_GETTER_SETTER_INT(array_oob_prob)
 
 // GCC C Extensions
-DEFINE_GETTER_SETTER_BOOL(func_attr_flag)
 DEFINE_GETTER_SETTER_BOOL(type_attr_flag)
 DEFINE_GETTER_SETTER_BOOL(label_attr_flag)
 DEFINE_GETTER_SETTER_BOOL(var_attr_flag)
@@ -194,7 +180,6 @@ void CGOptions::set_default_builtin_kinds() {
 void CGOptions::set_default_settings(void) {
   set_platform_specific_options();
   compute_hash(true);
-  max_split_files(CGOPTIONS_DEFAULT_MAX_SPLIT_FILES);
   max_funcs(CGOPTIONS_DEFAULT_MAX_FUNCS);
   max_params(CGOPTIONS_DEFAULT_MAX_PARAMS);
   max_block_size(CGOPTIONS_DEFAULT_MAX_BLOCK_SIZE);
@@ -219,12 +204,7 @@ void CGOptions::set_default_settings(void) {
   CGOptions::nomain(false);
   use_struct(true);
   use_union(true);
-  func1_max_params(CGOPTIONS_DEFAULT_FUNC1_MAX_PARAMS);
-  klee(false);
-  crest(false);
   ccomp(false);
-  coverage_test(false);
-  coverage_test_size(CGOPTIONS_DEFAULT_COVERAGE_TEST_SIZE);
   packed_struct(true);
   bitfields(true);
   compound_assignment(true);
@@ -243,7 +223,6 @@ void CGOptions::set_default_settings(void) {
   jumps(true);
   return_structs(true);
   arg_structs(true);
-  return_unions(true);
   arg_unions(true);
   volatiles(true);
   volatile_pointers(true);
@@ -255,7 +234,6 @@ void CGOptions::set_default_settings(void) {
   muls(true);
   accept_argc(true);
   stop_by_stmt(-1);
-  step_hash_by_stmt(false);
   const_as_condition(false);
   match_exact_qualifiers(false);
   blind_check_global(false);
@@ -269,8 +247,6 @@ void CGOptions::set_default_settings(void) {
   max_array_num_in_loop(CGOPTIONS_DEFAULT_MAX_ARRAY_NUM_IN_LOOP);
   inline_function_prob(50);
   builtin_function_prob(50);
-  null_pointer_dereference_prob(0);
-  dead_pointer_dereference_prob(0);
   pre_incr_operator(true);
   pre_decr_operator(true);
   post_incr_operator(true);
@@ -284,7 +260,6 @@ void CGOptions::set_default_settings(void) {
   addr_taken_of_locals(true);
   lang_cpp(false);
   cpp11(false);
-  fast_execution(false);
   array_oob_prob(0);
 
   set_default_builtin_kinds();
@@ -309,11 +284,9 @@ void CGOptions::fix_options_for_cpp(void) {
 */
 void CGOptions::set_platform_specific_options(void) {
   const char *int_str = "integer size = ";
-  const char *ptr_str = "pointer size = ";
   ifstream conf(PLATFORM_CONFIG_FILE);
   if (conf.fail()) {
     int_size(sizeof(int));
-    pointer_size(sizeof(int *));
     conf.close();
   } else {
     while (!conf.eof()) {
@@ -324,18 +297,9 @@ void CGOptions::set_platform_specific_options(void) {
         StringUtils::chop(s);
         int_size(StringUtils::str2int(s));
       }
-      if (line.substr(0, strlen(ptr_str)) == ptr_str) {
-        string s = line.substr(strlen(ptr_str));
-        StringUtils::chop(s);
-        pointer_size(StringUtils::str2int(s));
-      }
     }
     if (!int_size_) {
       cout << "please specify integer size in " << PLATFORM_CONFIG_FILE << endl;
-      exit(-1);
-    }
-    if (!pointer_size_) {
-      cout << "please specify pointer size in " << PLATFORM_CONFIG_FILE << endl;
       exit(-1);
     }
     conf.close();
@@ -347,43 +311,15 @@ int CGOptions::int_size(void) {
   return int_size_;
 }
 
-int CGOptions::pointer_size(void) { return pointer_size_; }
-
 std::string CGOptions::conflict_msg_ = "";
 
 const std::string &CGOptions::conflict_msg(void) { return conflict_msg_; }
 
-bool CGOptions::has_extension_conflict() {
-  int count = 0;
-  if (CGOptions::klee())
-    count++;
-  if (CGOptions::crest())
-    count++;
-  if (CGOptions::coverage_test())
-    count++;
-
-  if (count > 1) {
-    conflict_msg_ =
-        "You could only specify --klee or --crest or --coverage-test";
-    return true;
-  }
-  return false;
-}
-
-bool CGOptions::has_extension_support() {
-  return (CGOptions::klee() || CGOptions::crest() ||
-          CGOptions::coverage_test());
-}
-
 bool CGOptions::allow_int64() {
-  return ((!CGOptions::has_extension_support()) && CGOptions::math64() &&
-          CGOptions::longlong());
+  return CGOptions::math64() && CGOptions::longlong();
 }
 
 bool CGOptions::has_conflict(void) {
-  if (CGOptions::has_extension_conflict())
-    return true;
-
   if ((CGOptions::inline_function_prob() < 0) ||
       (CGOptions::inline_function_prob() > 100)) {
     conflict_msg_ = "inline-function-prob value must between [0,100]";
@@ -410,19 +346,21 @@ bool CGOptions::has_conflict(void) {
     conflict_msg_ = "max-stmt-depth must be at least 1";
     return true;
   }
-
-  if (CGOptions::func1_max_params() > CGOptions::max_params()) {
-    conflict_msg_ = "func1_max_params() cannot be larger than max_params()";
+  if (CGOptions::max_block_size() < 1) {
+    conflict_msg_ = "max-block-size must be at least 1";
     return true;
   }
-  if (CGOptions::split_files_dir().empty()) {
-    CGOptions::split_files_dir(CGOPTIONS_DEFAULT_SPLIT_FILES_DIR);
+  if (CGOptions::max_struct_fields() < 1) {
+    conflict_msg_ = "max-struct-fields must be at least 1";
+    return true;
   }
-  if (CGOptions::max_split_files() > 0) {
-    if (!OutputMgr::create_output_dir(CGOptions::split_files_dir())) {
-      conflict_msg_ = "cannot create dir for split files!";
-      return true;
-    }
+  if (CGOptions::max_union_fields() < 1) {
+    conflict_msg_ = "max-union-fields must be at least 1";
+    return true;
+  }
+  if (CGOptions::max_array_dimensions() < 1) {
+    conflict_msg_ = "max-array-dim must be at least 1";
+    return true;
   }
 
   if (!CGOptions::lang_cpp() && CGOptions::cpp11()) {
@@ -432,27 +370,6 @@ bool CGOptions::has_conflict(void) {
   }
 
   return false;
-}
-
-void CGOptions::monitored_funcs(const std::string &fnames) {
-  parse_string_options(fnames, OutputMgr::monitored_funcs_);
-}
-
-void CGOptions::parse_string_options(const string &vname,
-                                     vector<std::string> &v) {
-  if (vname.empty())
-    return;
-  // parse the string if there are multiple variable names in format "v1,v2,..."
-  size_t pos1 = 0;
-  size_t pos2 = 0;
-  do {
-    pos2 = vname.find_first_of(',', pos1);
-    const string var_name = (pos2 != string::npos)
-                                ? vname.substr(pos1, pos2 - pos1)
-                                : vname.substr(pos1);
-    v.push_back(var_name);
-    pos1 = pos2 + 1;
-  } while (pos2 != string::npos);
 }
 
 void CGOptions::safe_math_wrapper(const string &ids) {
