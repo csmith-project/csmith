@@ -392,52 +392,37 @@ bool FactPointTo::point_to(const Variable *v) const {
 
 /*
  * return true if ptr is either null nore dangling in the given context
- * tell the analyzer sometimes it's ok to dereference null/dead pointers
+ * return true if the pointer is known to be neither null nor dangling
  */
 bool FactPointTo::is_valid_ptr(const Variable *p,
                                const std::vector<const Fact *> &facts) {
   FactPointTo fp(p);
   const FactPointTo *fact =
       static_cast<const FactPointTo *>(find_related_fact(facts, &fp));
-  return fact &&
-         (CGOptions::null_pointer_dereference_prob() > 0 || !fact->is_null()) &&
-         (CGOptions::dead_pointer_dereference_prob() > 0 || !fact->is_dead());
+  return fact && !fact->is_null() && !fact->is_dead();
 }
 
 /*
- *  validate the pointer with some chance of overlooking safety check
- *  this can create some null/dangling pointer dereferences, which
- *  are used to test static analyzers (not compilers)
+ * return true if var can be used to get a value of the given type without
+ * dereferencing a null or dangling pointer
  */
-int FactPointTo::opportunistic_validate(
+bool FactPointTo::is_safe_to_deref(
     const Variable *var, const Type *type,
     const std::vector<const Fact *> &facts) {
   if (var->type->get_indirect_level() <= type->get_indirect_level()) {
-    return 1;
+    return true;
   }
   FactPointTo tmp(var->get_collective());
   const FactPointTo *fp =
       dynamic_cast<const FactPointTo *>(find_related_fact(facts, &tmp));
   if (fp == 0)
-    return 0;
-  int ret = 0;
-  if (fp->is_null()) {
-    if (rnd_flipcoin(CGOptions::null_pointer_dereference_prob())) {
-      ret = 2;
-    } else {
-      return 0;
-    }
-  } else {
-    ret = 1;
+    return false;
+  if (fp->is_null() || fp->is_dead()) {
+    // The result is always false, but drawing a random number here keeps the
+    // program generated for each seed stable.
+    return rnd_flipcoin(0);
   }
-  if (fp->is_dead()) {
-    if (rnd_flipcoin(CGOptions::dead_pointer_dereference_prob())) {
-      ret = 2;
-    } else {
-      return 0;
-    }
-  }
-  return ret;
+  return true;
 }
 
 /*
@@ -448,8 +433,7 @@ bool FactPointTo::is_dangling_ptr(const Variable *p,
   FactPointTo fp(p);
   const FactPointTo *fact =
       static_cast<const FactPointTo *>(find_related_fact(facts, &fp));
-  return (fact &&
-          (fact->is_dead() && CGOptions::dead_pointer_dereference_prob() == 0));
+  return fact && fact->is_dead();
 }
 
 /* return true if the variable has any chance to be a local variable after

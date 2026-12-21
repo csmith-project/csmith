@@ -102,8 +102,6 @@ public:
     return true;
   }
 
-  void output_hash(std::ostream &out, int indent) const;
-
   bool stm_visit_facts(vector<const Fact *> &inputs,
                        CGContext &cg_context) const;
 
@@ -171,8 +169,7 @@ public:
 
   virtual void Output(std::ostream &out, FactMgr *fm = nullptr,
                       int indent = 0) const = 0;
-  int pre_output(std::ostream &out, FactMgr *fm = nullptr,
-                 int indent = 0) const;
+  int pre_output(std::ostream &out, FactMgr *fm = nullptr) const;
   void post_output(std::ostream &out, FactMgr *fm = nullptr,
                    int indent = 0) const;
 

@@ -1120,8 +1120,7 @@ unsigned long Type::SizeInBytes(void) const {
     return total_size;
   }
   case eTypeDesc::ePointer:
-    CGOptions::pointer_size();
-    break;
+    return SIZE_UNKNOWN;
   }
   return 0;
 }

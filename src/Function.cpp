@@ -42,14 +42,12 @@
 
 #include <cassert>
 
-#include "Attribute.h"
 #include "Block.h"
 #include "CGContext.h"
 #include "CGOptions.h"
 #include "Common.h"
 #include "Constant.h"
 #include "Effect.h"
-#include "ExtensionMgr.h"
 #include "Fact.h"
 #include "FactMgr.h"
 #include "FactPointTo.h"
@@ -65,56 +63,10 @@ using namespace std;
 
 ///////////////////////////////////////////////////////////////////////////////
 
-AttributeGenerator func_attr_generator;
 static vector<Function *> FuncList; // List of all functions in the program
 static vector<FactMgr *> FMList;    // list of fact managers for each function
 static bool param_first = true; // Flag to track output of commas
 static int builtin_functions_cnt;
-
-void Function::InitializeAttributes() {
-  if (CGOptions::func_attr_flag()) {
-    vector<string> common_func_attributes = {"artificial",
-                                             "flatten",
-                                             "no_reorder",
-                                             "hot",
-                                             "cold",
-                                             "noipa",
-                                             "used",
-                                             "unused",
-                                             "nothrow",
-                                             "deprecated",
-                                             "no_icf",
-                                             "no_profile_instrument_function",
-                                             "noclone",
-                                             "no_instrument_function",
-                                             "no_sanitize_address",
-                                             "no_sanitize_thread",
-                                             "no_sanitize_undefined",
-                                             "no_split_stack",
-                                             "noinline",
-                                             "noplt",
-                                             "stack_protect"};
-    for (auto itr = common_func_attributes.begin();
-         itr < common_func_attributes.end(); itr++)
-      func_attr_generator.attributes.push_back(
-          new BooleanAttribute(*itr, FuncAttrProb()));
-
-    func_attr_generator.attributes.push_back(new MultiChoiceAttribute(
-        "visibility", FuncAttrProb(),
-        {"default", "hidden", "protected", "internal"}));
-    func_attr_generator.attributes.push_back(new MultiChoiceAttribute(
-        "no_sanitize", FuncAttrProb(),
-        {"address", "thread", "undefined", "kernel-address", "pointer-compare",
-         "pointer-subtract", "leak"}));
-    func_attr_generator.attributes.push_back(new MultiChoiceAttribute(
-        "optimize", FuncAttrProb(),
-        {"-O0", "-O1", "-O2", "-O3", "-Os", "-Ofast", "-Og"}));
-    func_attr_generator.attributes.push_back(
-        new AlignedAttribute("aligned", FuncAttrProb(), 16));
-    func_attr_generator.attributes.push_back(
-        new SectionAttribute("section", FuncAttrProb()));
-  }
-}
 
 /*
  * find FactMgr for a function
@@ -346,7 +298,6 @@ Function *Function::make_random_signature(const CGContext &cg_context,
   // dummy variable representing return variable, we don't care about the type,
   // so use 0
   string rvname = f->name + "_" + "rv";
-  f->alias_name = f->name + "_alias";
   CVQualifiers ret_qfer =
       qfer == 0 ? CVQualifiers::random_qualifiers(type, Effect::Access::READ,
                                                   cg_context, true)
@@ -369,15 +320,12 @@ Function *Function::make_first(void) {
   // dummy variable representing return variable, we don't care about the type,
   // so use 0
   string rvname = f->name + "_" + "rv";
-  f->alias_name = f->name + "_alias";
   CVQualifiers ret_qfer = CVQualifiers::random_qualifiers(ty);
   f->rv = Variable::CreateVariable(rvname, ty, nullptr, &ret_qfer);
 
   // create a fact manager for this function, with empty global facts
   FactMgr *fm = new FactMgr(f);
   FMList.push_back(fm);
-
-  ExtensionMgr::GenerateFirstParameterList(*f);
 
   // No Parameter List
   f->GenerateBody(CGContext::get_empty_context());
@@ -391,8 +339,6 @@ Function *Function::make_first(void) {
 
   // collect info about global dangling pointers
   fm->find_dangling_global_ptrs(f);
-
-  f->InitializeAttributes();
   return f;
 }
 
@@ -435,8 +381,6 @@ void Function::OutputFormalParamList(std::ostream &out) {
 void Function::OutputHeader(std::ostream &out) {
   if (!CGOptions::return_structs() && return_type)
     assert(return_type->eType != eTypeDesc::eStruct);
-  if (!CGOptions::return_unions() && return_type)
-    assert(return_type->eType != eTypeDesc::eUnion);
   if (is_inlined)
     out << "inline ";
   // force functions to be static if necessary
@@ -449,16 +393,6 @@ void Function::OutputHeader(std::ostream &out) {
   out << ")";
 }
 
-void Function::OutputHeaderAlias(std::ostream &out) {
-  if (CGOptions::force_globals_static()) {
-    out << "static ";
-  }
-  rv->qfer.output_qualified_type(return_type, out);
-  out << " " << alias_name << "(";
-  OutputFormalParamList(out);
-  out << ") __attribute__((alias(\"" << name << "\")))";
-}
-
 /*
  *
  */
@@ -466,13 +400,6 @@ void Function::OutputForwardDecl(std::ostream &out) {
   if (is_builtin)
     return;
   OutputHeader(out);
-  func_attr_generator.Output(out);
-  out << ";";
-  outputln(out);
-}
-
-void Function::OutputForwardDeclAlias(std::ostream &out) {
-  OutputHeaderAlias(out);
   out << ";";
   outputln(out);
 }
@@ -483,7 +410,6 @@ void Function::OutputForwardDeclAlias(std::ostream &out) {
 void Function::Output(std::ostream &out) {
   if (is_builtin)
     return;
-  OutputMgr::set_curr_func(name);
   output_comment_line(out, "------------------------------------------");
   if (!CGOptions::concise()) {
     feffect.Output(out);
@@ -679,7 +605,6 @@ void GenerateFunctions(void) {
     }
   }
   FactPointTo::aggregate_all_pointto_sets();
-  ExtensionMgr::GenerateValues();
 }
 
 void OutputForwardDeclarations(std::ostream &out) {
@@ -688,15 +613,6 @@ void OutputForwardDeclarations(std::ostream &out) {
   output_comment_line(out, "--- FORWARD DECLARATIONS ---");
   for (auto i = FuncList.begin(); i != FuncList.end(); ++i) {
     (*i)->OutputForwardDecl(out);
-  }
-
-  if (CGOptions::func_attr_flag()) {
-    outputln(out);
-    outputln(out);
-    output_comment_line(out, "--- FORWARD ALIAS DECLARATIONS ---");
-    for (auto i = FuncList.begin(); i != FuncList.end(); ++i) {
-      (*i)->OutputForwardDeclAlias(out);
-    }
   }
 }
 

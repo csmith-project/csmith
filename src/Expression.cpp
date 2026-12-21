@@ -148,8 +148,7 @@ Expression *Expression::make_random(CGContext &cg_context, const Type *type,
   // if no term type is provided, choose a random term type with restrictions
   if (tt == MAX_TERM_TYPES) {
     VectorFilter filter(&Expression::exprTable_);
-    if (no_func || (!CGOptions::return_structs() && type->eType == eTypeDesc::eStruct) ||
-        (!CGOptions::return_unions() && type->eType == eTypeDesc::eUnion)) {
+    if (no_func || (!CGOptions::return_structs() && type->eType == eTypeDesc::eStruct)) {
       filter.add(static_cast<unsigned int>(eTermType::eFunction));
     }
     // struct constants can't be subexpressions (union constant can't either?)
@@ -227,8 +226,7 @@ Expression *Expression::make_random_param(CGContext &cg_context,
     VectorFilter filter(&Expression::paramTable_);
     filter.add(static_cast<unsigned int>(eTermType::eConstant)); // don't call functions with constant parameters
                            // because it is not interesting
-    if ((!CGOptions::return_structs() && type->eType == eTypeDesc::eStruct) ||
-        (!CGOptions::return_unions() && type->eType == eTypeDesc::eUnion)) {
+    if (!CGOptions::return_structs() && type->eType == eTypeDesc::eStruct) {
       filter.add(static_cast<unsigned int>(eTermType::eFunction));
     }
     if (type->is_const_struct_union()) {
