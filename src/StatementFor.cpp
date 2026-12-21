@@ -85,14 +85,6 @@ static void make_random_loop_control(int &init, int &limit, int &incr,
     incr_op = (limit >= init) ? eAssignOps::eAddAssign : eAssignOps::eSubAssign;
     if (incr == 0)
       incr = 1;
-
-    // A rare case that could cause wrap around: distance between init
-    // and limit is multiple of incr, and the incr goes to wrong direction.
-    // For example: init = 8, limit = 1, incr = -7. test_op is >=
-    if (CGOptions::fast_execution() && (limit - init) % incr == 0 &&
-        (test_op == eBinaryOps::eCmpGe || test_op == eBinaryOps::eCmpLe)) {
-      limit = (incr_op == eAssignOps::eAddAssign) ? limit + 1 : limit - 1;
-    }
   } else {
     // Do `++' or `--', pre- or post-.
     // make sure the limit can be reached without wrap-around

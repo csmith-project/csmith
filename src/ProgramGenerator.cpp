@@ -32,7 +32,6 @@
 #include "ProgramGenerator.h"
 
 #include "CGOptions.h"
-#include "ExtensionMgr.h"
 #include "Finalization.h"
 #include "Function.h"
 #include "OutputMgr.h"
@@ -81,7 +80,6 @@ ProgramGenerator::ProgramGenerator(int argc, char *argv[], unsigned long seed)
     : argc_(argc), argv_(argv), seed_(seed), output_mgr_(nullptr) {
   seed_random(seed_);
   output_mgr_ = OutputMgr::CreateInstance();
-  ExtensionMgr::CreateExtension();
 }
 
 ProgramGenerator::~ProgramGenerator() {

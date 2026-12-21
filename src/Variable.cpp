@@ -768,18 +768,6 @@ void OutputVariableList(const vector<Variable *> &vars, std::ostream &out,
   }
 }
 
-void OutputVariableDeclList(const vector<Variable *> &var, std::ostream &out,
-                            const std::string &prefix, int indent) {
-  // have to use iterator instead of map because we need indent as paramter
-  for (size_t i = 0; i < var.size(); i++) {
-    output_tab(out, indent);
-    out << prefix;
-    var[i]->OutputDecl(out);
-    out << ";";
-    outputln(out);
-  }
-}
-
 void Variable::hash(std::ostream &out) const {
   if (type->is_aggregate()) {
     FactMgr *fm = get_fact_mgr_for_func(GetFirstFunction());

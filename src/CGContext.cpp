@@ -219,8 +219,6 @@ bool CGContext::read_pointed(const ExpressionVariable *v,
   assert(indirect > 0);
   incr_counter(Bookkeeper::dereference_level_cnts, indirect);
 
-  bool allow_null_ptr = CGOptions::null_pointer_dereference_prob() > 0;
-  bool allow_dead_ptr = CGOptions::dead_pointer_dereference_prob() > 0;
   if (!read_indices(v->get_var(), facts)) {
     return false;
   }
@@ -230,10 +228,8 @@ bool CGContext::read_pointed(const ExpressionVariable *v,
   while (indirect-- > 0) {
     tmp = FactPointTo::merge_pointees_of_pointers(tmp, facts);
     // make sure there is no null/dead pointers
-    if (tmp.size() == 0 ||
-        (!allow_null_ptr && is_variable_in_set(tmp, FactPointTo::null_ptr)) ||
-        (!allow_dead_ptr &&
-         is_variable_in_set(tmp, FactPointTo::garbage_ptr))) {
+    if (tmp.size() == 0 || is_variable_in_set(tmp, FactPointTo::null_ptr) ||
+        is_variable_in_set(tmp, FactPointTo::garbage_ptr)) {
       *effect_accum = effect_accum_copy;
       return false;
     }
@@ -264,16 +260,12 @@ bool CGContext::write_pointed(const Lhs *v,
   vector<const Variable *> tmp;
   tmp.push_back(v->get_var()->get_collective());
 
-  bool allow_null_ptr = CGOptions::null_pointer_dereference_prob() > 0;
-  bool allow_dead_ptr = CGOptions::dead_pointer_dereference_prob() > 0;
   // recursively trace the pointer(s) to find real variables they point to
   while (indirect-- > 0) {
     tmp = FactPointTo::merge_pointees_of_pointers(tmp, facts);
     // make sure there is no null/dead pointers
-    if (tmp.size() == 0 ||
-        (!allow_null_ptr && is_variable_in_set(tmp, FactPointTo::null_ptr)) ||
-        (!allow_dead_ptr &&
-         is_variable_in_set(tmp, FactPointTo::garbage_ptr))) {
+    if (tmp.size() == 0 || is_variable_in_set(tmp, FactPointTo::null_ptr) ||
+        is_variable_in_set(tmp, FactPointTo::garbage_ptr)) {
       *effect_accum = effect_accum_copy;
       return false;
     }

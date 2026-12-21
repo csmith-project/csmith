@@ -32,7 +32,6 @@
 #include "Finalization.h"
 
 #include "Bookkeeper.h"
-#include "ExtensionMgr.h"
 #include "Function.h"
 #include "FunctionInvocationUser.h"
 #include "Probabilities.h"
@@ -48,5 +47,4 @@ void Finalization::doFinalization() {
   FunctionInvocationUser::doFinalization();
   Probabilities::DestroyInstance();
   StatementGoto::doFinalization();
-  ExtensionMgr::DestroyExtension();
 }

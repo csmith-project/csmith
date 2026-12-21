@@ -110,7 +110,7 @@ public:
                              const std::vector<const Fact *> &facts);
   static void aggregate_all_pointto_sets(void);
 
-  static int opportunistic_validate(const Variable *var, const Type *type,
+  static bool is_safe_to_deref(const Variable *var, const Type *type,
                                     const std::vector<const Fact *> &facts);
   static bool is_valid_ptr(const Variable *p,
                            const std::vector<const Fact *> &facts);

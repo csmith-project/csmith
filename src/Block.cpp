@@ -180,7 +180,7 @@ static void OutputStatementList(const vector<Statement *> &stms,
                                 std::ostream &out, FactMgr *fm, int indent) {
   for (size_t i = 0; i < stms.size(); i++) {
     const Statement *stm = stms[i];
-    stm->pre_output(out, fm, indent);
+    stm->pre_output(out, fm);
     stm->Output(out, fm, indent);
     stm->post_output(out, fm, indent);
   }
