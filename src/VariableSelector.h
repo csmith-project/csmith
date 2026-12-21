@@ -216,10 +216,3 @@ void HashGlobalVariables(std::ostream &);
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // VARIABLE_SELECTOR_H
-
-// Local VariableSelectors:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

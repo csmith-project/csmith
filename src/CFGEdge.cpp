@@ -41,10 +41,3 @@ CFGEdge::CFGEdge(const Statement *src, const Statement *dest, bool post_dest,
 CFGEdge::~CFGEdge(void) {}
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

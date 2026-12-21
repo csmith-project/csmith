@@ -105,10 +105,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // FUNCTION_INVOCATION_BINARY_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

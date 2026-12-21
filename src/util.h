@@ -54,10 +54,3 @@ bool log_analysis_fail(const std::string &msg);
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // UTIL_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

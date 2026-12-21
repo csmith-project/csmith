@@ -120,16 +120,10 @@ FunctionInvocationBinary::FunctionInvocationBinary(eBinaryOps op,
   add_operand(exp2);
 }
 
-/*
- *
- */
 FunctionInvocationBinary::~FunctionInvocationBinary(void) {
   // Nothing to do.
 }
 
-/*
- *
- */
 FunctionInvocation *FunctionInvocationBinary::clone() const {
   return new FunctionInvocationBinary(*this);
 }
@@ -155,17 +149,20 @@ bool FunctionInvocationBinary::equals(int num) const {
   assert(param_value.size() == 2);
   if (num == 0) {
     if (param_value[0]->equals(0) &&
-        (eFunc == eBinaryOps::eMul || eFunc == eBinaryOps::eDiv || eFunc == eBinaryOps::eMod || eFunc == eBinaryOps::eLShift ||
-         eFunc == eBinaryOps::eRShift || eFunc == eBinaryOps::eAnd || eFunc == eBinaryOps::eBitAnd)) {
+        (eFunc == eBinaryOps::eMul || eFunc == eBinaryOps::eDiv ||
+         eFunc == eBinaryOps::eMod || eFunc == eBinaryOps::eLShift ||
+         eFunc == eBinaryOps::eRShift || eFunc == eBinaryOps::eAnd ||
+         eFunc == eBinaryOps::eBitAnd)) {
       return true;
     }
     if (param_value[1]->equals(0) &&
-        (eFunc == eBinaryOps::eMul || eFunc == eBinaryOps::eAnd || eFunc == eBinaryOps::eBitAnd)) {
+        (eFunc == eBinaryOps::eMul || eFunc == eBinaryOps::eAnd ||
+         eFunc == eBinaryOps::eBitAnd)) {
       return true;
     }
     if (param_value[0] == param_value[1] &&
-        (eFunc == eBinaryOps::eSub || eFunc == eBinaryOps::eCmpGt || eFunc == eBinaryOps::eCmpLt ||
-         eFunc == eBinaryOps::eCmpNe)) {
+        (eFunc == eBinaryOps::eSub || eFunc == eBinaryOps::eCmpGt ||
+         eFunc == eBinaryOps::eCmpLt || eFunc == eBinaryOps::eCmpNe)) {
       return true;
     }
     if ((param_value[1]->equals(1) || param_value[1]->equals(-1)) &&
@@ -177,8 +174,9 @@ bool FunctionInvocationBinary::equals(int num) const {
 }
 
 bool FunctionInvocationBinary::is_0_or_1(void) const {
-  return eFunc == eBinaryOps::eCmpGt || eFunc == eBinaryOps::eCmpLt || eFunc == eBinaryOps::eCmpGe ||
-         eFunc == eBinaryOps::eCmpLe || eFunc == eBinaryOps::eCmpEq || eFunc == eBinaryOps::eCmpNe;
+  return eFunc == eBinaryOps::eCmpGt || eFunc == eBinaryOps::eCmpLt ||
+         eFunc == eBinaryOps::eCmpGe || eFunc == eBinaryOps::eCmpLe ||
+         eFunc == eBinaryOps::eCmpEq || eFunc == eBinaryOps::eCmpNe;
 }
 
 bool FunctionInvocationBinary::is_return_type_float() const {
@@ -242,9 +240,6 @@ const Type &FunctionInvocationBinary::get_type(void) const {
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 static void OutputStandardFuncName(eBinaryOps eFunc, std::ostream &out) {
   switch (eFunc) {
     // Math Ops
@@ -353,9 +348,6 @@ void FunctionInvocationBinary::output_ptr_cmp_cast(std::ostream &out) const {
     out << "(void*)";
 }
 
-/*
- *
- */
 void FunctionInvocationBinary::Output(std::ostream &out) const {
   bool need_cast = false;
   out << "(";
@@ -428,9 +420,6 @@ void FunctionInvocationBinary::Output(std::ostream &out) const {
   out << ")";
 }
 
-/*
- *
- */
 void FunctionInvocationBinary::indented_output(std::ostream &out,
                                                int indent) const {
   if (has_simple_params()) {
@@ -518,10 +507,3 @@ bool FunctionInvocationBinary::visit_facts(vector<const Fact *> &inputs,
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

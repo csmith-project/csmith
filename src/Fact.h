@@ -148,10 +148,3 @@ vector<Fact *> copy_facts(const FactVec &facts_in);
 void combine_facts(vector<Fact *> &facts1, const FactVec &facts2);
 
 #endif // FACT_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

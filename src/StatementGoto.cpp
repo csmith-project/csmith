@@ -50,9 +50,6 @@ using namespace std;
 std::map<const Statement *, string> StatementGoto::stm_labels;
 
 ///////////////////////////////////////////////////////////////////////////////
-/*
- *
- */
 StatementGoto *StatementGoto::make_random(CGContext &cg_context) {
   Block *curr_blk = cg_context.get_current_block();
   Function *func = cg_context.get_current_func();
@@ -205,13 +202,11 @@ StatementGoto *StatementGoto::make_random(CGContext &cg_context) {
   return nullptr;
 }
 
-/*
- *
- */
 StatementGoto::StatementGoto(Block *b, const Expression &test,
                              const Statement *dest,
                              const std::vector<const Variable *> &vars)
-    : Statement(eStatementType::eGoto, b), test(test), dest(dest), init_skipped_vars(vars) {
+    : Statement(eStatementType::eGoto, b), test(test), dest(dest),
+      init_skipped_vars(vars) {
   if (stm_labels.find(dest) != stm_labels.end()) {
     label = stm_labels[dest];
   } else {
@@ -220,14 +215,8 @@ StatementGoto::StatementGoto(Block *b, const Expression &test,
   }
 }
 
-/*
- *
- */
 StatementGoto::~StatementGoto(void) { delete &test; }
 
-/*
- *
- */
 void StatementGoto::Output(std::ostream &out, FactMgr * /*fm*/,
                            int indent) const {
   output_tab(out, indent);
@@ -360,10 +349,3 @@ bool StatementGoto::visit_facts(vector<const Fact *> &inputs,
 void StatementGoto::doFinalization(void) { stm_labels.clear(); }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

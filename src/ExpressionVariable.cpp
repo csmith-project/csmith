@@ -46,9 +46,6 @@
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 ExpressionVariable *ExpressionVariable::make_random(CGContext &cg_context,
                                                     const Type *type,
                                                     const CVQualifiers *qfer,
@@ -66,11 +63,11 @@ ExpressionVariable *ExpressionVariable::make_random(CGContext &cg_context,
   do {
     const Variable *var = 0;
     // try to use one of must_read_vars in CGContext
-    var = VariableSelector::select_must_use_var(Effect::Access::READ, cg_context, type,
-                                                qfer);
+    var = VariableSelector::select_must_use_var(Effect::Access::READ,
+                                                cg_context, type, qfer);
     if (var == nullptr) {
-      var = VariableSelector::select(Effect::Access::READ, cg_context, type, qfer,
-                                     dummy, eMatchType::eFlexible);
+      var = VariableSelector::select(Effect::Access::READ, cg_context, type,
+                                     qfer, dummy, eMatchType::eFlexible);
     }
     if (!var)
       continue;
@@ -98,8 +95,7 @@ ExpressionVariable *ExpressionVariable::make_random(CGContext &cg_context,
                                            indirection, fm->global_facts)) {
       continue;
     }
-    bool valid =
-        FactPointTo::is_safe_to_deref(var, type, fm->global_facts);
+    bool valid = FactPointTo::is_safe_to_deref(var, type, fm->global_facts);
     if (valid) {
       ExpressionVariable tmp(*var, type);
       if (tmp.visit_facts(fm->global_facts, cg_context)) {
@@ -127,21 +123,12 @@ ExpressionVariable *ExpressionVariable::make_random(CGContext &cg_context,
   return ev;
 }
 
-/*
- *
- */
 ExpressionVariable::ExpressionVariable(const Variable &v)
     : Expression(eTermType::eVariable), var(v), type(v.type) {}
 
-/*
- *
- */
 ExpressionVariable::ExpressionVariable(const Variable &v, const Type *t)
     : Expression(eTermType::eVariable), var(v), type(t) {}
 
-/*
- *
- */
 ExpressionVariable::ExpressionVariable(const ExpressionVariable &expr)
     : Expression(eTermType::eVariable), var(expr.var), type(expr.type) {
   // Nothing to do
@@ -151,38 +138,23 @@ Expression *ExpressionVariable::clone() const {
   return new ExpressionVariable(*this);
 }
 
-/*
- *
- */
 ExpressionVariable::~ExpressionVariable(void) {
   // Nothing to do.
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 const Type &ExpressionVariable::get_type(void) const { return *(type); }
 
-/*
- *
- */
 int ExpressionVariable::get_indirect_level(void) const {
   return var.type->get_indirect_level() - type->get_indirect_level();
 }
 
-/*
- *
- */
 CVQualifiers ExpressionVariable::get_qualifiers(void) const {
   int indirect = get_indirect_level();
   return var.qfer.indirect_qualifiers(indirect);
 }
 
-/*
- *
- */
 void ExpressionVariable::Output(std::ostream &out) const {
   output_cast(out);
   int indirect_level = get_indirect_level();
@@ -255,10 +227,3 @@ bool ExpressionVariable::visit_facts(vector<const Fact *> &inputs,
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

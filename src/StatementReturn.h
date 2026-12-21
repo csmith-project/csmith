@@ -42,9 +42,6 @@ class Variable;
 class Function;
 class FactMgr;
 
-/*
- *
- */
 class StatementReturn : public Statement {
 public:
   // Factory method.
@@ -64,7 +61,8 @@ public:
   virtual std::vector<const ExpressionVariable *>
   get_dereferenced_ptrs(void) const override;
 
-  virtual void get_blocks(std::vector<const Block *> & /* blks */) const override {}
+  virtual void
+  get_blocks(std::vector<const Block *> & /* blks */) const override {}
   virtual void get_exprs(std::vector<const Expression *> &exps) const override {
     exps.push_back(&var);
   }
@@ -84,10 +82,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // STATEMENT_RETURN_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

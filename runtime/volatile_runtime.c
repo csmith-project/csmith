@@ -36,9 +36,6 @@
 
 #include "volatile_runtime.h"
 
-/*
- *
- */
 #define DEFINE_VOLATILE_FUNCTIONS(type)				\
 	type											\
 	volatile_##type##_ptr_read(volatile type *p)	\
@@ -56,12 +53,3 @@ DEFINE_VOLATILE_FUNCTIONS(uint16_t)
 DEFINE_VOLATILE_FUNCTIONS(uint32_t)
 
 /*****************************************************************************/
-
-/*
- * Local Variables:
- * c-basic-offset: 4
- * tab-width: 4
- * End:
- */
-
-/* End of file. */

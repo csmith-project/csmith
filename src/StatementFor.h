@@ -42,9 +42,6 @@ class CGContext;
 class Expression;
 class FactMgr;
 
-/*
- *
- */
 class StatementFor : public Statement {
 public:
   // Factory method.
@@ -95,10 +92,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // STATEMENT_FOR_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

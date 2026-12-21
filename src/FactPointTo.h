@@ -111,7 +111,7 @@ public:
   static void aggregate_all_pointto_sets(void);
 
   static bool is_safe_to_deref(const Variable *var, const Type *type,
-                                    const std::vector<const Fact *> &facts);
+                               const std::vector<const Fact *> &facts);
   static bool is_valid_ptr(const Variable *p,
                            const std::vector<const Fact *> &facts);
   static bool is_dangling_ptr(const Variable *p,
@@ -151,10 +151,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // FactPointTo_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

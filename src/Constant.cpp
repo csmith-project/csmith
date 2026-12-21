@@ -57,21 +57,12 @@ static string GenerateRandomConstant(const Type *type);
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 Constant::Constant(const Type *t, const string &v)
     : Expression(eTermType::eConstant), type(t), value(v) {}
 
-/*
- *
- */
 Constant::Constant(const Constant &c)
     : Expression(eTermType::eConstant), type(c.type), value(c.value) {}
 
-/*
- *
- */
 Constant::~Constant(void) {
   // Nothing else to do.
 }
@@ -319,8 +310,9 @@ static string GenerateRandomConstant(const Type *type) {
         if (!CGOptions::longlong()) {
           oss << (unsigned int)num;
         } else {
-          oss << ((type->simple_type == eSimpleType::eULong) ? (unsigned long)num
-                                                : (unsigned long long)num);
+          oss << ((type->simple_type == eSimpleType::eULong)
+                      ? (unsigned long)num
+                      : (unsigned long long)num);
         }
         break;
       case eSimpleType::eFloat:
@@ -446,14 +438,8 @@ string Constant::get_field(size_t fid) const {
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 const Type &Constant::get_type(void) const { return *(type); }
 
-/*
- *
- */
 void Constant::Output(std::ostream &out) const {
   // enclose negative numbers in parenthesis to avoid syntax errors such as
   // "--8"
@@ -477,10 +463,3 @@ void Constant::Output(std::ostream &out) const {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

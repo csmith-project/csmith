@@ -66,7 +66,9 @@ public:
 
   // lattice functions
   virtual bool is_top(void) const override { return last_written_fid == TOP; }
-  virtual bool is_bottom(void) const override { return last_written_fid == BOTTOM; }
+  virtual bool is_bottom(void) const override {
+    return last_written_fid == BOTTOM;
+  }
   virtual void set_top(void) override { last_written_fid = TOP; }
   virtual void set_bottom(void) override { last_written_fid = BOTTOM; }
   virtual bool imply(const Fact &fact) const override;
@@ -87,7 +89,9 @@ public:
   virtual Fact *clone(void) const override;
 
   // output functions
-  virtual bool is_assertable(const Statement * /*s*/) const override { return false; }
+  virtual bool is_assertable(const Statement * /*s*/) const override {
+    return false;
+  }
   virtual void Output(std::ostream &out) const override;
   virtual void OutputAssertion(std::ostream & /*out*/,
                                const Statement * /*s*/) const override {}
@@ -109,10 +113,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // FactUnion_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

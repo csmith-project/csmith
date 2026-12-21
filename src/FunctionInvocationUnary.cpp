@@ -92,16 +92,10 @@ FunctionInvocationUnary::FunctionInvocationUnary(
   // Nothing to do
 }
 
-/*
- *
- */
 FunctionInvocationUnary::~FunctionInvocationUnary(void) {
   // Nothing to do.
 }
 
-/*
- *
- */
 FunctionInvocation *FunctionInvocationUnary::clone() const {
   return new FunctionInvocationUnary(*this);
 }
@@ -146,9 +140,6 @@ bool FunctionInvocationUnary::equals(int num) const {
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 static void OutputStandardFuncName(eUnaryOps eFunc, std::ostream &out) {
   switch (eFunc) {
     // Math Ops
@@ -171,9 +162,6 @@ static void OutputStandardFuncName(eUnaryOps eFunc, std::ostream &out) {
   }
 }
 
-/*
- *
- */
 void FunctionInvocationUnary::Output(std::ostream &out) const {
   bool need_cast = false;
   out << "(";
@@ -227,9 +215,6 @@ void FunctionInvocationUnary::Output(std::ostream &out) const {
   out << ")";
 }
 
-/*
- *
- */
 void FunctionInvocationUnary::indented_output(std::ostream &out,
                                               int indent) const {
   out << "(";
@@ -259,10 +244,3 @@ void FunctionInvocationUnary::indented_output(std::ostream &out,
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

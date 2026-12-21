@@ -46,9 +46,6 @@ using namespace std;
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 StatementBreak *StatementBreak::make_random(CGContext &cg_context) {
   // find the closest looping parent block: the one "continue"
   // would apply to
@@ -66,17 +63,11 @@ StatementBreak *StatementBreak::make_random(CGContext &cg_context) {
   return sc;
 }
 
-/*
- *
- */
 StatementBreak::StatementBreak(Block *parent, const Expression &test)
     : Statement(eStatementType::eBreak, parent), test(test) {
   // Nothing else to do.
 }
 
-/*
- *
- */
 StatementBreak::~StatementBreak(void) { delete &test; }
 
 /*
@@ -84,9 +75,6 @@ StatementBreak::~StatementBreak(void) { delete &test; }
  */
 bool StatementBreak::must_jump(void) const { return test.not_equals(0); }
 
-/*
- *
- */
 void StatementBreak::Output(std::ostream &out, FactMgr * /*fm*/,
                             int indent) const {
   output_tab(out, indent);
@@ -111,10 +99,3 @@ bool StatementBreak::visit_facts(vector<const Fact *> &inputs,
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

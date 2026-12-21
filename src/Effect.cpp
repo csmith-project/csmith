@@ -51,33 +51,21 @@ const Effect Effect::empty_effect;
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 Effect::Effect(void)
     : read_vars(0), write_vars(0), pure(true), side_effect_free(true) {
   // Nothing else to do.
 }
 
-/*
- *
- */
 Effect::Effect(const Effect &e)
     : read_vars(e.read_vars), write_vars(e.write_vars), pure(e.pure),
       side_effect_free(e.side_effect_free) {
   // Nothing else to do.
 }
 
-/*
- *
- */
 Effect::~Effect(void) {
   // Nothing else to do.
 }
 
-/*
- *
- */
 Effect &Effect::operator=(const Effect &e) {
   if (this == &e) {
     return *this;
@@ -91,9 +79,6 @@ Effect &Effect::operator=(const Effect &e) {
   return *this;
 }
 
-/*
- *
- */
 void Effect::read_var(const Variable *v) {
   if (!is_read(v)) {
     read_vars.push_back(v);
@@ -130,9 +115,6 @@ void Effect::write_var_set(const std::vector<const Variable *> &vars) {
   }
 }
 
-/*
- *
- */
 void Effect::add_effect(const Effect &e, bool include_lhs_effects) {
   if (this == &e) {
     return;
@@ -163,9 +145,6 @@ void Effect::add_effect(const Effect &e, bool include_lhs_effects) {
   side_effect_free &= e.side_effect_free;
 }
 
-/*
- *
- */
 void Effect::add_external_effect(const Effect &e) {
   if (this == &e) {
     return;
@@ -246,10 +225,6 @@ void Effect::add_external_effect(const Effect &e,
   side_effect_free &= e.side_effect_free;
 }
 
-/*
- *
- *
- */
 bool Effect::is_read(const Variable *v) const {
   if (std::find(read_vars.begin(), read_vars.end(), v) != read_vars.end()) {
     return true;
@@ -266,9 +241,6 @@ bool Effect::is_read(const Variable *v) const {
   return false;
 }
 
-/*
- *
- */
 bool Effect::is_written(const Variable *v) const {
   const vector<Variable *>::size_type len = write_vars.size();
 
@@ -351,9 +323,6 @@ bool Effect::is_written_partially(const Variable *v) const {
          sibling_union_field_is_written(v);
 }
 
-/*
- *
- */
 void Effect::clear(void) {
   read_vars.clear();
   write_vars.clear();
@@ -362,9 +331,6 @@ void Effect::clear(void) {
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 void Effect::Output(std::ostream &out) const {
   vector<Variable *>::size_type len;
 
@@ -403,10 +369,3 @@ bool Effect::union_field_is_read(void) const {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

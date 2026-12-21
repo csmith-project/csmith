@@ -65,7 +65,7 @@ using namespace std;
 
 static vector<Function *> FuncList; // List of all functions in the program
 static vector<FactMgr *> FMList;    // list of fact managers for each function
-static bool param_first = true; // Flag to track output of commas
+static bool param_first = true;     // Flag to track output of commas
 static int builtin_functions_cnt;
 
 /*
@@ -80,9 +80,6 @@ FactMgr *get_fact_mgr_for_func(const Function *func) {
   return 0;
 }
 
-/*
- *
- */
 FactMgr *get_fact_mgr(const CGContext *cg) {
   return get_fact_mgr_for_func(cg->get_current_func());
 }
@@ -134,23 +131,14 @@ bool Function::reach_max_functions_cnt() {
 
 const vector<Function *> &get_all_functions(void) { return FuncList; }
 
-/*
- *
- */
 // unsigned
 long FuncListSize(void) { return FuncList.size(); }
 
-/*
- *
- */
 Function *GetFirstFunction(void) {
   assert((builtin_functions_cnt >= 0) && "Invalid builtin_functions_cnt!");
   return FuncList[builtin_functions_cnt];
 }
 
-/*
- *
- */
 static string RandomFunctionName(void) { return gensym("func_"); }
 
 /*-------------------------------------------------------------
@@ -226,9 +214,6 @@ Function *Function::choose_func(const vector<Function *> &funcs,
   return f;
 }
 
-/*
- *
- */
 static unsigned int ParamListProbability() {
   return rnd_upto(CGOptions::max_params());
 }
@@ -253,9 +238,6 @@ static void GenerateParameterListFromString(Function &currFunc,
   }
 }
 
-/*
- *
- */
 static void GenerateParameterList(Function &curFunc) {
   const unsigned int max = ParamListProbability();
 
@@ -270,9 +252,6 @@ static void GenerateParameterList(Function &curFunc) {
   }
 }
 
-/*
- *
- */
 Function::Function(const string &name, const Type *return_type)
     : name(name), return_type(return_type), body(0), fact_changed(false),
       union_field_read(false), is_inlined(false), is_builtin(false),
@@ -299,9 +278,10 @@ Function *Function::make_random_signature(const CGContext &cg_context,
   // so use 0
   string rvname = f->name + "_" + "rv";
   CVQualifiers ret_qfer =
-      qfer == 0 ? CVQualifiers::random_qualifiers(type, Effect::Access::READ,
-                                                  cg_context, true)
-                : qfer->random_qualifiers(true, Effect::Access::READ, cg_context);
+      qfer == 0
+          ? CVQualifiers::random_qualifiers(type, Effect::Access::READ,
+                                            cg_context, true)
+          : qfer->random_qualifiers(true, Effect::Access::READ, cg_context);
   f->rv = Variable::CreateVariable(rvname, type, nullptr, &ret_qfer);
   GenerateParameterList(*f);
   FMList.push_back(new FactMgr(f));
@@ -310,9 +290,6 @@ Function *Function::make_random_signature(const CGContext &cg_context,
   return f;
 }
 
-/*
- *
- */
 Function *Function::make_first(void) {
   const Type *ty = RandomReturnType();
 
@@ -342,9 +319,6 @@ Function *Function::make_first(void) {
   return f;
 }
 
-/*
- *
- */
 static int OutputFormalParam(Variable *var, std::ostream *pOut) {
   std::ostream &out = *pOut;
   if (!param_first)
@@ -360,9 +334,6 @@ static int OutputFormalParam(Variable *var, std::ostream *pOut) {
   return 0;
 }
 
-/*
- *
- */
 void Function::OutputFormalParamList(std::ostream &out) {
   if (param.size() == 0) {
     assert(Type::void_type);
@@ -375,9 +346,6 @@ void Function::OutputFormalParamList(std::ostream &out) {
   }
 }
 
-/*
- *
- */
 void Function::OutputHeader(std::ostream &out) {
   if (!CGOptions::return_structs() && return_type)
     assert(return_type->eType != eTypeDesc::eStruct);
@@ -393,9 +361,6 @@ void Function::OutputHeader(std::ostream &out) {
   out << ")";
 }
 
-/*
- *
- */
 void Function::OutputForwardDecl(std::ostream &out) {
   if (is_builtin)
     return;
@@ -404,9 +369,6 @@ void Function::OutputForwardDecl(std::ostream &out) {
   outputln(out);
 }
 
-/*
- *
- */
 void Function::Output(std::ostream &out) {
   if (is_builtin)
     return;
@@ -429,12 +391,10 @@ void Function::Output(std::ostream &out) {
 }
 
 bool Function::need_return_stmt() {
-  return (return_type->eType != eTypeDesc::eSimple || return_type->simple_type != eSimpleType::eVoid);
+  return (return_type->eType != eTypeDesc::eSimple ||
+          return_type->simple_type != eSimpleType::eVoid);
 }
 
-/*
- *
- */
 void Function::GenerateBody(const CGContext &prev_context) {
   if (build_state != BuildState::Unbuilt) {
     cerr << "warning: ignoring attempt to regenerate func" << endl;
@@ -585,9 +545,6 @@ void Function::compute_summary(void) {
   union_field_read = body->read_union_field();
 }
 
-/*
- *
- */
 void GenerateFunctions(void) {
   FactMgr::add_interested_facts(CGOptions::interested_facts());
   if (CGOptions::builtins())
@@ -616,9 +573,6 @@ void OutputForwardDeclarations(std::ostream &out) {
   }
 }
 
-/*
- *
- */
 void OutputFunctions(std::ostream &out) {
   outputln(out);
   outputln(out);
@@ -657,10 +611,3 @@ Function::~Function() {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

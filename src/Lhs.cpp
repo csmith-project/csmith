@@ -50,9 +50,6 @@ using namespace std;
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 Lhs *Lhs::make_random(CGContext &cg_context, const Type *t,
                       const CVQualifiers *qfer, bool compound_assign,
                       bool no_signed_overflow) {
@@ -67,13 +64,13 @@ Lhs *Lhs::make_random(CGContext &cg_context, const Type *t,
   do {
     const Variable *var = 0;
     // try to use one of the "must_use" variables
-    var = VariableSelector::select_must_use_var(Effect::Access::WRITE, cg_context, t,
-                                                qfer);
+    var = VariableSelector::select_must_use_var(Effect::Access::WRITE,
+                                                cg_context, t, qfer);
     if (var == nullptr) {
       bool flag = rnd_flipcoin(SelectDerefPointerProb());
       if (flag) {
-        var = VariableSelector::select_deref_pointer(Effect::Access::WRITE, cg_context,
-                                                     t, qfer, dummy);
+        var = VariableSelector::select_deref_pointer(
+            Effect::Access::WRITE, cg_context, t, qfer, dummy);
         if (var) {
           [[maybe_unused]] int deref_level =
               var->type->get_indirect_level() - t->get_indirect_level();
@@ -86,16 +83,15 @@ Lhs *Lhs::make_random(CGContext &cg_context, const Type *t,
       if (!(new_qfer.wildcard)) {
         new_qfer.restrict(Effect::Access::WRITE, cg_context);
       }
-      var = VariableSelector::select(Effect::Access::WRITE, cg_context, t, &new_qfer,
-                                     dummy, eMatchType::eDerefExact);
+      var = VariableSelector::select(Effect::Access::WRITE, cg_context, t,
+                                     &new_qfer, dummy, eMatchType::eDerefExact);
       [[maybe_unused]] int deref_level =
           var->type->get_indirect_level() - t->get_indirect_level();
       assert(!var->qfer.is_const_after_deref(deref_level));
     }
     assert(var);
-    bool valid =
-        FactPointTo::is_safe_to_deref(var, t, fm->global_facts) &&
-        !cg_context.get_effect_stm().is_written(var);
+    bool valid = FactPointTo::is_safe_to_deref(var, t, fm->global_facts) &&
+                 !cg_context.get_effect_stm().is_written(var);
     // we don't want signed integer for some operations, such as ++/-- which has
     // potential of overflowing it's possible for unsigned bitfield to overflow:
     // consider a 31-bit unsigned field that is promoted to 32-bit signed int
@@ -136,11 +132,9 @@ Lhs *Lhs::make_random(CGContext &cg_context, const Type *t,
   return 0;
 }
 
-/*
- *
- */
 Lhs::Lhs(const Variable &v)
-    : Expression(eTermType::eLhs), var(v), type(v.type), for_compound_assign(false) {}
+    : Expression(eTermType::eLhs), var(v), type(v.type),
+      for_compound_assign(false) {}
 
 /*
  * copy constructor
@@ -149,15 +143,10 @@ Lhs::Lhs(const Lhs &lhs)
     : Expression(eTermType::eLhs), var(lhs.var), type(lhs.type),
       for_compound_assign(lhs.for_compound_assign) {}
 
-/*
- *
- */
 Lhs::Lhs(const Variable &v, const Type *t, bool compound_assign)
-    : Expression(eTermType::eLhs), var(v), type(t), for_compound_assign(compound_assign) {}
+    : Expression(eTermType::eLhs), var(v), type(t),
+      for_compound_assign(compound_assign) {}
 
-/*
- *
- */
 Lhs::~Lhs(void) {
   // Nothing to do.
 }
@@ -166,25 +155,16 @@ Lhs::~Lhs(void) {
 
 Expression *Lhs::clone() const { return new Lhs(*this); }
 
-/*
- *
- */
 const Type &Lhs::get_type(void) const { return *(type); }
 
 const Type &Lhs::get_c_type(void) const {
   return get_indirect_level() == 0 ? *var.type : *type;
 }
 
-/*
- *
- */
 int Lhs::get_indirect_level(void) const {
   return var.type->get_indirect_level() - type->get_indirect_level();
 }
 
-/*
- *
- */
 CVQualifiers Lhs::get_qualifiers(void) const {
   int indirect = get_indirect_level();
   CVQualifiers qfer = var.qfer.indirect_qualifiers(indirect);
@@ -192,9 +172,6 @@ CVQualifiers Lhs::get_qualifiers(void) const {
   return qfer;
 }
 
-/*
- *
- */
 void Lhs::Output(std::ostream &out) const {
   ExpressionVariable ev(var, type);
   ev.Output(out);
@@ -302,7 +279,8 @@ bool Lhs::visit_facts(vector<const Fact *> &inputs,
     vector<const Expression *> subs;
     cg_context.curr_rhs->get_eval_to_subexps(subs);
     for (size_t i = 0; i < subs.size(); i++) {
-      if (subs[i]->term_type == eTermType::eVariable || subs[i]->term_type == eTermType::eLhs) {
+      if (subs[i]->term_type == eTermType::eVariable ||
+          subs[i]->term_type == eTermType::eLhs) {
         if (have_overlapping_fields(subs[i], this, inputs)) {
           return log_analysis_fail(v->name +
                                    " with Lhs. reason lhs and rhs overlap");
@@ -340,10 +318,3 @@ bool Lhs::visit_facts(vector<const Fact *> &inputs,
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

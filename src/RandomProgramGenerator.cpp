@@ -399,7 +399,9 @@ static void print_advanced_help() {
   cout << "original developers:" << endl << endl;
 
   cout << "  --max-nested-struct-level <num>: limit maximum nested level of "
-          "structs to <num> (default 3)." << endl << endl;
+          "structs to <num> (default 3)."
+       << endl
+       << endl;
 
   // target platforms
   cout << "  --ccomp: generate compcert-compatible code" << endl << endl;
@@ -1495,10 +1497,3 @@ int main(int argc, char **argv) {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

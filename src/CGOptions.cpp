@@ -47,9 +47,6 @@ vector<int> CGOptions::safe_math_wrapper_ids_;
 map<string, bool> CGOptions::enabled_builtin_kinds_;
 int CGOptions::int_size_ = 0;
 
-/*
- *
- */
 #define DEFINE_GETTER_SETTER(type, init, f)                                    \
   type CGOptions::f##_ = (init);                                               \
   type CGOptions::f(void) { return f##_; }                                     \
@@ -58,9 +55,6 @@ int CGOptions::int_size_ = 0;
     return p;                                                                  \
   }
 
-/*
- *
- */
 #define DEFINE_GETTER_SETTER_BOOL(f) DEFINE_GETTER_SETTER(bool, false, f)
 
 #define DEFINE_GETTER_SETTER_INT(f) DEFINE_GETTER_SETTER(int, 0, f)
@@ -419,10 +413,3 @@ bool CGOptions::enabled_builtin(const string &ks) {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

@@ -44,9 +44,6 @@ using namespace std;
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 StatementExpr *StatementExpr::make_random(CGContext &cg_context) {
   FunctionInvocation *invoke;
   // make copies
@@ -63,22 +60,13 @@ StatementExpr *StatementExpr::make_random(CGContext &cg_context) {
   return new StatementExpr(cg_context.get_current_block(), *invoke);
 }
 
-/*
- *
- */
 StatementExpr::StatementExpr(Block *b, const FunctionInvocation &e)
     : Statement(eStatementType::eInvoke, b), expr(e) {
   // Nothing else to do.
 }
 
-/*
- *
- */
 StatementExpr::~StatementExpr(void) {}
 
-/*
- *
- */
 void StatementExpr::Output(std::ostream &out, FactMgr * /*fm*/,
                            int indent) const {
   output_tab(out, indent);
@@ -122,10 +110,3 @@ bool StatementExpr::has_uncertain_call_recursive(void) const {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

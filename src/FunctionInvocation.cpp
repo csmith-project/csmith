@@ -131,9 +131,6 @@ FunctionInvocation *FunctionInvocation::make_random(Function *target,
   return fi;
 }
 
-/*
- *
- */
 FunctionInvocation *FunctionInvocation::make_random_unary(CGContext &cg_context,
                                                           const Type *type) {
   assert(type);
@@ -156,9 +153,6 @@ FunctionInvocation *FunctionInvocation::make_random_unary(CGContext &cg_context,
   return fi;
 }
 
-/*
- *
- */
 FunctionInvocation *
 FunctionInvocation::make_random_binary(CGContext &cg_context,
                                        const Type *type) {
@@ -168,13 +162,12 @@ FunctionInvocation::make_random_binary(CGContext &cg_context,
 
   eBinaryOps op;
   do {
-    op = static_cast<eBinaryOps>(
-        rnd_upto(static_cast<unsigned int>(MAX_BINARY_OP),
-                 BINARY_OPS_PROB_FILTER()));
+    op = static_cast<eBinaryOps>(rnd_upto(
+        static_cast<unsigned int>(MAX_BINARY_OP), BINARY_OPS_PROB_FILTER()));
   } while (type->is_float() && !BinaryOpWorksForFloat(op));
   assert(type);
-  SafeOpFlags *flags =
-      SafeOpFlags::make_random_binary(type, nullptr, nullptr, SafeOpKind::sOpBinary, op);
+  SafeOpFlags *flags = SafeOpFlags::make_random_binary(
+      type, nullptr, nullptr, SafeOpKind::sOpBinary, op);
   assert(flags);
   FunctionInvocationBinary *fi =
       FunctionInvocationBinary::CreateFunctionInvocationBinary(cg_context, op,
@@ -227,8 +220,9 @@ FunctionInvocation::make_random_binary(CGContext &cg_context,
     } else {
       rhs = Expression::make_random(rhs_cg_context, rhs_type);
       // avoid divide by zero or possible zero (reached by pointer comparison)
-      if ((op == eBinaryOps::eMod || op == eBinaryOps::eDiv) && (rhs->equals(0) || rhs->is_0_or_1()) &&
-          !lhs_type->is_float() && !rhs_type->is_float()) {
+      if ((op == eBinaryOps::eMod || op == eBinaryOps::eDiv) &&
+          (rhs->equals(0) || rhs->is_0_or_1()) && !lhs_type->is_float() &&
+          !rhs_type->is_float()) {
         VectorFilter f;
         f.add(static_cast<unsigned int>(eBinaryOps::eMod))
             .add(static_cast<unsigned int>(eBinaryOps::eDiv))
@@ -259,14 +253,11 @@ FunctionInvocation::make_random_binary(CGContext &cg_context,
   return fi;
 }
 
-/*
- *
- */
 FunctionInvocation *
 FunctionInvocation::make_random_binary_ptr_comparison(CGContext &cg_context) {
   eBinaryOps op = rnd_flipcoin(50) ? eBinaryOps::eCmpEq : eBinaryOps::eCmpNe;
-  SafeOpFlags *flags = SafeOpFlags::make_random_binary(get_int_type(), nullptr,
-                                                       nullptr, SafeOpKind::sOpBinary, op);
+  SafeOpFlags *flags = SafeOpFlags::make_random_binary(
+      get_int_type(), nullptr, nullptr, SafeOpKind::sOpBinary, op);
 
   FunctionInvocation *fi =
       FunctionInvocationBinary::CreateFunctionInvocationBinary(cg_context, op,
@@ -326,9 +317,6 @@ FunctionInvocation::make_random_binary_ptr_comparison(CGContext &cg_context) {
   return fi;
 }
 
-/*
- *
- */
 void FunctionInvocation::add_operand(const Expression *e) {
   param_value.push_back(e);
 }
@@ -454,7 +442,8 @@ FunctionInvocation *FunctionInvocation::make_binary(CGContext &cg_context,
                                                     Expression *lhs,
                                                     Expression *rhs) {
   SafeOpFlags *flags = SafeOpFlags::make_random_binary(
-      nullptr, &(lhs->get_type()), &(rhs->get_type()), SafeOpKind::sOpBinary, op);
+      nullptr, &(lhs->get_type()), &(rhs->get_type()), SafeOpKind::sOpBinary,
+      op);
   FunctionInvocation *fi =
       FunctionInvocationBinary::CreateFunctionInvocationBinary(cg_context, op,
                                                                flags);
@@ -464,9 +453,6 @@ FunctionInvocation *FunctionInvocation::make_binary(CGContext &cg_context,
   return fi;
 }
 
-/*
- *
- */
 ///////////////////////////////////////////////////////////////////////////////
 
 FunctionInvocation::FunctionInvocation(eInvocationType e,
@@ -487,9 +473,6 @@ FunctionInvocation::FunctionInvocation(const FunctionInvocation &fi)
   op_flags = fi.op_flags ? fi.op_flags->clone() : 0;
 }
 
-/*
- *
- */
 FunctionInvocation::~FunctionInvocation(void) {
   for (auto i = param_value.begin(); i != param_value.end(); ++i) {
     delete (*i);
@@ -543,10 +526,3 @@ bool FunctionInvocation::UnaryOpWorksForFloat(eUnaryOps op) {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

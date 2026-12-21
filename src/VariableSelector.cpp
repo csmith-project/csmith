@@ -400,8 +400,7 @@ Variable *VariableSelector::choose_var(
   // check availability of volatiles
   has_eligible_volatile_var(*candidate_vars, type, qfer, access, cg_context);
 
-  for (auto i = candidate_vars->begin();
-       i != candidate_vars->end(); ++i) {
+  for (auto i = candidate_vars->begin(); i != candidate_vars->end(); ++i) {
     // skip any type mismatched var
     if (no_bitfield && (*i)->isBitfield_)
       continue;
@@ -625,8 +624,8 @@ Block *VariableSelector::expand_block_for_goto(Block *b,
     bool expanded = false;
     for (size_t i = 0; i < fm->cfg_edges.size(); i++) {
       const CFGEdge *edge = fm->cfg_edges[i];
-      if (edge->src->eType == eStatementType::eGoto && b->contains_stmt(edge->dest) &&
-          !b->contains_stmt(edge->src)) {
+      if (edge->src->eType == eStatementType::eGoto &&
+          b->contains_stmt(edge->dest) && !b->contains_stmt(edge->src)) {
         while (b && !b->contains_stmt(edge->src)) {
           b = b->parent;
         }
@@ -700,16 +699,16 @@ Expression *VariableSelector::make_init_value(Effect::Access access,
         qfer.random_loose_qualifiers(no_volatile, access, cg_context);
     qfer_deref.remove_qualifiers(1);
     qfer_deref.accept_stricter = false;
-    bool use_local =
-        (!CGOptions::global_variables() ||
-         (b != 0 && type->eType == eTypeDesc::ePointer && !qfer_deref.is_volatile()));
+    bool use_local = (!CGOptions::global_variables() ||
+                      (b != 0 && type->eType == eTypeDesc::ePointer &&
+                       !qfer_deref.is_volatile()));
     const Type *tt = use_local ? Type::random_type_from_type(type, true, true)
                                : Type::random_type_from_type(type, false, true);
     // create a local if it's not a volatile, and it's a pointer, and block is
     // specified
     if (CGOptions::addr_taken_of_locals() && use_local) {
-      var =
-          GenerateNewParentLocal(*b, Effect::Access::READ, cg_context, tt, &qfer_deref);
+      var = GenerateNewParentLocal(*b, Effect::Access::READ, cg_context, tt,
+                                   &qfer_deref);
       Bookkeeper::record_volatile_access(
           var, var->type->get_indirect_level() - tt->get_indirect_level(),
           false);
@@ -718,7 +717,8 @@ Expression *VariableSelector::make_init_value(Effect::Access access,
         var = GenerateNewNonArrayGlobal(Effect::Access::READ, cg_context, tt,
                                         &qfer_deref);
       } else {
-        var = GenerateNewGlobal(Effect::Access::READ, cg_context, tt, &qfer_deref);
+        var = GenerateNewGlobal(Effect::Access::READ, cg_context, tt,
+                                &qfer_deref);
       }
     }
     Bookkeeper::record_address_taken(var);
@@ -820,7 +820,8 @@ Variable *VariableSelector::SelectParentLocal(
     return GenerateNewParentLocal(*block, access, cg_context, t, qfer);
   }
 
-  if (type && type->eType == eTypeDesc::eSimple && (type->simple_type != eSimpleType::eVoid)) {
+  if (type && type->eType == eTypeDesc::eSimple &&
+      (type->simple_type != eSimpleType::eVoid)) {
     t = get_int_type();
   } else {
     t = Type::random_type_from_type(type, true, false);
@@ -835,9 +836,9 @@ Variable *VariableSelector::SelectParentLocal(
 }
 
 // --------------------------------------------------------------
-static eVariableScope
-VariableSelectionProbability(eVariableScope upper = eVariableScope::MAX_VAR_SCOPE,
-                             Filter *filter = nullptr) {
+static eVariableScope VariableSelectionProbability(
+    eVariableScope upper = eVariableScope::MAX_VAR_SCOPE,
+    Filter *filter = nullptr) {
   // Should probably modify choice based on current list of params, parent
   // params, parent locals, # of globals, etc.
   //
@@ -1204,8 +1205,8 @@ ArrayVariable *VariableSelector::itemize_array(CGContext &cg_context,
     }
     if (offset) {
       const FunctionInvocation *fi = new FunctionInvocationBinary(
-          eBinaryOps::eAdd, ev, new Constant(get_int_type(), StringUtils::int2str(offset)),
-          0);
+          eBinaryOps::eAdd, ev,
+          new Constant(get_int_type(), StringUtils::int2str(offset)), 0);
       ev = new ExpressionFuncall(*fi);
     }
     indices.push_back(ev);
@@ -1225,7 +1226,7 @@ VariableSelector::select_must_use_var(Effect::Access access,
                           ? cg_context.rw_directive->must_read_vars
                           : cg_context.rw_directive->must_write_vars;
   eMatchType mt = (access == Effect::Access::READ) ? eMatchType::eFlexible
-                                           : eMatchType::eDerefExact;
+                                                   : eMatchType::eDerefExact;
   for (size_t i = 0; i < vars.size(); i++) {
     const Variable *v = vars[i];
     if (v->is_visible(cg_context.get_current_block())) {
@@ -1262,9 +1263,6 @@ Variable *VariableSelector::make_dummy_static_variable(const string &name) {
   return var;
 }
 
-/*
- *
- */
 void VariableSelector::doFinalization(void) {
   for (size_t i = 0; i < AllVars.size(); i++) {
     delete AllVars[i];
@@ -1290,10 +1288,3 @@ void HashGlobalVariables(std::ostream &out) {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

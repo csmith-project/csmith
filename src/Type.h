@@ -50,9 +50,6 @@
 #include "StdLibAliases.h"
 inline constexpr unsigned int SIZE_UNKNOWN = 0xFFFFu;
 
-/*
- *
- */
 enum class eTypeDesc {
   eSimple,
   ePointer,
@@ -62,9 +59,6 @@ enum class eTypeDesc {
 inline constexpr unsigned int MAX_TYPE_DESC =
     static_cast<unsigned int>(eTypeDesc::eStruct) + 1;
 
-/*
- *
- */
 enum class eSimpleType {
   eVoid,
   eChar,
@@ -96,9 +90,6 @@ enum class eMatchType {
   eFlexible,
 };
 
-/*
- *
- */
 class Type {
 public:
   // Pseudo-factory method.  This is `choose_random()' rather than
@@ -241,8 +232,8 @@ public:
   eTypeDesc eType;
   const Type *ptr_type;
   eSimpleType simple_type;
-  vector<const Type *> fields;     // for struct/union types
-  unsigned int sid;                // sequence id, for struct/union types
+  vector<const Type *> fields; // for struct/union types
+  unsigned int sid;            // sequence id, for struct/union types
 
   bool used;    // whether any variable declared with this type
   bool printed; // whether this struct/union has been printed in the random
@@ -281,10 +272,3 @@ void OutputStructUnion(Type *type, std::ostream &out);
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // TYPE_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

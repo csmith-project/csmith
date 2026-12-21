@@ -152,10 +152,3 @@ int calc_total(const std::vector<int> &counters);
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // BOOKKEEPER_H
-
-// Local Bookkeepers:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

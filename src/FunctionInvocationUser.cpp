@@ -116,9 +116,6 @@ FunctionInvocationUser::FunctionInvocationUser(
     const FunctionInvocationUser &fiu)
     : FunctionInvocation(fiu), func(fiu.func), isBackLink(fiu.isBackLink) {}
 
-/*
- *
- */
 FunctionInvocationUser::~FunctionInvocationUser(void) {
   // Nothing to do.  This object does not own `*func'.
 }
@@ -334,18 +331,12 @@ void FunctionInvocationUser::doFinalization(void) {
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 const Type &FunctionInvocationUser::get_type(void) const {
   return *(func->return_type);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 static void OutputActualParamExpression(const Expression *expr,
                                         const Variable *param,
                                         std::ostream *pOut) {
@@ -357,9 +348,6 @@ static void OutputActualParamExpression(const Expression *expr,
   expr->output_converted_to(*param->type, out);
 }
 
-/*
- *
- */
 static void OutputExpressionVector(const vector<const Expression *> &var,
                                    const vector<Variable *> &params,
                                    std::ostream &out) {
@@ -371,18 +359,12 @@ static void OutputExpressionVector(const vector<const Expression *> &var,
   needcomma.pop_back();
 }
 
-/*
- *
- */
 void FunctionInvocationUser::Output(std::ostream &out) const {
   out << func->name << "(";
   OutputExpressionVector(param_value, func->param, out);
   out << ")";
 }
 
-/*
- *
- */
 void FunctionInvocationUser::indented_output(std::ostream &out,
                                              int indent) const {
   if (has_simple_params()) {
@@ -403,10 +385,3 @@ void FunctionInvocationUser::indented_output(std::ostream &out,
   output_close_encloser(")", out, indent);
 }
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

@@ -82,9 +82,6 @@ inline constexpr eStatementType MAX_STATEMENT_TYPE =
     static_cast<eStatementType>(
         static_cast<unsigned int>(eStatementType::eArrayOp) + 1);
 
-/*
- *
- */
 class Statement {
 public:
   // Factory method.
@@ -203,10 +200,3 @@ int find_stm_in_set(const vector<const Statement *> &set, const Statement *s);
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // STATEMENT_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

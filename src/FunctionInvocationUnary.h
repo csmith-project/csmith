@@ -60,7 +60,9 @@ public:
 
   virtual bool equals(int num) const override;
 
-  virtual bool is_0_or_1(void) const override { return eFunc == eUnaryOps::eNot; }
+  virtual bool is_0_or_1(void) const override {
+    return eFunc == eUnaryOps::eNot;
+  }
 
 private:
   eUnaryOps eFunc;
@@ -83,10 +85,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // FUNCTION_INVOCATION_UNARY_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.
