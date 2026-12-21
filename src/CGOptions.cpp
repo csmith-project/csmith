@@ -219,7 +219,7 @@ void CGOptions::set_default_settings(void) {
   pointers(true);
   arrays(true);
   strict_const_arrays(false);
-  pedantic_pointers(false);
+  pedantic_pointers(true);
   jumps(true);
   return_structs(true);
   arg_structs(true);

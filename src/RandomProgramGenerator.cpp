@@ -479,9 +479,10 @@ static void print_advanced_help() {
        << endl
        << endl;
 
-  cout << "  --pedantic-pointers: add casts so that pointers to incompatible "
-          "types are never compared, assigned, passed, or returned without a "
-          "cast, as required by the C standard. (disabled by default)"
+  cout << "  --pedantic-pointers | --no-pedantic-pointers: enable | disable "
+          "adding casts so that pointers to incompatible types are never "
+          "compared, assigned, passed, or returned without a cast, as required "
+          "by the C standard. (enabled by default)"
        << endl
        << endl;
 
@@ -942,6 +943,11 @@ int main(int argc, char **argv) {
 
     if (strcmp(argv[i], "--pedantic-pointers") == 0) {
       CGOptions::pedantic_pointers(true);
+      continue;
+    }
+
+    if (strcmp(argv[i], "--no-pedantic-pointers") == 0) {
+      CGOptions::pedantic_pointers(false);
       continue;
     }
 

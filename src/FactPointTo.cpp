@@ -566,6 +566,11 @@ void output_var(const Variable *var, std::ostream &out) {
  *
  */
 void FactPointTo::Output(std::ostream &out) const {
+  // C11 6.5.8p2 and 6.5.9p2 require the compared pointers to have compatible
+  // types, but the pointee may differ from the pointer's type (e.g., in
+  // signedness). With --pedantic-pointers, compare both sides as void*;
+  // the relational range checks need the cast on both operands.
+  const char *cast = CGOptions::pedantic_pointers() ? "(void*)" : "";
   for (size_t i = 0; i < point_to_vars.size(); i++) {
     if (i > 0) {
       out << " || ";
@@ -573,13 +578,13 @@ void FactPointTo::Output(std::ostream &out) const {
     const Variable *pointee = point_to_vars[i];
     if (pointee->isArray || pointee->is_array_field()) {
       // const ArrayVariable* av = (const ArrayVariable*)pointee;
-      out << "(";
+      out << "(" << cast;
       output_var(var, out);
-      out << " >= &";
+      out << " >= " << cast << "&";
       pointee->OutputLowerBound(out);
-      out << " && ";
+      out << " && " << cast;
       output_var(var, out);
-      out << " <= &";
+      out << " <= " << cast << "&";
       pointee->OutputUpperBound(out);
       out << ")";
       continue;
@@ -593,7 +598,7 @@ void FactPointTo::Output(std::ostream &out) const {
     } else if (pointee == null_ptr) {
       out << "0";
     } else {
-      out << "&";
+      out << cast << "&";
       pointee->Output(out);
     }
   }
