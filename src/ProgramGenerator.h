@@ -1,6 +1,6 @@
 // -*- mode: C++ -*-
 //
-// Copyright (c) 2008, 2009, 2010, 2011 The University of Utah
+// Copyright (c) 2007, 2008, 2009, 2010, 2011 The University of Utah
 // All rights reserved.
 //
 // This file is part of `csmith', a random generator of C programs.
@@ -27,53 +27,33 @@
 // ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 // POSSIBILITY OF SUCH DAMAGE.
 
-#ifndef ABS_EXTENSION_H
-#define ABS_EXTENSION_H
+#ifndef PROGRAM_GENERATOR_H
+#define PROGRAM_GENERATOR_H
 
-#include <ostream>
-#include <vector>
+class OutputMgr;
 
-class Function;
-class FunctionInvocation;
-class ExtensionValue;
-
-class AbsExtension {
-  friend class ExtensionMgr;
-
+class ProgramGenerator {
 public:
-  AbsExtension();
+  // Return nullptr if the probability configuration file is invalid.
+  static ProgramGenerator *CreateInstance(int argc, char *argv[],
+                                          unsigned long seed);
 
-  virtual ~AbsExtension() = 0;
+  ~ProgramGenerator();
 
-  virtual void GenerateValues() = 0;
+  void goGenerator();
 
-  virtual void OutputInit(std::ostream &out) = 0;
+private:
+  ProgramGenerator(int argc, char *argv[], unsigned long seed);
+  ProgramGenerator(const ProgramGenerator &) = delete;
+  ProgramGenerator &operator=(const ProgramGenerator &) = delete;
 
-  virtual void OutputFirstFunInvocation(std::ostream &out,
-                                        FunctionInvocation *invoke);
+  int argc_;
 
-  virtual void OutputHeader(std::ostream &out) = 0;
+  char **argv_;
 
-  virtual void OutputTail(std::ostream &out) = 0;
+  unsigned long seed_;
 
-  virtual std::vector<ExtensionValue *> &get_values() = 0;
-
-  void Initialize(unsigned int num, std::vector<ExtensionValue *> &values);
-
-  void GenerateFirstParameterList(Function &curfunc,
-                                  std::vector<ExtensionValue *> &values);
-
-  FunctionInvocation *MakeFuncInvocation(Function *func,
-                                         std::vector<ExtensionValue *> &values);
-
-protected:
-  static const char *tab_;
-
-  static const char *base_name_;
-
-  void default_output_definitions(std::ostream &out,
-                                  std::vector<ExtensionValue *> &values,
-                                  bool init_flag);
+  OutputMgr *output_mgr_;
 };
 
-#endif // ABS_EXTENSION_H
+#endif // PROGRAM_GENERATOR_H

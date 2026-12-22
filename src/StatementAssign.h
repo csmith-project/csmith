@@ -68,13 +68,9 @@ enum class eAssignOps {
   ePostIncr,
   ePostDecr
 };
-inline constexpr eAssignOps MAX_ASSIGN_OP =
-    static_cast<eAssignOps>(static_cast<unsigned int>(eAssignOps::ePostDecr) +
-                            1);
+inline constexpr eAssignOps MAX_ASSIGN_OP = static_cast<eAssignOps>(
+    static_cast<unsigned int>(eAssignOps::ePostDecr) + 1);
 
-/*
- *
- */
 class StatementAssign : public Statement {
 public:
   // Factory method.
@@ -105,11 +101,10 @@ public:
 
   bool is_simple_assign(void) const { return op == eAssignOps::eSimpleAssign; }
 
-  const Lhs *get_lhs(void) const { return &lhs; };
-  const Expression *get_rhs(void) const { return rhs; };
-  const Expression *get_expr(void) const { return &expr; };
+  const Lhs *get_lhs(void) const { return &lhs; }
+  const Expression *get_rhs(void) const { return rhs; }
+  const Expression *get_expr(void) const { return &expr; }
 
-  static eAssignOps number_to_op(unsigned int value);
   // StatementAssign canonize();
 
   static eBinaryOps compound_to_binary_ops(eAssignOps op);
@@ -118,7 +113,8 @@ public:
 
   virtual ~StatementAssign(void) override;
 
-  virtual void get_blocks(std::vector<const Block *> & /* blks */) const override {};
+  virtual void
+  get_blocks(std::vector<const Block *> & /* blks */) const override {}
   virtual void get_exprs(std::vector<const Expression *> &exps) const override {
     exps.push_back(&expr);
     exps.push_back(&lhs);
@@ -156,7 +152,7 @@ private:
 
   static DistributionTable assignOpsTable_;
 
-  StatementAssign(const StatementAssign &sa); // unimplemented
+  StatementAssign(const StatementAssign &sa) = delete;
 
   StatementAssign &operator=(const StatementAssign &se) = delete;
 };
@@ -164,10 +160,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // STATEMENT_ASSIGN_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

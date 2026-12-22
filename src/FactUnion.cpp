@@ -61,15 +61,6 @@ FactUnion::FactUnion(const Variable *v, int fid)
   // nothing else to do
 }
 
-const Type *FactUnion::get_last_written_type(void) const {
-  assert(var->type && var->type->eType == eTypeDesc::eUnion);
-  if (is_top() || is_bottom())
-    return nullptr;
-  assert(last_written_fid >= 0 &&
-         last_written_fid < (int)(var->field_vars.size()));
-  return var->field_vars[last_written_fid]->type;
-}
-
 std::vector<const Fact *>
 FactUnion::rhs_to_lhs_transfer(const std::vector<const Fact *> &facts,
                                const vector<const Variable *> &lvars,
@@ -275,10 +266,3 @@ void FactUnion::Output(std::ostream &out) const {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

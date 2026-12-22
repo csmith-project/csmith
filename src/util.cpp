@@ -33,11 +33,8 @@
 
 #include "util.h"
 
-#include "AbsProgramGenerator.h"
 #include "CGOptions.h"
-#include "OutputMgr.h"
 #include <algorithm>
-#include <cassert>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -48,22 +45,9 @@ using namespace std;
 
 static int gensym_count = 0;
 
-/*
- *
- */
 string gensym(const char *basename) {
   ostringstream ss; //(basename, ios_base::ate); somehow this yields weird
-                    //result on windows
-  ss << basename;
-  ss << ++gensym_count;
-  return ss.str();
-}
-
-/*
- *
- */
-string gensym(const string &basename) {
-  ostringstream ss; //(basename, ios_base::ate);
+                    // result on windows
   ss << basename;
   ss << ++gensym_count;
   return ss.str();
@@ -74,30 +58,6 @@ static std::string errlog;
 bool log_analysis_fail(const std::string &msg) {
   errlog += "Analysis failed at " + msg + "\n";
   return false;
-}
-
-/*
- * permute an integer array
- * return: all possible permutations of input integer array
- */
-vector<intvec> permute(intvec in) {
-  /* basic cases */
-  std::vector<intvec> out;
-  if (in.size() == 0) {
-    return out;
-  }
-
-  out.push_back(in);
-  if (in.size() == 1) {
-    return out;
-  }
-
-  // generate all permutations from 'in'
-  while (std::next_permutation(in.begin(), in.end())) {
-    out.push_back(in);
-  }
-
-  return out;
 }
 
 /*
@@ -133,13 +93,7 @@ int expand_within_ranges(const vector<unsigned int> &in, vector<intvec> &out) {
   return out.size();
 }
 
-void really_outputln(std::ostream &out) { OutputMgr::really_outputln(out); }
-
-void outputln(std::ostream &out) {
-  OutputMgr *output = AbsProgramGenerator::GetOutputMgr();
-  assert(output);
-  output->outputln(out);
-}
+void outputln(std::ostream &out) { out << std::endl; }
 
 void output_print_str(std::ostream &out, const std::string &str,
                       const std::string &str_value, int indent) {
@@ -172,21 +126,15 @@ void output_close_encloser(const char *symbol, std::ostream &out, int &indent,
 }
 
 void output_comment_line(std::ostream &out, const std::string &comment) {
-  OutputMgr *output = AbsProgramGenerator::GetOutputMgr();
-  assert(output);
-  output->output_comment_line(out, comment);
+  if (!CGOptions::quiet() && !CGOptions::concise()) {
+    out << "/* " << comment << " */";
+  }
+  outputln(out);
 }
 
 void output_tab(std::ostream &out, int indent) {
-  OutputMgr *output = AbsProgramGenerator::GetOutputMgr();
-  assert(output);
-  output->output_tab(out, indent);
+  while (indent--) {
+    out << "    ";
+  }
 }
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

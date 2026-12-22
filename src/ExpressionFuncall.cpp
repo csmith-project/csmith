@@ -49,9 +49,6 @@
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 static bool ExpressionFunctionProbability(const CGContext & /*cg_context*/) {
   if (Function::reach_max_functions_cnt() && !CGOptions::builtins()) {
     return true;
@@ -59,16 +56,14 @@ static bool ExpressionFunctionProbability(const CGContext & /*cg_context*/) {
   return rnd_flipcoin(80);
 }
 
-/*
- *
- */
 Expression *ExpressionFuncall::make_random(CGContext &cg_context,
                                            const Type *type,
                                            const CVQualifiers *qfer) {
   Expression *e = 0;
   bool std_func = ExpressionFunctionProbability(cg_context);
   // unary/binary "functions" produce scalar types only
-  if (type && (type->eType != eTypeDesc::eSimple || type->simple_type == eSimpleType::eVoid))
+  if (type && (type->eType != eTypeDesc::eSimple ||
+               type->simple_type == eSimpleType::eVoid))
     std_func = false;
 
   Effect effect_accum = cg_context.get_accum_effect();
@@ -92,30 +87,18 @@ Expression *ExpressionFuncall::make_random(CGContext &cg_context,
   return e;
 }
 
-/*
- *
- */
 Expression *ExpressionFuncall::clone() const {
   const FunctionInvocation *fi = (this->invoke).clone();
   return new ExpressionFuncall(*fi);
 }
 
-/*
- *
- */
 ExpressionFuncall::ExpressionFuncall(const FunctionInvocation &fi)
     : Expression(eTermType::eFunction), invoke(fi) {}
 
-/*
- *
- */
 ExpressionFuncall::~ExpressionFuncall(void) { delete &invoke; }
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 const Type &ExpressionFuncall::get_type(void) const {
   return invoke.get_type();
 }
@@ -169,7 +152,6 @@ void ExpressionFuncall::get_referenced_ptrs(
     const FunctionInvocationUser *fiu =
         dynamic_cast<const FunctionInvocationUser *>(&invoke);
     assert(fiu);
-    // cout << "follow " << fiu->get_func()->name << endl;
     add_variables_to_set(ptrs, fiu->get_func()->get_referenced_ptrs());
   }
 }
@@ -197,9 +179,6 @@ bool ExpressionFuncall::use_var(const Variable *v) const {
   return false;
 }
 
-/*
- *
- */
 void ExpressionFuncall::Output(std::ostream &out) const {
   output_cast(out);
   invoke.Output(out);
@@ -210,10 +189,3 @@ void ExpressionFuncall::indented_output(std::ostream &out, int indent) const {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

@@ -38,9 +38,6 @@
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
 #include "Variable.h"
 
 #include <cassert>
@@ -205,23 +202,6 @@ void combine_variable_sets(const vector<const Variable *> &set1,
   }
 }
 
-/* replace all the field vars with their parent vars */
-void remove_field_vars(vector<const Variable *> &set) {
-  size_t len = set.size();
-  for (size_t i = 0; i < len; i++) {
-    const Variable *v = set[i];
-    if (v->is_field_var()) {
-      while (v->field_var_of) {
-        v = v->field_var_of;
-      }
-      set.erase(set.begin() + i);
-      add_variable_to_set(set, v);
-      i--;
-      len = set.size();
-    }
-  }
-}
-
 const Variable *Variable::get_container_union(void) const {
   if (type == nullptr)
     return nullptr;
@@ -255,12 +235,6 @@ bool Variable::match(const Variable *v) const {
     return (this == v) || has_field_var(v);
   }
   return this == v;
-}
-
-int Variable::get_seq_num(void) const {
-  size_t index = name.find('_');
-  assert(index != string::npos);
-  return StringUtils::str2int(name.substr(index + 1));
 }
 
 /*
@@ -311,14 +285,6 @@ bool Variable::is_packed_aggregate_field_var() const {
   return field_var_of->is_packed_aggregate_field_var();
 }
 
-const Variable *Variable::get_top_container(void) const {
-  const Variable *v = this;
-  for (; v && v->field_var_of; v = v->field_var_of) {
-    /* Empty */
-  }
-  return v;
-}
-
 int Variable::get_field_id(void) const {
   if (field_var_of) {
     for (size_t i = 0; i < field_var_of->field_vars.size(); i++) {
@@ -356,34 +322,21 @@ void Variable::create_field_vars(const Type *type) {
     quals.set_const(is_const_var || quals.is_const());
     quals.set_volatile(is_vol_var || quals.is_volatile());
     bool isBitfield = type->is_bitfield(i);
-    Variable *var = Variable::CreateVariable(
-        ss.str(), type->fields[i], quals.get_consts(), quals.get_volatiles(),
-        false, false, false, isBitfield, this);
+    Variable *var =
+        Variable::CreateVariable(ss.str(), type->fields[i], quals.get_consts(),
+                                 quals.get_volatiles(), isBitfield, this);
     assert(var->qfer.sanity_check(var->type));
     field_vars.push_back(var);
   }
 }
 
 Variable *Variable::CreateVariable(const std::string &name, const Type *type,
-                                   bool isConst, bool isVolatile, bool isAuto,
-                                   bool isStatic, bool isRegister,
-                                   bool isBitfield,
-                                   const Variable *isFieldVarOf) {
-  vector<bool> isConsts, isVolatiles;
-  isConsts.push_back(isConst);
-  isVolatiles.push_back(isVolatile);
-  return CreateVariable(name, type, isConsts, isVolatiles, isAuto, isStatic,
-                        isRegister, isBitfield, isFieldVarOf);
-}
-
-Variable *Variable::CreateVariable(const std::string &name, const Type *type,
                                    const vector<bool> &isConsts,
-                                   const vector<bool> &isVolatiles, bool isAuto,
-                                   bool isStatic, bool isRegister,
+                                   const vector<bool> &isVolatiles,
                                    bool isBitfield,
                                    const Variable *isFieldVarOf) {
-  Variable *var = new Variable(name, type, isConsts, isVolatiles, isAuto,
-                               isStatic, isRegister, isBitfield, isFieldVarOf);
+  Variable *var =
+      new Variable(name, type, isConsts, isVolatiles, isBitfield, isFieldVarOf);
   assert(type);
   if (type->eType == eTypeDesc::eSimple)
     assert(type->simple_type != eSimpleType::eVoid);
@@ -391,7 +344,8 @@ Variable *Variable::CreateVariable(const std::string &name, const Type *type,
   const Variable *top = isFieldVarOf;
   while (top->field_var_of)
     top = top->field_var_of;
-  var->init = (top->type->eType == eTypeDesc::eUnion) ? 0 : Constant::make_random(type);
+  var->init =
+      (top->type->eType == eTypeDesc::eUnion) ? 0 : Constant::make_random(type);
 
   if (type->is_aggregate()) {
     var->create_field_vars(type);
@@ -417,45 +371,33 @@ Variable *Variable::CreateVariable(const std::string &name, const Type *type,
   return var;
 }
 
-/*
- *
- */
 Variable::Variable(const std::string &name, const Type *type,
                    const vector<bool> &isConsts,
-                   const vector<bool> &isVolatiles, bool isAuto, bool isStatic,
-                   bool isRegister, bool isBitfield,
+                   const vector<bool> &isVolatiles, bool isBitfield,
                    const Variable *isFieldVarOf)
-    : name(name), type(type), init(0), isAuto(isAuto), isStatic(isStatic),
-      isRegister(isRegister), isBitfield_(isBitfield), isAddrTaken(false),
-      isAccessOnce(false), field_var_of(isFieldVarOf), isArray(false),
-      qfer(isConsts, isVolatiles) {
+    : name(name), type(type), init(0), isBitfield_(isBitfield),
+      isAddrTaken(false), isAccessOnce(false), field_var_of(isFieldVarOf),
+      isArray(false), qfer(isConsts, isVolatiles) {
   // nothing else to do
 }
 
-/*
- *
- */
 Variable::Variable(const std::string &name, const Type *type,
                    const Expression *init, const CVQualifiers *qfer)
-    : name(name), type(type), init(init), isAuto(false), isStatic(false),
-      isRegister(false), isBitfield_(false), isAddrTaken(false),
-      isAccessOnce(false), field_var_of(0), isArray(false), qfer(*qfer) {
+    : name(name), type(type), init(init), isBitfield_(false),
+      isAddrTaken(false), isAccessOnce(false), field_var_of(0), isArray(false),
+      qfer(*qfer) {
   // nothing else to do
 }
 
 Variable::Variable(const std::string &name, const Type *type,
                    const Expression *init, const CVQualifiers *qfer,
                    const Variable *isFieldVarOf, bool isArray)
-    : name(name), type(type), init(init), isAuto(false), isStatic(false),
-      isRegister(false), isBitfield_(false), isAddrTaken(false),
-      isAccessOnce(false), field_var_of(isFieldVarOf), isArray(isArray),
-      qfer(*qfer) {
+    : name(name), type(type), init(init), isBitfield_(false),
+      isAddrTaken(false), isAccessOnce(false), field_var_of(isFieldVarOf),
+      isArray(isArray), qfer(*qfer) {
   // nothing else to do
 }
 
-/*
- *
- */
 Variable::~Variable(void) {
   // delete field vars explicitly because they are not stored in AllVars anymore
   for (auto i = field_vars.begin(); i != field_vars.end(); ++i)
@@ -658,30 +600,16 @@ void Variable::OutputDecl(std::ostream &out) const {
   out << get_actual_name();
 }
 
-std::string Variable::get_actual_name() const {
-  return name;
-}
+std::string Variable::get_actual_name() const { return name; }
 
 // --------------------------------------------------------------
 void Variable::Output(std::ostream &out) const {
-  if (is_volatile() && CGOptions::wrap_volatiles()) {
-    out << "VOL_RVAL(" << get_actual_name() << ", ";
-    type->Output(out);
-    out << ")";
-  } else if (CGOptions::access_once() && isAccessOnce && !isAddrTaken) {
+  if (CGOptions::access_once() && isAccessOnce && !isAddrTaken) {
     assert(CGOptions::access_once() && "access_once is disabled!");
     out << "ACCESS_ONCE(" << get_actual_name() << ")";
   } else {
     out << get_actual_name();
   }
-}
-
-// --------------------------------------------------------------
-// This function is a bit of hack, because ---
-//   &VOL_RVAL(g_4)
-// is invalid when VOL_RVAL expands into a function call.
-void Variable::OutputAddrOf(std::ostream &out) const {
-  out << "&" << get_actual_name();
 }
 
 // --------------------------------------------------------------
@@ -821,13 +749,6 @@ void OutputArrayInitializers(const vector<Variable *> &vars, std::ostream &out,
   }
 }
 
-void OutputVolatileAddress(const vector<Variable *> &vars, std::ostream &out,
-                           int indent, const string &fp_string) {
-  for (std::vector<std::string> seen_names; const Variable *var : vars) {
-    var->output_volatile_address(out, indent, fp_string, seen_names);
-  }
-}
-
 // --------------------------------------------------------------
 void OutputVariableList(const vector<Variable *> &vars, std::ostream &out,
                         int indent) {
@@ -837,18 +758,6 @@ void OutputVariableList(const vector<Variable *> &vars, std::ostream &out,
   }
   if (!vars.empty() && !vars[0]->is_global()) {
     OutputArrayInitializers(vars, out, indent);
-  }
-}
-
-void OutputVariableDeclList(const vector<Variable *> &var, std::ostream &out,
-                            const std::string &prefix, int indent) {
-  // have to use iterator instead of map because we need indent as paramter
-  for (size_t i = 0; i < var.size(); i++) {
-    output_tab(out, indent);
-    out << prefix;
-    var[i]->OutputDecl(out);
-    out << ";";
-    outputln(out);
   }
 }
 
@@ -899,7 +808,6 @@ std::string Variable::to_string(void) const {
     vector<intvec> all_indices;
     const ArrayVariable *av = static_cast<const ArrayVariable *>(this);
     expand_within_ranges(av->get_sizes(), all_indices);
-    // ret = "(";
     for (size_t i = 0; i < all_indices.size(); i++) {
       intvec &indices = all_indices[i];
       ArrayVariable *member = av->itemize(indices);
@@ -907,19 +815,16 @@ std::string Variable::to_string(void) const {
         ret += ", ";
       ret += member->to_string();
     }
-    // ret += ")";
     return ret;
   }
   switch (type->eType) {
   case eTypeDesc::eUnion:
   case eTypeDesc::eStruct:
-    // ret = "(";
     for (size_t i = 0; i < field_vars.size(); i++) {
       if (i > 0)
         ret += ", ";
       ret += field_vars[i]->to_string();
     }
-    // ret += ")";
     break;
   default:
     ostringstream oss;
@@ -928,166 +833,6 @@ std::string Variable::to_string(void) const {
     break;
   }
   return ret;
-}
-
-int Variable::output_volatile_fprintf(ostream &out, int indent,
-                                      const string &name,
-                                      const string &sizeof_string,
-                                      const string &fp_string) const {
-  std::string sz_symbol;
-  std::string mach = CGOptions::vol_tests_mach();
-  std::string pointer_str;
-
-  if (is_pointer())
-    pointer_str = "pointer";
-  else
-    pointer_str = "non-pointer";
-
-  if (!mach.compare("x86")) {
-    sz_symbol = "d";
-  } else if (!mach.compare("x86_64")) {
-    sz_symbol = "ld";
-  } else {
-    assert("invalid mach!" && 0);
-  }
-
-  std::string str = "fprintf(" + fp_string + ", \"" + name + "; %p; %" +
-                    sz_symbol + "; " + pointer_str + "\\n\", ";
-  str += name;
-  str += ", ";
-
-  str += sizeof_string;
-  str += ");";
-  output_tab(out, indent);
-  out << str;
-  outputln(out);
-
-  return 0;
-}
-
-bool Variable::is_seen_name(vector<std::string> &seen_names,
-                            const std::string &name) const {
-  for (auto i = seen_names.begin(); i != seen_names.end();
-       ++i) {
-    std::string n = (*i);
-    n += "[";
-    if (!name.compare(0, n.length(), n)) {
-      return true;
-    }
-  }
-  return false;
-}
-
-bool Variable::is_valid_volatile(void) const {
-  if (is_inside_union_field()) {
-    const Variable *uv = get_container_union();
-    assert(uv && "nullptr union var!");
-    return uv->is_valid_volatile();
-  }
-
-  assert(init && "nullptr init expression!");
-  if (!is_const() || init->not_equals(0) || (type->eType != eTypeDesc::ePointer))
-    return true;
-
-  return false;
-}
-
-int Variable::output_volatile_address(ostream &out, int indent,
-                                      const string &fp_string,
-                                      vector<std::string> &seen_names) const {
-  //    	bool is_vol = qfer.is_volatile_after_deref(0);
-  std::string sizeof_string;
-  type->get_type_sizeof_string(sizeof_string);
-
-  if (is_virtual()) {
-    assert(!is_field_var());
-    const ArrayVariable *av = static_cast<const ArrayVariable *>(this);
-
-#if 0
-		if (is_vol && av->is_global()) {
-			std::string name = av->get_actual_name();
-			seen_names.push_back(name);
-			ostringstream ss;
-			ss << av->get_size() << " * " << sizeof_string;
-
-			output_volatile_fprintf(out, indent, name, ss.str(), fp_string);
-		}
-		else {
-#endif
-    vector<intvec> all_indices;
-    expand_within_ranges(av->get_sizes(), all_indices);
-    for (size_t i = 0; i < all_indices.size(); i++) {
-      ArrayVariable *member = av->itemize(all_indices[i]);
-      member->output_volatile_address(out, indent, fp_string, seen_names);
-    }
-    //		}
-  } else if ((type->eType == eTypeDesc::eSimple || type->eType == eTypeDesc::ePointer) &&
-             is_volatile() && is_global()) {
-    // handle a special case where clang put two vars at the same addr
-    // int32_t * const  volatile g_201 = 0;
-    // int * const g_369 = 0;
-    if (!is_valid_volatile())
-      return 0;
-    std::string name = to_string();
-#if 0
-		if (is_seen_name(seen_names, name)) {
-			return 0;
-		}
-		else {
-#endif
-    name = "&" + name;
-    output_volatile_fprintf(out, indent, name, sizeof_string, fp_string);
-    //		}
-  } else if (type->is_aggregate()) {
-#if 0
-		if (is_vol && is_global()) {
-			std::string name = "&" + get_actual_name();
-			output_volatile_fprintf(out, indent, name, sizeof_string, fp_string);
-		}
-		else {
-#endif
-    for (size_t i = 0; i < field_vars.size(); i++) {
-      // bit fields can not be taken address
-      if (!field_vars[i]->isBitfield_) {
-        field_vars[i]->output_volatile_address(out, indent, fp_string,
-                                               seen_names);
-      }
-    }
-    //		}
-  }
-  return 0;
-}
-
-int Variable::output_addressable_name(ostream &out, int indent) const {
-  if (is_virtual()) {
-    assert(!is_field_var());
-    const ArrayVariable *av = static_cast<const ArrayVariable *>(this);
-    vector<intvec> all_indices;
-    expand_within_ranges(av->get_sizes(), all_indices);
-    for (size_t i = 0; i < all_indices.size(); i++) {
-      ArrayVariable *member = av->itemize(all_indices[i]);
-      member->output_addressable_name(out, indent);
-    }
-  } else if (type->eType == eTypeDesc::eSimple || type->eType == eTypeDesc::ePointer) {
-    string str = "<0x%0x = &";
-    str += to_string();
-    str += ">\\n";
-    string str_value = "&";
-    str_value += to_string();
-    output_print_str(out, str, str_value, indent);
-    outputln(out);
-  } else if (type->eType == eTypeDesc::eStruct || type->eType == eTypeDesc::eUnion) {
-    for (size_t i = 0; i < field_vars.size(); i++) {
-      // bit fields can not be taken address
-      if (!field_vars[i]->isBitfield_) {
-        field_vars[i]->output_addressable_name(out, indent);
-        // Unions fields all start from the same location
-        if (type->eType == eTypeDesc::eUnion)
-          break;
-      }
-    }
-  }
-  return 0;
 }
 
 int Variable::output_value_dump(ostream &out, const string &prefix,
@@ -1153,10 +898,3 @@ bool Variable::is_packed_after_bitfield(void) const {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

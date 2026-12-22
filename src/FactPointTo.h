@@ -56,25 +56,23 @@ public:
                                          const vector<const Variable *> &set);
   static vector<const Fact *> make_facts(const vector<const Variable *> &vars,
                                          const Variable *point_to);
-  static void doFinalization();
 
   explicit FactPointTo(const Variable *v);
   virtual ~FactPointTo(void) override;
 
-  virtual const Variable *get_var(void) const override { return var; };
+  virtual const Variable *get_var(void) const override { return var; }
   virtual bool is_related(const Fact &fact) const override {
     return fact.eCat == eFactCategory::ePointTo &&
            var == static_cast<const FactPointTo &>(fact).var;
   }
   const vector<const Variable *> &get_point_to_vars(void) const {
     return point_to_vars;
-  };
+  }
 
   bool is_null(void) const;
   bool is_tbd_only(void) const;
   bool is_dead(void) const;
   bool has_invisible(const Statement *stm) const;
-  int size() const;
   std::vector<const Fact *>
   rhs_to_lhs_transfer(const std::vector<const Fact *> &facts,
                       const vector<const Variable *> &lvars,
@@ -86,8 +84,6 @@ public:
 
   const FactPointTo *mark_dead_var(const Variable *v) const;
   const FactPointTo *mark_func_end(const Statement *stm) const;
-  const FactPointTo *
-  update_with_modified_index(const Variable *index_var) const;
 
   // lattice functions
   virtual bool is_top(void) const override { return point_to_vars.empty(); }
@@ -95,7 +91,7 @@ public:
     return false;
   } // there is no bottom, we just grow the points-to set
   virtual void set_top(void) override { point_to_vars.clear(); }
-  virtual void set_bottom(void) override {};
+  virtual void set_bottom(void) override {}
 
   virtual int join(const Fact &fact) override;
   virtual int join_visits(const Fact &fact) override;
@@ -112,15 +108,11 @@ public:
   static std::vector<const Variable *>
   merge_pointees_of_pointers(const std::vector<const Variable *> &ptrs,
                              const std::vector<const Fact *> &facts);
-  static void update_facts_with_modified_index(std::vector<const Fact *> &facts,
-                                               const Variable *var);
   static void aggregate_all_pointto_sets(void);
 
-  static int opportunistic_validate(const Variable *var, const Type *type,
-                                    const std::vector<const Fact *> &facts);
+  static bool is_safe_to_deref(const Variable *var, const Type *type,
+                               const std::vector<const Fact *> &facts);
   static bool is_valid_ptr(const Variable *p,
-                           const std::vector<const Fact *> &facts);
-  static bool is_valid_ptr(const char *name,
                            const std::vector<const Fact *> &facts);
   static bool is_dangling_ptr(const Variable *p,
                               const std::vector<const Fact *> &facts);
@@ -133,8 +125,6 @@ public:
   static int find_union_pointees(const vector<const Fact *> &facts,
                                  const Expression *e,
                                  vector<const Variable *> &unions);
-
-  static std::string point_to_str(const Variable *v);
 
   static const Variable *null_ptr;
   static const Variable *garbage_ptr;
@@ -154,18 +144,10 @@ private:
                                  vector<const Variable *> &ptrs,
                                  vector<vector<const Variable *>> &aliases);
 
-  // unimplement
-  FactPointTo(const FactPointTo &f);
-  FactPointTo &operator=(const FactPointTo &ev);
+  FactPointTo(const FactPointTo &f) = delete;
+  FactPointTo &operator=(const FactPointTo &ev) = delete;
 };
 
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // FactPointTo_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

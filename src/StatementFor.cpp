@@ -71,7 +71,9 @@ static void make_random_loop_control(int &init, int &limit, int &incr,
   init = rnd_flipcoin(50) ? 0 : (rnd_upto(60) - 30);
   limit = iv_signed ? (rnd_upto(60) - 30) : (rnd_upto(60) + 1);
 
-  eBinaryOps t_ops[] = {eBinaryOps::eCmpLt, eBinaryOps::eCmpLe, eBinaryOps::eCmpGt, eBinaryOps::eCmpGe, eBinaryOps::eCmpEq, eBinaryOps::eCmpNe};
+  eBinaryOps t_ops[] = {eBinaryOps::eCmpLt, eBinaryOps::eCmpLe,
+                        eBinaryOps::eCmpGt, eBinaryOps::eCmpGe,
+                        eBinaryOps::eCmpEq, eBinaryOps::eCmpNe};
   test_op = t_ops[rnd_upto(sizeof(t_ops) / sizeof(*t_ops))];
 
   if (rnd_flipcoin(50)) {
@@ -85,29 +87,26 @@ static void make_random_loop_control(int &init, int &limit, int &incr,
     incr_op = (limit >= init) ? eAssignOps::eAddAssign : eAssignOps::eSubAssign;
     if (incr == 0)
       incr = 1;
-
-    // A rare case that could cause wrap around: distance between init
-    // and limit is multiple of incr, and the incr goes to wrong direction.
-    // For example: init = 8, limit = 1, incr = -7. test_op is >=
-    if (CGOptions::fast_execution() && (limit - init) % incr == 0 &&
-        (test_op == eBinaryOps::eCmpGe || test_op == eBinaryOps::eCmpLe)) {
-      limit = (incr_op == eAssignOps::eAddAssign) ? limit + 1 : limit - 1;
-    }
   } else {
     // Do `++' or `--', pre- or post-.
     // make sure the limit can be reached without wrap-around
-    if ((limit < init) || ((limit == init) && (test_op == eBinaryOps::eCmpGe))) {
+    if ((limit < init) ||
+        ((limit == init) && (test_op == eBinaryOps::eCmpGe))) {
       incr_op = rnd_flipcoin(50) ? eAssignOps::ePreDecr : eAssignOps::ePostDecr;
     } else {
       incr_op = rnd_flipcoin(50) ? eAssignOps::ePreIncr : eAssignOps::ePostIncr;
     }
-    if (((incr_op == eAssignOps::ePreIncr) && !CGOptions::pre_incr_operator()) ||
-        ((incr_op == eAssignOps::ePostIncr) && !CGOptions::post_incr_operator())) {
+    if (((incr_op == eAssignOps::ePreIncr) &&
+         !CGOptions::pre_incr_operator()) ||
+        ((incr_op == eAssignOps::ePostIncr) &&
+         !CGOptions::post_incr_operator())) {
 
       incr_op = eAssignOps::eAddAssign;
     }
-    if (((incr_op == eAssignOps::ePreDecr) && !CGOptions::pre_decr_operator()) ||
-        ((incr_op == eAssignOps::ePostDecr) && !CGOptions::post_decr_operator())) {
+    if (((incr_op == eAssignOps::ePreDecr) &&
+         !CGOptions::pre_decr_operator()) ||
+        ((incr_op == eAssignOps::ePostDecr) &&
+         !CGOptions::post_decr_operator())) {
 
       incr_op = eAssignOps::eSubAssign;
     }
@@ -125,11 +124,13 @@ static unsigned int make_random_array_control(unsigned int bound, int &init,
                                               bool is_signed) {
   // choose either increment or decrement
   int oob_flipcoin = rnd_flipcoin(CGOptions::array_oob_prob());
-  test_op = is_signed ? (rnd_flipcoin(50) ? eBinaryOps::eCmpLe : eBinaryOps::eCmpGe) : eBinaryOps::eCmpLe;
+  test_op = is_signed
+                ? (rnd_flipcoin(50) ? eBinaryOps::eCmpLe : eBinaryOps::eCmpGe)
+                : eBinaryOps::eCmpLe;
   if (test_op == eBinaryOps::eCmpLe) {
-    init = oob_flipcoin            ? -1000
+    init = oob_flipcoin       ? -1000
            : rnd_flipcoin(50) ? 0
-                                   : rnd_upto_or_zero(bound / 2);
+                              : rnd_upto_or_zero(bound / 2);
     // increment, start near index 0
     limit = bound;
     incr_op = eAssignOps::eAddAssign;
@@ -140,9 +141,9 @@ static unsigned int make_random_array_control(unsigned int bound, int &init,
   } else {
     // decrement, start near last index
     init = rnd_flipcoin(50) ? (bound) : (bound - rnd_upto_or_zero(bound / 2));
-    limit = oob_flipcoin            ? -1000
+    limit = oob_flipcoin       ? -1000
             : rnd_flipcoin(50) ? 0
-                                    : rnd_upto_or_zero(bound / 2);
+                               : rnd_upto_or_zero(bound / 2);
     incr_op = eAssignOps::eSubAssign;
     incr = rnd_flipcoin(50) ? 1 : rnd_upto_or_zero(bound / 4);
     if (incr == 0)
@@ -228,7 +229,8 @@ const Variable *StatementFor::make_iteration(CGContext &cg_context,
 
   init = new StatementAssign(cg_context.get_current_block(), *lhs, *c_init,
                              eAssignOps::eSimpleAssign, flags1);
-  [[maybe_unused]] bool visited = init->visit_facts(fm->global_facts, cg_context);
+  [[maybe_unused]] bool visited =
+      init->visit_facts(fm->global_facts, cg_context);
   assert(visited);
 
   assert(var);
@@ -245,12 +247,7 @@ const Variable *StatementFor::make_iteration(CGContext &cg_context,
 
   test = new ExpressionFuncall(*invocation);
 
-  // canonize before validation
-  // const ExpressionVariable exp_var(*var);
-  // const FunctionInvocationBinary fb(eBinaryOps::eAdd, &exp_var, c_incr);
-  // const ExpressionFuncall funcall(fb);
   Lhs *lhs1 = dynamic_cast<Lhs *>(lhs->clone());
-  // SafeOpFlags *flags2 = SafeOpFlags::make_random(SafeOpKind::sOpAssign);
 
   Constant *c_incr = Constant::make_int(incr_n);
 
@@ -351,34 +348,14 @@ void StatementFor::post_loop_analysis(CGContext &cg_context,
   set_accumulated_effect_after_block(pre_effect, &body, cg_context);
 }
 
-/*
- *
- */
 StatementFor::StatementFor(Block *b, const StatementAssign &init,
                            const Expression &test, const StatementAssign &incr,
                            const Block &body)
-    : Statement(eStatementType::eFor, b), init(init), test(test), incr(incr), body(body) {
+    : Statement(eStatementType::eFor, b), init(init), test(test), incr(incr),
+      body(body) {
   // Nothing else to do.
 }
 
-#if 0
-/*
- * unimplement it
- */
-StatementFor::StatementFor(const StatementFor &sf)
-	: Statement(sf.get_type()),
-	  init(sf.init),
-	  test(sf.test),
-	  incr(sf.incr),
-	  body(sf.body)
-{
-	// Nothing else to do.
-}
-#endif
-
-/*
- *
- */
 StatementFor::~StatementFor(void) {
   delete &init;
   delete &test;
@@ -398,9 +375,6 @@ void StatementFor::output_header(std::ostream &out, int indent) const {
   outputln(out);
 }
 
-/*
- *
- */
 void StatementFor::Output(std::ostream &out, FactMgr *fm, int indent) const {
   output_header(out, indent);
   body.Output(out, fm, indent);
@@ -412,7 +386,6 @@ bool StatementFor::visit_facts(vector<const Fact *> &inputs,
   if (!init.visit_facts(inputs, cg_context)) {
     return log_analysis_fail("StatementFor init");
   }
-  // print_facts(inputs);
   FactVec facts_copy = inputs;
   Effect eff = cg_context.get_effect_stm();
 
@@ -454,10 +427,3 @@ bool StatementFor::visit_facts(vector<const Fact *> &inputs,
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

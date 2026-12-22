@@ -49,8 +49,6 @@ public:
 
   bool is_const(void) const { return is_const_after_deref(0); }
   bool is_volatile(void) const { return is_volatile_after_deref(0); }
-  bool is_storage_const(void) const { return is_consts[0]; }
-  bool is_storage_volatile(void) const { return is_volatiles[0]; }
   bool is_const_after_deref(int deref_level) const;
   bool is_volatile_after_deref(int deref_level) const;
   void set_const(bool is_const, int pos = 0);
@@ -89,7 +87,6 @@ public:
 
   bool sanity_check(const Type *t) const;
   void output_qualified_type(const Type *t, std::ostream &out) const;
-  void output() const;
   void OutputFirstQuals(std::ostream &out) const;
 
   bool wildcard;

@@ -41,9 +41,6 @@ class CGContext;
 class Expression;
 class FactMgr;
 
-/*
- *
- */
 class StatementIf : public Statement {
 public:
   // Factory method.
@@ -51,7 +48,7 @@ public:
 
   StatementIf(Block *b, const Expression &test, const Block &if_true,
               const Block &if_false);
-  StatementIf(const StatementIf &si);
+  StatementIf(const StatementIf &si) = delete;
   virtual ~StatementIf(void) override;
 
   virtual void get_exprs(std::vector<const Expression *> &exps) const override {
@@ -61,10 +58,6 @@ public:
     blks.push_back(&if_true);
     blks.push_back(&if_false);
   }
-
-  const Block *get_true_branch(void) const { return &if_true; };
-  const Block *get_false_branch(void) const { return &if_false; };
-  const Expression *get_test(void) const { return &test; };
 
   void combine_branch_facts(vector<const Fact *> &pre_facts) const;
 
@@ -92,10 +85,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // STATEMENT_IF_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

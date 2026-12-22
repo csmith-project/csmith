@@ -59,7 +59,7 @@ class VariableSelector {
   friend class ArrayVariable;
 
 public:
-  VariableSelector(void) {};
+  VariableSelector(void) {}
   static Variable *new_variable(const std::string &name, const Type *type,
                                 const Expression *init,
                                 const CVQualifiers *qfer);
@@ -93,15 +93,10 @@ public:
   SelectLoopCtrlVar(const CGContext &cg_context,
                     const vector<const Variable *> &invalid_vars);
   static Block *expand_block_for_goto(Block *b, const CGContext &cg_context);
-  static Block *lower_block_for_vars(const vector<Block *> &blks,
-                                     vector<const Variable *> &vars);
 
   static Expression *make_init_value(Effect::Access access,
                                      const CGContext &cg_context, const Type *t,
                                      const CVQualifiers *qfer, Block *b);
-  static ArrayVariable *
-  create_mutated_array_var(const ArrayVariable *av,
-                           const vector<const Expression *> &new_indices);
   static const Variable *select_must_use_var(Effect::Access access,
                                              CGContext &cg_context,
                                              const Type *type,
@@ -110,9 +105,6 @@ public:
   static ArrayVariable *select_array(const CGContext &cg_context);
   static ArrayVariable *itemize_array(CGContext &cg_context,
                                       const ArrayVariable *av);
-  // static const ArrayVariable* select_random_focus_var(Effect::Access access,
-  // const CGContext &cg_context, const Type* type, const CVQualifiers* qfer,
-  // const vector<const Variable*>& invalid_vars, eMatchType mt);
 
   ~VariableSelector(void);
   ///////////////////////////////////////////////////////////////////////
@@ -179,9 +171,6 @@ private:
 
   static void get_all_array_vars(vector<const Variable *> &array_vars);
 
-  static void find_all_non_bitfield_visible_vars(const Block *b,
-                                                 vector<Variable *> &vars);
-
   static void find_all_non_array_visible_vars(const Block *b,
                                               vector<Variable *> &vars);
 
@@ -222,16 +211,8 @@ private:
 };
 
 void OutputGlobalVariables(std::ostream &);
-void OutputGlobalVariablesDecls(std::ostream &, const std::string &prefix = "");
 void HashGlobalVariables(std::ostream &);
 
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // VARIABLE_SELECTOR_H
-
-// Local VariableSelectors:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

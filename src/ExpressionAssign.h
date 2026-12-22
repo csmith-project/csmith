@@ -39,9 +39,6 @@
 class CGContext;
 class ExpressionVariable;
 
-/*
- *
- */
 class ExpressionAssign : public Expression {
 public:
   // Factory method.
@@ -62,8 +59,8 @@ public:
     return assign->get_lhs()->get_type();
   }
 
-  virtual void
-  get_called_funcs(std::vector<const FunctionInvocationUser *> &funcs) const override {
+  virtual void get_called_funcs(
+      std::vector<const FunctionInvocationUser *> &funcs) const override {
     assign->get_called_funcs(funcs);
   }
 
@@ -83,7 +80,8 @@ public:
   get_dereferenced_ptrs(void) const override {
     return assign->get_dereferenced_ptrs();
   }
-  virtual void get_referenced_ptrs(std::vector<const Variable *> &ptrs) const override {
+  virtual void
+  get_referenced_ptrs(std::vector<const Variable *> &ptrs) const override {
     assign->get_referenced_ptrs(ptrs);
   }
   virtual unsigned int get_complexity(void) const override {
@@ -92,8 +90,7 @@ public:
 
   const Expression *get_rhs(void) const { return assign->get_expr(); }
   const Lhs *get_lhs(void) const { return assign->get_lhs(); }
-  const StatementAssign *get_stm_assign(void) const { return assign; }
-  void Output(std::ostream &) const override ;
+  void Output(std::ostream &) const override;
   virtual void indented_output(std::ostream &out, int indent) const override;
 
 private:
@@ -103,10 +100,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // EXPRESSION_ASSIGN_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

@@ -40,8 +40,6 @@ public:
 
   static bool is_space(const char c);
 
-  static bool end_with(const string &s, const string &tail);
-
   static void ignore_spaces(const std::string &str, size_t &pos);
 
   static std::string get_substring(const std::string &s, const char open_delim,

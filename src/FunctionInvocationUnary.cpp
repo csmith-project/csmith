@@ -92,16 +92,10 @@ FunctionInvocationUnary::FunctionInvocationUnary(
   // Nothing to do
 }
 
-/*
- *
- */
 FunctionInvocationUnary::~FunctionInvocationUnary(void) {
   // Nothing to do.
 }
 
-/*
- *
- */
 FunctionInvocation *FunctionInvocationUnary::clone() const {
   return new FunctionInvocationUnary(*this);
 }
@@ -121,11 +115,9 @@ const Type &FunctionInvocationUnary::get_type(void) const {
   case eUnaryOps::eMinus:
   case eUnaryOps::eBitNot:
     return param_value[0]->get_type();
-    break;
 
   case eUnaryOps::eNot:
     return Type::get_simple_type(eSimpleType::eInt);
-    break;
   }
   assert(0);
   return Type::get_simple_type(eSimpleType::eInt);
@@ -148,9 +140,6 @@ bool FunctionInvocationUnary::equals(int num) const {
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 static void OutputStandardFuncName(eUnaryOps eFunc, std::ostream &out) {
   switch (eFunc) {
     // Math Ops
@@ -173,13 +162,6 @@ static void OutputStandardFuncName(eUnaryOps eFunc, std::ostream &out) {
   }
 }
 
-bool FunctionInvocationUnary::safe_invocation() const {
-  return (eFunc != eUnaryOps::eMinus);
-}
-
-/*
- *
- */
 void FunctionInvocationUnary::Output(std::ostream &out) const {
   bool need_cast = false;
   out << "(";
@@ -233,9 +215,6 @@ void FunctionInvocationUnary::Output(std::ostream &out) const {
   out << ")";
 }
 
-/*
- *
- */
 void FunctionInvocationUnary::indented_output(std::ostream &out,
                                               int indent) const {
   out << "(";
@@ -265,10 +244,3 @@ void FunctionInvocationUnary::indented_output(std::ostream &out,
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

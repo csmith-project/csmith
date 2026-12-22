@@ -45,10 +45,6 @@ include_directories(${PROJECT_SOURCE_DIR}) # needed for gen'ed .cpp files
 
 set(csmith_SOURCES
   ${CMAKE_BINARY_DIR}/config.h
-  AbsExtension.cpp
-  AbsExtension.h
-  AbsProgramGenerator.cpp
-  AbsProgramGenerator.h
   ArrayVariable.cpp
   ArrayVariable.h
   Attribute.cpp
@@ -68,14 +64,6 @@ set(csmith_SOURCES
   Common.h
   Constant.cpp
   Constant.h
-  CoverageTestExtension.cpp
-  CoverageTestExtension.h
-  CrestExtension.cpp
-  CrestExtension.h
-  DefaultOutputMgr.cpp
-  DefaultOutputMgr.h
-  DefaultProgramGenerator.cpp
-  DefaultProgramGenerator.h
   Effect.cpp
   Effect.h
   Expression.cpp
@@ -88,10 +76,6 @@ set(csmith_SOURCES
   ExpressionFuncall.h
   ExpressionVariable.cpp
   ExpressionVariable.h
-  ExtensionMgr.cpp
-  ExtensionMgr.h
-  ExtensionValue.cpp
-  ExtensionValue.h
   Fact.cpp
   Fact.h
   FactMgr.cpp
@@ -114,8 +98,6 @@ set(csmith_SOURCES
   FunctionInvocationUnary.h
   FunctionInvocationUser.cpp
   FunctionInvocationUser.h
-  KleeExtension.cpp
-  KleeExtension.h
   Lhs.cpp
   Lhs.h
   OutputMgr.cpp
@@ -123,6 +105,8 @@ set(csmith_SOURCES
   Probabilities.cpp
   Probabilities.h
   ProbabilityTable.h
+  ProgramGenerator.cpp
+  ProgramGenerator.h
   RandomProgramGenerator.cpp
   SafeOpFlags.cpp
   SafeOpFlags.h

@@ -38,10 +38,6 @@
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
-
 #include "FunctionInvocationUser.h"
 
 #include <cassert>
@@ -100,38 +96,6 @@ void add_return_fact_for_invocation(const FunctionInvocationUser *fiu,
   return_facts.push_back(f);
 }
 
-/*
- * find the functions from a list of function calls.
- */
-void calls_to_funcs(const vector<const FunctionInvocationUser *> &calls,
-                    vector<const Function *> &funcs) {
-  for (size_t i = 0; i < calls.size(); i++) {
-    const Function *func = calls[i]->get_func();
-    if (find_function_in_set(funcs, func) == -1) {
-      funcs.push_back(func);
-    }
-  }
-}
-
-/*
- * find the functions from a list of function calls. If this is a new function,
- * find the invocations inside it recursively
- */
-void calls_to_funcs_recursive(
-    const vector<const FunctionInvocationUser *> &calls,
-    vector<const Function *> &funcs) {
-  for (size_t i = 0; i < calls.size(); i++) {
-    const Function *func = calls[i]->get_func();
-    if (find_function_in_set(funcs, func) == -1) {
-      funcs.push_back(func);
-      // find the calls made this function and add callees recursively
-      vector<const FunctionInvocationUser *> calls;
-      func->body->get_called_funcs(calls);
-      calls_to_funcs_recursive(calls, funcs);
-    }
-  }
-}
-
 ///////////////////////////////////////////////////////////////////////////////
 
 /*
@@ -152,9 +116,6 @@ FunctionInvocationUser::FunctionInvocationUser(
     const FunctionInvocationUser &fiu)
     : FunctionInvocation(fiu), func(fiu.func), isBackLink(fiu.isBackLink) {}
 
-/*
- *
- */
 FunctionInvocationUser::~FunctionInvocationUser(void) {
   // Nothing to do.  This object does not own `*func'.
 }
@@ -212,8 +173,6 @@ FunctionInvocationUser *FunctionInvocationUser::build_invocation_and_function(
   func->body->add_back_return_facts(fm, ret_facts);
   fiu->save_return_fact(ret_facts);
 
-  // remove facts related to passing parameters
-  // FactMgr::update_facts_for_oos_vars(func->param, fm->global_facts);
   fm->setup_in_out_maps(true);
   // hand-over from callee to caller: points-to facts
   renew_facts(caller_fm->global_facts, ret_facts);
@@ -372,56 +331,40 @@ void FunctionInvocationUser::doFinalization(void) {
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 const Type &FunctionInvocationUser::get_type(void) const {
   return *(func->return_type);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 static void OutputActualParamExpression(const Expression *expr,
+                                        const Variable *param,
                                         std::ostream *pOut) {
   std::ostream &out = *pOut;
   if (needcomma.back()) {
     out << ", ";
   }
   needcomma.back() = true;
-  expr->Output(out);
+  expr->output_converted_to(*param->type, out);
 }
 
-/*
- *
- */
 static void OutputExpressionVector(const vector<const Expression *> &var,
+                                   const vector<Variable *> &params,
                                    std::ostream &out) {
   needcomma.push_back(false);
-  for (auto i = var.begin();
-       i != var.end(); ++i) {
-    OutputActualParamExpression(*i, &out);
+  assert(var.size() == params.size());
+  for (size_t i = 0; i < var.size(); ++i) {
+    OutputActualParamExpression(var[i], params[i], &out);
   }
   needcomma.pop_back();
 }
 
-/*
- *
- */
 void FunctionInvocationUser::Output(std::ostream &out) const {
-  if (CGOptions::func_attr_flag() && rnd_flipcoin(FuncAttrProb()))
-    out << func->alias_name << "(";
-  else
-    out << func->name << "(";
-  OutputExpressionVector(param_value, out);
+  out << func->name << "(";
+  OutputExpressionVector(param_value, func->param, out);
   out << ")";
 }
 
-/*
- *
- */
 void FunctionInvocationUser::indented_output(std::ostream &out,
                                              int indent) const {
   if (has_simple_params()) {
@@ -442,10 +385,3 @@ void FunctionInvocationUser::indented_output(std::ostream &out,
   output_close_encloser(")", out, indent);
 }
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

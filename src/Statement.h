@@ -36,9 +36,6 @@
 // July, 2005
 //
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
 #include "Probabilities.h"
 #include "StdLibAliases.h"
 #include <ostream>
@@ -85,9 +82,6 @@ inline constexpr eStatementType MAX_STATEMENT_TYPE =
     static_cast<eStatementType>(
         static_cast<unsigned int>(eStatementType::eArrayOp) + 1);
 
-/*
- *
- */
 class Statement {
 public:
   // Factory method.
@@ -97,23 +91,13 @@ public:
 
   virtual ~Statement(void);
 
-  eStatementType get_type(void) const { return eType; }
-
-  std::string to_string(void) const {
-    ostringstream oss;
-    Output(oss);
-    return oss.str();
-  }
-
   void
   get_called_funcs(std::vector<const FunctionInvocationUser *> &funcs) const;
 
   virtual bool visit_facts(vector<const Fact *> & /*inputs*/,
                            CGContext & /*cg_context*/) const {
     return true;
-  };
-
-  void output_hash(std::ostream &out, int indent) const;
+  }
 
   bool stm_visit_facts(vector<const Fact *> &inputs,
                        CGContext &cg_context) const;
@@ -143,14 +127,10 @@ public:
 
   bool in_block(const Block *b) const;
 
-  bool dominate(const Statement *s) const;
-
   int find_edges_in(vector<const CFGEdge *> &edges, bool post_stm,
                     bool back_link) const;
 
   bool has_edge_in(bool post_dest, bool back_link) const;
-
-  const Statement *find_container_stm(void) const;
 
   static bool is_compound(eStatementType t) {
     return t == eStatementType::eBlock || t == eStatementType::eFor ||
@@ -161,10 +141,6 @@ public:
     return eType == eStatementType::eContinue ||
            eType == eStatementType::eBreak || eType == eStatementType::eGoto;
   }
-
-  bool is_1st_stm(void) const;
-
-  bool is_jump_target_from_other_blocks(void) const;
 
   bool read_union_field(void) const;
 
@@ -187,20 +163,14 @@ public:
   get_dereferenced_ptrs(void) const;
 
   void get_referenced_ptrs(std::vector<const Variable *> &ptrs) const;
-  bool is_ptr_used(void) const;
 
   virtual void Output(std::ostream &out, FactMgr *fm = nullptr,
                       int indent = 0) const = 0;
-  int pre_output(std::ostream &out, FactMgr *fm = nullptr,
-                 int indent = 0) const;
+  int pre_output(std::ostream &out, FactMgr *fm = nullptr) const;
   void post_output(std::ostream &out, FactMgr *fm = nullptr,
                    int indent = 0) const;
 
-  void output_with_assert(std::ostream &out);
-
   const eStatementType eType;
-
-  static int get_current_sid(void) { return sid; }
 
   int get_blk_depth(void) const;
 
@@ -230,10 +200,3 @@ int find_stm_in_set(const vector<const Statement *> &set, const Statement *s);
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // STATEMENT_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

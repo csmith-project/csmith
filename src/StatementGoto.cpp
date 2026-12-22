@@ -29,10 +29,6 @@
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
-
 #include "Block.h"
 #include "Bookkeeper.h"
 #include "CGContext.h"
@@ -54,12 +50,7 @@ using namespace std;
 std::map<const Statement *, string> StatementGoto::stm_labels;
 
 ///////////////////////////////////////////////////////////////////////////////
-/*
- *
- */
 StatementGoto *StatementGoto::make_random(CGContext &cg_context) {
-  // static int g = 0;
-  // int h = g++;
   Block *curr_blk = cg_context.get_current_block();
   Function *func = cg_context.get_current_func();
   FactMgr *fm = get_fact_mgr(&cg_context);
@@ -211,13 +202,11 @@ StatementGoto *StatementGoto::make_random(CGContext &cg_context) {
   return nullptr;
 }
 
-/*
- *
- */
 StatementGoto::StatementGoto(Block *b, const Expression &test,
                              const Statement *dest,
                              const std::vector<const Variable *> &vars)
-    : Statement(eStatementType::eGoto, b), test(test), dest(dest), init_skipped_vars(vars) {
+    : Statement(eStatementType::eGoto, b), test(test), dest(dest),
+      init_skipped_vars(vars) {
   if (stm_labels.find(dest) != stm_labels.end()) {
     label = stm_labels[dest];
   } else {
@@ -226,23 +215,8 @@ StatementGoto::StatementGoto(Block *b, const Expression &test,
   }
 }
 
-/*
- *
- */
-StatementGoto::StatementGoto(const StatementGoto &sg)
-    : Statement(sg.get_type(), sg.parent), test(sg.test), dest(sg.dest),
-      label(sg.label), init_skipped_vars(sg.init_skipped_vars) {
-  // Nothing else to do.
-}
-
-/*
- *
- */
 StatementGoto::~StatementGoto(void) { delete &test; }
 
-/*
- *
- */
 void StatementGoto::Output(std::ostream &out, FactMgr * /*fm*/,
                            int indent) const {
   output_tab(out, indent);
@@ -256,35 +230,17 @@ void StatementGoto::Output(std::ostream &out, FactMgr * /*fm*/,
 }
 
 /*
- *
- */
-void StatementGoto::output_skipped_var_inits(std::ostream &out,
-                                             int indent) const {
-  for (size_t i = 0; i < init_skipped_vars.size(); i++) {
-    output_tab(out, indent);
-    const Variable *v = init_skipped_vars[i];
-    out << v->get_actual_name() << " = ";
-    assert(v->init);
-    v->init->Output(out);
-    out << ";";
-    outputln(out);
-  }
-}
-
-/*
  * find all the local variables whose initialization has been skipped due to
  * this jump
  */
 bool StatementGoto::has_init_skipped_vars(const Block *src_blk,
                                           const Statement *dest) {
   vector<Variable *> local_vars;
-  vector<const Variable *> skipped_vars;
   Block *b = dest->parent;
   for (; b && b != src_blk; b = b->parent) {
     local_vars.insert(local_vars.end(), b->local_vars.begin(),
                       b->local_vars.end());
   }
-  skipped_vars.clear();
   for (size_t i = 0; i < local_vars.size(); i++) {
     const Variable *v = local_vars[i];
     // b==parent means the jump destination is inside a block that also
@@ -293,10 +249,6 @@ bool StatementGoto::has_init_skipped_vars(const Block *src_blk,
       // if v is a const, this re-initialize strategy would fail, therefore we
       // have to disallow this goto similarly, we can not do this for
       // struct/union variables
-      // if (v->is_const() || !v->type->fields.empty()) {
-      //	return false;
-      //}
-      // skipped_vars.push_back(v);
       return true;
     }
   }
@@ -387,9 +339,6 @@ bool StatementGoto::visit_facts(vector<const Fact *> &inputs,
   if (!fm->map_visited[this] && !fm->map_visited[dest] &&
       !same_facts(inputs, fm->map_facts_out[this]) &&
       subset_facts(inputs, fm->map_facts_out[this])) {
-    // print_facts(inputs);
-    // cout << endl;
-    // print_facts(fm->map_facts_out[this]);
     fm->map_facts_in[dest].clear();
     fm->map_facts_out[dest].clear();
   }
@@ -400,10 +349,3 @@ bool StatementGoto::visit_facts(vector<const Fact *> &inputs,
 void StatementGoto::doFinalization(void) { stm_labels.clear(); }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

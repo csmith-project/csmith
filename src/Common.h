@@ -49,11 +49,6 @@
 using std::string;
 using std::vector;
 #include "StdLibAliases.h"
-#ifdef WIN32
-#define INT64 __int64
-#else
-#define INT64 long long
-#endif
 
 // ----------------------------------------------------------------
 // Forward class declarations
@@ -68,10 +63,3 @@ class Variable;
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // COMMON_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

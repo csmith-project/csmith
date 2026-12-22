@@ -46,9 +46,6 @@ using namespace std;
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 StatementReturn *StatementReturn::make_random(CGContext &cg_context) {
   Function *curr_func = cg_context.get_current_func();
   assert(curr_func);
@@ -92,48 +89,20 @@ bool StatementReturn::visit_facts(vector<const Fact *> &inputs,
   return true;
 }
 
-/*
- *
- */
 StatementReturn::StatementReturn(Block *b, const ExpressionVariable &v)
     : Statement(eStatementType::eReturn, b), var(v) {
   // Nothing else to do.
 }
 
-/*
- *
- */
-StatementReturn::StatementReturn(const StatementReturn &sr)
-    : Statement(sr.get_type(), sr.parent), var(sr.var) {
-  // Nothing else to do.
-}
-
-/*
- *
- */
 StatementReturn::~StatementReturn(void) { delete &var; }
 
-/*
- *
- */
 void StatementReturn::Output(std::ostream &out, FactMgr * /*fm*/,
                              int indent) const {
   output_tab(out, indent);
-  // XXX --- Fix this.  Outputting two stmts instead of one is bad mojo.
-  if (CGOptions::depth_protect()) {
-    out << "DEPTH--;" << endl;
-  }
   out << "return ";
-  var.Output(out);
+  var.output_converted_to(*func->return_type, out);
   out << ";";
   outputln(out);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

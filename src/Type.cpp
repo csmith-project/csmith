@@ -55,9 +55,6 @@ using namespace std;
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 const Type *Type::simple_types[MAX_SIMPLE_TYPES];
 
 Type *Type::void_type = nullptr;
@@ -116,7 +113,8 @@ NonVoidTypeFilter::~NonVoidTypeFilter() {}
 bool NonVoidTypeFilter::filter(int v) const {
   assert(static_cast<unsigned int>(v) < AllTypes.size());
   Type *type = AllTypes[v];
-  if (type->eType == eTypeDesc::eSimple && type->simple_type == eSimpleType::eVoid)
+  if (type->eType == eTypeDesc::eSimple &&
+      type->simple_type == eSimpleType::eVoid)
     return true;
 
   if (!type->used) {
@@ -159,7 +157,8 @@ NonVoidNonVolatileTypeFilter::~NonVoidNonVolatileTypeFilter() {}
 bool NonVoidNonVolatileTypeFilter::filter(int v) const {
   assert(static_cast<unsigned int>(v) < AllTypes.size());
   Type *type = AllTypes[v];
-  if (type->eType == eTypeDesc::eSimple && type->simple_type == eSimpleType::eVoid)
+  if (type->eType == eTypeDesc::eSimple &&
+      type->simple_type == eSimpleType::eVoid)
     return true;
 
   if (type->is_aggregate() && type->is_volatile_struct_union())
@@ -224,7 +223,8 @@ bool ChooseRandomTypeFilter::filter(int v) const {
   if (typ_->eType == eTypeDesc::eSimple) {
     Filter *filter = SIMPLE_TYPES_PROB_FILTER();
     return filter->filter(static_cast<int>(typ_->simple_type));
-  } else if ((typ_->eType == eTypeDesc::eStruct) && (!CGOptions::return_structs())) {
+  } else if ((typ_->eType == eTypeDesc::eStruct) &&
+             (!CGOptions::return_structs())) {
     return true;
   }
 
@@ -259,7 +259,8 @@ checkImplicitNontrivialAssignOps(const vector<const Type *> &fields) {
   for (size_t i = 0; i < fields.size(); ++i) {
     const Type *field = fields[i];
     if (field->has_implicit_nontrivial_assign_ops()) {
-      assert((field->eType == eTypeDesc::eStruct) || (field->eType == eTypeDesc::eUnion));
+      assert((field->eType == eTypeDesc::eStruct) ||
+             (field->eType == eTypeDesc::eUnion));
       return true;
     }
   }
@@ -315,24 +316,6 @@ Type::~Type(void) {
   // Nothing to do.
 }
 
-// --------------------------------------------------------------
-#if 0
-Type &
-Type::operator=(const Type& t)
-{
-	if (this == &t) {
-		return *this;
-	}
-
-	eType = t.eType;
-	simple_type = t.simple_type;
-    dimensions = t.dimensions;
-    fields = t.fields;
-
-	return *this;
-}
-#endif
-
 // ---------------------------------------------------------------------
 const Type &Type::get_simple_type(eSimpleType st) {
   static bool inited = false;
@@ -347,8 +330,8 @@ const Type &Type::get_simple_type(eSimpleType st) {
   }
 
   if (Type::simple_types[to_index(st)] == 0) {
-    // find if type is in the allTypes already (most likely only "eSimpleType::eVoid" is not
-    // there)
+    // find if type is in the allTypes already (most likely only
+    // "eSimpleType::eVoid" is not there)
     for (size_t i = 0; i < AllTypes.size(); i++) {
       Type *tt = AllTypes[i];
       if (tt->eType == eTypeDesc::eSimple && tt->simple_type == st) {
@@ -467,11 +450,6 @@ bool Type::has_int_field() const {
   return false;
 }
 
-bool Type::signed_overflow_possible() const {
-  return eType == eTypeDesc::eSimple && is_signed() &&
-         ((int)SizeInBytes()) >= CGOptions::int_size();
-}
-
 void Type::get_all_ok_struct_union_types(vector<Type *> &ok_types,
                                          bool no_const, bool no_volatile,
                                          bool need_int_field, bool bStruct) {
@@ -555,17 +533,6 @@ static bool MoreTypesProbability(void) {
 // ---------------------------------------------------------------------
 eSimpleType Type::choose_random_nonvoid_simple(void) {
   eSimpleType simple_type;
-#if 0
-	vector<unsigned int> vs;
-	vs.push_back(eSimpleType::eVoid);
-
-	if (!CGOptions::allow_int64()) {
-		vs.push_back(eSimpleType::eLongLong);
-		vs.push_back(eSimpleType::eULongLong);
-	}
-
-	VectorFilter filter(vs);
-#endif
 
   simple_type =
       (eSimpleType)rnd_upto(MAX_SIMPLE_TYPES, SIMPLE_TYPES_PROB_FILTER());
@@ -579,8 +546,8 @@ void Type::make_one_bitfield(vector<const Type *> &random_fields,
   int max_length = CGOptions::int_size() * 8;
   bool sign = rnd_flipcoin(BitFieldsSignedProb());
 
-  const Type *type =
-      sign ? &Type::get_simple_type(eSimpleType::eInt) : &Type::get_simple_type(eSimpleType::eUInt);
+  const Type *type = sign ? &Type::get_simple_type(eSimpleType::eInt)
+                          : &Type::get_simple_type(eSimpleType::eUInt);
   random_fields.push_back(type);
   CVQualifiers qual = CVQualifiers::random_qualifiers(type, FieldConstProb(),
                                                       FieldVolatileProb());
@@ -648,7 +615,8 @@ void Type::make_one_union_field(vector<const Type *> &fields,
       if (AllTypes[i]->contain_pointer_field())
         continue;
 
-      if ((AllTypes[i]->eType != eTypeDesc::eStruct) && (AllTypes[i]->eType != eTypeDesc::eUnion)) {
+      if ((AllTypes[i]->eType != eTypeDesc::eStruct) &&
+          (AllTypes[i]->eType != eTypeDesc::eUnion)) {
         ok_nonstruct_types.push_back(AllTypes[i]);
         continue;
       }
@@ -712,8 +680,8 @@ void Type::make_normal_struct_fields(size_t field_cnt,
 }
 
 bool Type::has_aggregate_field(const vector<const Type *> &fields) {
-  for (auto iter = fields.begin(), iter_end = fields.end();
-       iter != iter_end; ++iter) {
+  for (auto iter = fields.begin(), iter_end = fields.end(); iter != iter_end;
+       ++iter) {
     if ((*iter)->is_aggregate())
       return true;
   }
@@ -721,8 +689,8 @@ bool Type::has_aggregate_field(const vector<const Type *> &fields) {
 }
 
 bool Type::has_longlong_field(const vector<const Type *> &fields) {
-  for (auto iter = fields.begin(), iter_end = fields.end();
-       iter != iter_end; ++iter) {
+  for (auto iter = fields.begin(), iter_end = fields.end(); iter != iter_end;
+       ++iter) {
     if ((*iter)->is_long_long())
       return true;
   }
@@ -742,7 +710,6 @@ Type *Type::make_random_struct_type(void) {
   bool is_bitfields =
       CGOptions::bitfields() && rnd_flipcoin(BitFieldsCreationProb());
   bool hasAssignOps = if_struct_will_have_assign_ops();
-  // if (CGOptions::bitfields())
   if (is_bitfields)
     make_full_bitfields_struct_fields(field_cnt, random_fields, qualifiers,
                                       fields_length, hasAssignOps);
@@ -790,8 +757,6 @@ Type *Type::make_random_union_type(void) {
 
 // ---------------------------------------------------------------------
 Type *Type::make_random_pointer_type(void) {
-  // Type* new_type = 0;
-  // Type* ptr_type = 0;
   //  occasionally choose pointer to pointers
   if (rnd_flipcoin(20)) {
     if (derived_types.size() > 0) {
@@ -968,7 +933,6 @@ bool Type::is_signed(void) const {
     case eSimpleType::eULongLong:
     case eSimpleType::eUInt128:
       return false;
-      break;
     default:
       break;
     }
@@ -977,73 +941,12 @@ bool Type::is_signed(void) const {
   return true;
 }
 
-const Type *Type::to_unsigned(void) const {
-  if (eType == eTypeDesc::eSimple) {
-    switch (simple_type) {
-    case eSimpleType::eUChar:
-    case eSimpleType::eUInt:
-    case eSimpleType::eUShort:
-    case eSimpleType::eULong:
-    case eSimpleType::eULongLong:
-      return this;
-    case eSimpleType::eChar:
-      return &get_simple_type(eSimpleType::eUChar);
-    case eSimpleType::eInt:
-      return &get_simple_type(eSimpleType::eUInt);
-    case eSimpleType::eShort:
-      return &get_simple_type(eSimpleType::eUShort);
-    case eSimpleType::eLong:
-      return &get_simple_type(eSimpleType::eULong);
-    case eSimpleType::eLongLong:
-      return &get_simple_type(eSimpleType::eULongLong);
-    case eSimpleType::eInt128:
-      return &get_simple_type(eSimpleType::eInt128);
-    case eSimpleType::eUInt128:
-      return &get_simple_type(eSimpleType::eUInt128);
-    default:
-      break;
-    }
-  }
-  return nullptr;
-}
-
 const Type *Type::get_base_type(void) const {
   const Type *tmp = this;
   while (tmp->ptr_type != 0) {
     tmp = tmp->ptr_type;
   }
   return tmp;
-}
-
-bool Type::is_promotable(const Type *t) const {
-  if (eType == eTypeDesc::eSimple && t->eType == eTypeDesc::eSimple) {
-    switch (simple_type) {
-    case eSimpleType::eChar:
-    case eSimpleType::eUChar:
-      return (t->simple_type != eSimpleType::eVoid);
-    case eSimpleType::eShort:
-    case eSimpleType::eUShort:
-      return (t->simple_type != eSimpleType::eVoid && t->simple_type != eSimpleType::eChar &&
-              t->simple_type != eSimpleType::eUChar);
-    case eSimpleType::eInt:
-    case eSimpleType::eUInt:
-      return (t->simple_type != eSimpleType::eVoid && t->simple_type != eSimpleType::eChar &&
-              t->simple_type != eSimpleType::eUChar && t->simple_type != eSimpleType::eShort &&
-              t->simple_type != eSimpleType::eUShort);
-    case eSimpleType::eLong:
-    case eSimpleType::eULong:
-      return (t->simple_type == eSimpleType::eLong || t->simple_type == eSimpleType::eULong ||
-              t->simple_type == eSimpleType::eLongLong || t->simple_type == eSimpleType::eULongLong);
-    case eSimpleType::eLongLong:
-    case eSimpleType::eULongLong:
-      return (t->simple_type == eSimpleType::eLongLong || t->simple_type == eSimpleType::eULongLong);
-    case eSimpleType::eFloat:
-      return (t->simple_type != eSimpleType::eVoid);
-    default:
-      break;
-    }
-  }
-  return false;
 }
 
 // ---------------------------------------------------------------------
@@ -1058,14 +961,16 @@ bool Type::is_convertable(const Type *t) const {
     // forbiden conversion from float to int
     if (t->is_float() && !is_float())
       return false;
-    if ((simple_type != eSimpleType::eVoid && t->simple_type != eSimpleType::eVoid) ||
+    if ((simple_type != eSimpleType::eVoid &&
+         t->simple_type != eSimpleType::eVoid) ||
         simple_type == t->simple_type)
       return true;
   } else if (eType == eTypeDesc::ePointer && t->eType == eTypeDesc::ePointer) {
     if (ptr_type == t->ptr_type) {
       return true;
     }
-    if (ptr_type->eType == eTypeDesc::eSimple && t->ptr_type->eType == eTypeDesc::eSimple) {
+    if (ptr_type->eType == eTypeDesc::eSimple &&
+        t->ptr_type->eType == eTypeDesc::eSimple) {
       if (ptr_type->simple_type == t->ptr_type->simple_type)
         return true;
       else if (CGOptions::strict_float() &&
@@ -1079,13 +984,12 @@ bool Type::is_convertable(const Type *t) const {
       else
         return ptr_type->SizeInBytes() == t->ptr_type->SizeInBytes();
     }
-    // return ptr_type->is_convertable(t->ptr_type);
-    // return t->ptr_type->is_promotable(ptr_type);
   }
   return false;
 }
 
-// eSimpleType::eLong & eSimpleType::eInt, eSimpleType::eULong & eSimpleType::eUInt are equivalent
+// eSimpleType::eLong & eSimpleType::eInt, eSimpleType::eULong &
+// eSimpleType::eUInt are equivalent
 bool Type::is_equivalent(const Type *t) const {
   if (this == t)
     return true;
@@ -1184,7 +1088,6 @@ unsigned long Type::SizeInBytes(void) const {
       return 16;
     case eSimpleType::eUInt128:
       return 16;
-      //              case eDouble:   return 8;
     }
     break;
   case eTypeDesc::eUnion: {
@@ -1222,8 +1125,7 @@ unsigned long Type::SizeInBytes(void) const {
     return total_size;
   }
   case eTypeDesc::ePointer:
-    CGOptions::pointer_size();
-    break;
+    return SIZE_UNKNOWN;
   }
   return 0;
 }
@@ -1334,14 +1236,6 @@ void Type::Output(std::ostream &out) const {
   }
 }
 
-void Type::get_type_sizeof_string(std::string &s) const {
-  ostringstream ss;
-  ss << "sizeof(";
-  Output(ss);
-  ss << ")";
-  s = ss.str();
-}
-
 // If this is C++, create assign operators for volatile structs:
 // Semantically this should work, though for bit fields it's probably not what
 // was intended.
@@ -1373,28 +1267,28 @@ void OutputStructAssignOp(Type *type, std::ostream &out, bool vol) {
         out << "volatile ";
       }
       out << "{";
-      really_outputln(out);
+      outputln(out);
       out << "        if (this == &val) {";
-      really_outputln(out);
+      outputln(out);
       out << "            return *this;";
-      really_outputln(out);
+      outputln(out);
       out << "        }";
-      really_outputln(out);
+      outputln(out);
       // for all fields:
       for (size_t i = 0, j = 0; i < type->fields.size(); i++) {
         int length = type->bitfields_length_[i];
         if (length != 0) {
           out << "        ";
           out << " f" << j << "= val.f" << j << ";";
-          really_outputln(out);
+          outputln(out);
           ++j;
         }
       }
 
       out << "        return *this;";
-      really_outputln(out);
+      outputln(out);
       out << "    }";
-      really_outputln(out);
+      outputln(out);
     }
   }
 }
@@ -1434,13 +1328,13 @@ void OutputUnionAssignOps(Type *type, std::ostream &out, bool vol) {
         out << "volatile ";
       }
       out << "{";
-      really_outputln(out);
+      outputln(out);
       out << "        if (this == &val) {";
-      really_outputln(out);
+      outputln(out);
       out << "            return *this;";
-      really_outputln(out);
+      outputln(out);
       out << "        }";
-      really_outputln(out);
+      outputln(out);
 
       out << "        memcpy((";
       type->Output(out);
@@ -1449,12 +1343,12 @@ void OutputUnionAssignOps(Type *type, std::ostream &out, bool vol) {
       out << "*)(&val), sizeof(";
       type->Output(out);
       out << ")); ";
-      really_outputln(out);
+      outputln(out);
 
       out << "        return *this;";
-      really_outputln(out);
+      outputln(out);
       out << "    }";
-      really_outputln(out);
+      outputln(out);
     }
   }
 }
@@ -1477,14 +1371,14 @@ void OutputStructUnion(Type *type, std::ostream &out) {
     if (type->packed_) {
       if (!CGOptions::ccomp()) {
         out << "#pragma pack(push)";
-        really_outputln(out);
+        outputln(out);
       }
       out << "#pragma pack(1)";
-      really_outputln(out);
+      outputln(out);
     }
     type->Output(out);
     out << " {";
-    really_outputln(out);
+    outputln(out);
 
     assert(type->fields.size() == type->qfers_.size());
     for (size_t i = 0, j = 0; i < type->fields.size(); i++) {
@@ -1511,7 +1405,7 @@ void OutputStructUnion(Type *type, std::ostream &out) {
         type->qfers_[i].output_qualified_type(field, out);
         out << " f" << j++ << ";";
       }
-      really_outputln(out);
+      outputln(out);
     }
 
     if (type->eType == eTypeDesc::eStruct) {
@@ -1528,17 +1422,17 @@ void OutputStructUnion(Type *type, std::ostream &out) {
       union_type_attr_generator.Output(out);
     }
     out << ";";
-    really_outputln(out);
+    outputln(out);
     if (type->packed_) {
       if (CGOptions::ccomp()) {
         out << "#pragma pack()";
       } else {
         out << "#pragma pack(pop)";
       }
-      really_outputln(out);
+      outputln(out);
     }
     type->printed = true;
-    really_outputln(out);
+    outputln(out);
   }
 }
 
@@ -1549,7 +1443,8 @@ void OutputStructUnionDeclarations(std::ostream &out) {
   output_comment_line(out, "--- Struct/Union Declarations ---");
   for (size_t i = 0; i < AllTypes.size(); i++) {
     Type *t = AllTypes[i];
-    if (t->used && (t->eType == eTypeDesc::eStruct || t->eType == eTypeDesc::eUnion)) {
+    if (t->used &&
+        (t->eType == eTypeDesc::eStruct || t->eType == eTypeDesc::eUnion)) {
       OutputStructUnion(AllTypes[i], out);
     }
   }
@@ -1585,9 +1480,6 @@ std::string Type::printf_directive(void) const {
   return ret;
 }
 
-/*
- *
- */
 void Type::doFinalization(void) {
   for (auto j = AllTypes.begin(); j != AllTypes.end(); ++j)
     delete (*j);
@@ -1599,10 +1491,3 @@ void Type::doFinalization(void) {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

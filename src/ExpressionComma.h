@@ -34,9 +34,6 @@
 #include "Expression.h"
 #include <ostream>
 
-/*
- *
- */
 class ExpressionComma : public Expression {
 public:
   // Factory method.
@@ -45,7 +42,7 @@ public:
 
   virtual ~ExpressionComma(void) override;
 
-  Expression *clone(void) const override ;
+  Expression *clone(void) const override;
 
   virtual CVQualifiers get_qualifiers(void) const override {
     return rhs.get_qualifiers();
@@ -56,8 +53,8 @@ public:
 
   virtual const Type &get_type(void) const override { return rhs.get_type(); }
 
-  virtual void
-  get_called_funcs(std::vector<const FunctionInvocationUser *> &funcs) const override {
+  virtual void get_called_funcs(
+      std::vector<const FunctionInvocationUser *> &funcs) const override {
     lhs.get_called_funcs(funcs);
     rhs.get_called_funcs(funcs);
   }
@@ -79,7 +76,8 @@ public:
 
   virtual std::vector<const ExpressionVariable *>
   get_dereferenced_ptrs(void) const override;
-  virtual void get_referenced_ptrs(std::vector<const Variable *> &ptrs) const override {
+  virtual void
+  get_referenced_ptrs(std::vector<const Variable *> &ptrs) const override {
     lhs.get_referenced_ptrs(ptrs);
     rhs.get_referenced_ptrs(ptrs);
   }
@@ -89,7 +87,7 @@ public:
 
   const Expression *get_lhs(void) const { return &lhs; }
   const Expression *get_rhs(void) const { return &rhs; }
-  void Output(std::ostream &) const override ;
+  void Output(std::ostream &) const override;
   virtual void indented_output(std::ostream &out, int indent) const override;
 
 private:
@@ -101,10 +99,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // EXPRESSION_COMMA_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

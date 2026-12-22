@@ -40,7 +40,6 @@ class Filter;
 void seed_random(unsigned long seed);
 
 std::string RandomHexDigits(int num);
-std::string RandomDigits(int num);
 
 // Return a random number in the range 0..(n-1) that is not rejected by f.
 // n must not be 0.
@@ -52,18 +51,6 @@ bool rnd_flipcoin(const unsigned int p, const Filter *f = nullptr);
 // Like rnd_upto, but returns 0 (without consuming randomness) when n is 0.
 unsigned int rnd_upto_or_zero(const unsigned int n);
 
-#if 0
-// Deprecated
-unsigned int*   rnd_shuffle(unsigned int n);
-#endif
-
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // RANDOM_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

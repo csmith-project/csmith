@@ -149,7 +149,6 @@ enum class ProbName {
   pInt64Prob,
 
   // for function attributes
-  pFuncAttrProb,
   pTypeAttrProb,
   pLabelAttrProb,
   pVarAttrProb,
@@ -157,9 +156,8 @@ enum class ProbName {
 
 };
 
-inline constexpr ProbName MAX_PROB_NAME =
-    static_cast<ProbName>(static_cast<unsigned int>(ProbName::pStatementProb) +
-                          1);
+inline constexpr ProbName MAX_PROB_NAME = static_cast<ProbName>(
+    static_cast<unsigned int>(ProbName::pStatementProb) + 1);
 
 inline unsigned int MoreStructUnionTypeProb();
 inline unsigned int BitFieldsCreationProb();
@@ -178,18 +176,13 @@ inline unsigned int StdUnaryFuncProb();
 inline unsigned int ShiftByNonConstantProb();
 inline unsigned int PointerAsLTypeProb();
 inline unsigned int StructAsLTypeProb();
-inline unsigned int UnionAsLTypeProb();
 inline unsigned int FloatAsLTypeProb();
 inline unsigned int NewArrayVariableProb();
 inline unsigned int AccessOnceVariableProb();
 inline unsigned int InlineFunctionProb();
 inline unsigned int BuiltinFunctionProb();
-inline unsigned int FuncAttrProb();
 inline unsigned int TypeAttrProb();
-inline unsigned int LabelAttrProb();
 inline unsigned int VarAttrProb();
-inline unsigned int Int128Prob();
-inline unsigned int UInt128Prob();
 inline unsigned int BinaryConstProb();
 
 //////////////////////////////////////////////////
@@ -212,7 +205,7 @@ private:
 
 class ProbElem {
 public:
-  ProbElem() {};
+  ProbElem() {}
 
   virtual ~ProbElem() = 0;
 
@@ -243,9 +236,7 @@ public:
 
   virtual void set_prob(ProbName pname, int val) override;
 
-  void set_prob(int val) { val_ = val; };
-
-  void get_all_values(std::vector<int> &values);
+  void set_prob(int val) { val_ = val; }
 
   virtual void dump_default(std::ostream &out) override;
 
@@ -346,10 +337,6 @@ public:
 
   static Filter *get_prob_filter(ProbName pname);
 
-  static void register_extra_filter(ProbName pname, Filter *filter);
-
-  static void unregister_extra_filter(ProbName pname, Filter *filter);
-
   ProbName get_pname(const std::string &sname);
 
   std::string get_sname(ProbName pname);
@@ -359,8 +346,6 @@ public:
   void dump_default_probabilities(const std::string &fname);
 
   void dump_actual_probabilities(const std::string &fname, unsigned long seed);
-
-  Filter *get_binary_ops_prob_filter();
 
 private:
   void set_group_prob(bool is_equal, ProbName pname,
@@ -385,8 +370,6 @@ private:
   void set_single_name(const char *sname, ProbName pname, unsigned int type);
 
   void set_prob_filter(ProbName pname);
-
-  bool check_extra_filter(ProbName pname, int v);
 
   void initialize_single_probs();
 
@@ -419,9 +402,6 @@ private:
   std::map<ProbName, ProbElem *> probabilities_;
 
   std::map<ProbName, Filter *> prob_filters_;
-
-  std::map<ProbName, Filter *> extra_filters_;
-  // const static ProbabilityFilter *binary_ops_prob_filter_;
 
   Probabilities();
 
@@ -496,10 +476,6 @@ inline unsigned int StructAsLTypeProb() {
   return Probabilities::get_prob(ProbName::pStructAsLTypeProb);
 }
 
-inline unsigned int UnionAsLTypeProb() {
-  return Probabilities::get_prob(ProbName::pUnionAsLTypeProb);
-}
-
 inline unsigned int FloatAsLTypeProb() {
   return Probabilities::get_prob(ProbName::pFloatAsLTypeProb);
 }
@@ -520,28 +496,12 @@ inline unsigned int BuiltinFunctionProb() {
   return Probabilities::get_prob(ProbName::pBuiltinFunctionProb);
 }
 
-inline unsigned int FuncAttrProb() {
-  return Probabilities::get_prob(ProbName::pFuncAttrProb);
-}
-
 inline unsigned int TypeAttrProb() {
   return Probabilities::get_prob(ProbName::pTypeAttrProb);
 }
 
-inline unsigned int LabelAttrProb() {
-  return Probabilities::get_prob(ProbName::pLabelAttrProb);
-}
-
 inline unsigned int VarAttrProb() {
   return Probabilities::get_prob(ProbName::pVarAttrProb);
-}
-
-inline unsigned int Int128Prob() {
-  return Probabilities::get_prob(ProbName::pInt128Prob);
-}
-
-inline unsigned int UInt128Prob() {
-  return Probabilities::get_prob(ProbName::pUInt128Prob);
 }
 
 inline unsigned int BinaryConstProb() {

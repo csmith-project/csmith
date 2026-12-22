@@ -40,9 +40,6 @@ class CGContext;
 class Variable;
 class Constant;
 
-/*
- *
- */
 class Lhs : public Expression {
 public:
   // Factory method.
@@ -60,18 +57,16 @@ public:
 
   virtual CVQualifiers get_qualifiers(void) const override;
 
-  virtual void get_eval_to_subexps(vector<const Expression *> &subs) const override {
+  virtual void
+  get_eval_to_subexps(vector<const Expression *> &subs) const override {
     subs.push_back(this);
   }
 
   int get_indirect_level(void) const;
 
-  void get_lvars(const vector<const Fact *> &facts,
-                 vector<const Variable *> &vars) const;
-
   bool is_volatile() const;
 
-  const Variable *get_var(void) const { return &var; };
+  const Variable *get_var(void) const { return &var; }
 
   bool visit_indices(vector<const Fact *> &inputs, CGContext &cg_context) const;
   //
@@ -85,6 +80,9 @@ public:
                            CGContext &cg_context) const override;
 
   virtual const Type &get_type(void) const override;
+
+  // the declared type of the lvalue, get_type() may be a convertible one
+  const Type &get_c_type(void) const;
 
   virtual void Output(std::ostream &) const override;
 
@@ -107,10 +105,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // ELHS_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

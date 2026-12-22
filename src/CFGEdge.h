@@ -37,17 +37,12 @@
 class Statement;
 class Block;
 
-/*
- *
- */
 class CFGEdge {
 public:
   CFGEdge(const Statement *src, const Statement *dest, bool post_dest,
           bool back_link);
-  CFGEdge(const CFGEdge &edge);
+  CFGEdge(const CFGEdge &edge) = delete;
   virtual ~CFGEdge(void);
-
-  // void Output(std::ostream &out) const;
 
   const Statement *src;
   const Statement *dest;
@@ -58,10 +53,3 @@ public:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // CFG_EDGE_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

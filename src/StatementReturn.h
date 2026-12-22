@@ -42,16 +42,13 @@ class Variable;
 class Function;
 class FactMgr;
 
-/*
- *
- */
 class StatementReturn : public Statement {
 public:
   // Factory method.
   static StatementReturn *make_random(CGContext &cg_context);
 
   StatementReturn(Block *b, const ExpressionVariable &v);
-  StatementReturn(const StatementReturn &sr);
+  StatementReturn(const StatementReturn &sr) = delete;
   virtual ~StatementReturn(void) override;
 
   virtual void Output(std::ostream &out, FactMgr *fm,
@@ -64,7 +61,8 @@ public:
   virtual std::vector<const ExpressionVariable *>
   get_dereferenced_ptrs(void) const override;
 
-  virtual void get_blocks(std::vector<const Block *> & /* blks */) const override {};
+  virtual void
+  get_blocks(std::vector<const Block *> & /* blks */) const override {}
   virtual void get_exprs(std::vector<const Expression *> &exps) const override {
     exps.push_back(&var);
   }
@@ -72,7 +70,7 @@ public:
   virtual bool visit_facts(vector<const Fact *> &inputs,
                            CGContext &cg_context) const override;
 
-  const ExpressionVariable *get_var(void) const { return &var; };
+  const ExpressionVariable *get_var(void) const { return &var; }
 
 private:
   const ExpressionVariable &var;
@@ -84,10 +82,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // STATEMENT_RETURN_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

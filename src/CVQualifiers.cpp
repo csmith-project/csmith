@@ -310,9 +310,6 @@ CVQualifiers CVQualifiers::random_qualifiers(
     bool volatile_ok = is_volatile_ok_on_one_level(tmp);
     isVolatile = volatile_ok ? rnd_flipcoin(volatile_prob) : false;
     isConst = rnd_flipcoin(const_prob);
-    if (isVolatile && isConst && !CGOptions::allow_const_volatile()) {
-      isConst = false;
-    }
     assert(level > 0);
     is_consts[level - 1] = isConst;
     is_volatiles[level - 1] = isVolatile;
@@ -327,9 +324,6 @@ CVQualifiers CVQualifiers::random_qualifiers(
 
   isVolatile = volatile_ok ? rnd_flipcoin(volatile_prob) : false;
   isConst = const_ok ? rnd_flipcoin(const_prob) : false;
-  if (isVolatile && isConst && !CGOptions::allow_const_volatile()) {
-    isConst = false;
-  }
   is_consts.push_back(isConst);
   is_volatiles.push_back(isVolatile);
   // use non-volatile for all levels if requested
@@ -348,8 +342,8 @@ CVQualifiers CVQualifiers::random_qualifiers(
  * and no volatile allowed
  */
 CVQualifiers CVQualifiers::random_qualifiers(const Type *t) {
-  return random_qualifiers(t, Effect::Access::READ, CGContext::get_empty_context(),
-                           true);
+  return random_qualifiers(t, Effect::Access::READ,
+                           CGContext::get_empty_context(), true);
 }
 
 /*
@@ -359,8 +353,9 @@ CVQualifiers CVQualifiers::random_qualifiers(const Type *t) {
 CVQualifiers CVQualifiers::random_qualifiers(const Type *t,
                                              unsigned int const_prob,
                                              unsigned int volatile_prob) {
-  return random_qualifiers(t, Effect::Access::READ, CGContext::get_empty_context(),
-                           false, const_prob, volatile_prob);
+  return random_qualifiers(t, Effect::Access::READ,
+                           CGContext::get_empty_context(), false, const_prob,
+                           volatile_prob);
 }
 
 vector<bool> CVQualifiers::random_stricter_consts(void) const {
@@ -375,8 +370,6 @@ vector<bool> CVQualifiers::random_stricter_consts(void) const {
     // and so on...
     if (is_consts[i] || (depth - i > 2)) {
       consts.push_back(is_consts[i]);
-    } else if (is_volatiles[i] && !CGOptions::allow_const_volatile()) {
-      consts.push_back(false);
     } else {
       bool index = rnd_flipcoin(StricterConstProb());
       consts.push_back(index);
@@ -395,8 +388,6 @@ vector<bool> CVQualifiers::random_stricter_volatiles(void) const {
     // indirections must match
     if (is_volatiles[i] || (i == 0 && depth > 1) || (depth - i > 2)) {
       volatiles.push_back(is_volatiles[i]);
-    } else if (is_consts[i] && !CGOptions::allow_const_volatile()) {
-      volatiles.push_back(false);
     } else {
       bool index = rnd_flipcoin(RegularVolatileProb());
       volatiles.push_back(index);
@@ -452,13 +443,11 @@ CVQualifiers CVQualifiers::random_add_qualifiers(bool no_volatile) const {
     qfer.add_qualifiers(false, false);
     return qfer;
   }
-  // bool is_const = rnd_upto(50);
   bool is_const;
   if (!CGOptions::const_pointers())
     is_const = false;
   else
     is_const = rnd_flipcoin(RegularConstProb());
-  // bool is_volatile = no_volatile ? false : rnd_upto(RegularVolatileProb());
   bool is_volatile;
   if (no_volatile || !CGOptions::volatile_pointers())
     is_volatile = false;
@@ -596,15 +585,4 @@ void CVQualifiers::OutputFirstQuals(std::ostream &out) const {
       assert(0);
     out << "volatile ";
   }
-}
-
-void CVQualifiers::output() const {
-  for (size_t i = 0; i < is_consts.size(); i++) {
-    cout << is_consts[i] << " ";
-  }
-  cout << ", ";
-  for (size_t i = 0; i < is_volatiles.size(); i++) {
-    cout << is_volatiles[i] << " ";
-  }
-  cout << endl;
 }

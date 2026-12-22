@@ -56,23 +56,9 @@ class SafeOpFlags;
 class Variable;
 class CVQualifiers;
 
-enum class eUnaryOps {
-  ePlus,
-  eMinus,
-  eNot,
-  eBitNot
-#if 0  // TODO --- to be implemented
-	ePreInc,
-	ePreDec,
-	ePostInc,
-	ePostDec
-#endif // 0
-};
+enum class eUnaryOps { ePlus, eMinus, eNot, eBitNot };
 inline constexpr unsigned int MAX_UNARY_OP =
     static_cast<unsigned int>(eUnaryOps::eBitNot) + 1;
-#if 0 // TODO --- to be implemented
-inline constexpr eUnaryOps MAX_UNARY_OP = static_cast<eUnaryOps>(ePostDec + 1);
-#endif
 
 enum class eBinaryOps {
   eAdd,
@@ -95,8 +81,7 @@ enum class eBinaryOps {
   eLShift
 };
 inline constexpr eBinaryOps MAX_BINARY_OP =
-    static_cast<eBinaryOps>(static_cast<unsigned int>(eBinaryOps::eLShift) +
-                            1);
+    static_cast<eBinaryOps>(static_cast<unsigned int>(eBinaryOps::eLShift) + 1);
 
 enum class eInvocationType { eBinaryPrim, eUnaryPrim, eFuncCall };
 
@@ -123,8 +108,6 @@ public:
   static FunctionInvocation *
   make_random_binary_ptr_comparison(CGContext &cg_context);
 
-  static FunctionInvocation *make_unary(CGContext &cg_context, eUnaryOps op,
-                                        Expression *operand);
   static FunctionInvocation *make_binary(CGContext &cg_context, eBinaryOps op,
                                          Expression *lhs, Expression *rhs);
 
@@ -135,11 +118,6 @@ public:
   get_called_funcs(std::vector<const FunctionInvocationUser *> &funcs) const;
 
   virtual bool has_uncertain_call(void) const;
-
-  vector<intvec> permute_param_oders(void) const;
-
-  bool visit_unordered_params(vector<const Fact *> &inputs,
-                              CGContext &cg_context) const;
 
   bool has_uncertain_call_recursive(void) const;
 
@@ -165,8 +143,6 @@ public:
 
   virtual void indented_output(std::ostream &out, int indent) const = 0;
 
-  virtual bool safe_invocation() const = 0;
-
   eInvocationType invoke_type;
 
   std::vector<const Expression *> param_value;
@@ -187,10 +163,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // FUNCTION_INVOCATION_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

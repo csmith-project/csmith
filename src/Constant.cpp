@@ -57,21 +57,12 @@ static string GenerateRandomConstant(const Type *type);
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 Constant::Constant(const Type *t, const string &v)
     : Expression(eTermType::eConstant), type(t), value(v) {}
 
-/*
- *
- */
 Constant::Constant(const Constant &c)
     : Expression(eTermType::eConstant), type(c.type), value(c.value) {}
 
-/*
- *
- */
 Constant::~Constant(void) {
   // Nothing else to do.
 }
@@ -170,14 +161,6 @@ static string GenerateRandomLongLongConstant(void) {
 }
 
 // --------------------------------------------------------------
-#if 0
-static string
-GenerateRandomFloatConstant(void)
-{
-	string val = RandomDigits(5) + "." + RandomDigits(5);
-	return val;
-}
-#endif // 0
 
 /*
  * Generate hexadecimal floating point constants [0xF.FFFFFFp-99,
@@ -302,7 +285,6 @@ static string GenerateRandomConstant(const Type *type) {
   } else if (type->eType == eTypeDesc::eSimple) {
     eSimpleType st = type->simple_type;
     assert(st != eSimpleType::eVoid);
-    // assert((eType >= 0) && (eType <= MAX_SIMPLE_TYPES));
     if (rnd_flipcoin(50)) {
       int num = 0;
       if (rnd_flipcoin(50)) {
@@ -328,8 +310,9 @@ static string GenerateRandomConstant(const Type *type) {
         if (!CGOptions::longlong()) {
           oss << (unsigned int)num;
         } else {
-          oss << ((type->simple_type == eSimpleType::eULong) ? (unsigned long)num
-                                                : (unsigned INT64)num);
+          oss << ((type->simple_type == eSimpleType::eULong)
+                      ? (unsigned long)num
+                      : (unsigned long long)num);
         }
         break;
       case eSimpleType::eFloat:
@@ -391,7 +374,6 @@ static string GenerateRandomConstant(const Type *type) {
       case eSimpleType::eUInt128:
         v = GenerateRandomInt128Constant();
         break;
-      // case eDouble:    v = GenerateRandomFloatConstant();		break;
       default:
         assert(0 && "Unsupported type!");
       }
@@ -420,49 +402,12 @@ Constant *Constant::make_random_upto(unsigned int limit) {
   return new Constant(&Type::get_simple_type(eSimpleType::eUInt), oss.str());
 }
 
-Constant *Constant::make_random_nonzero(const Type *type) {
-  string v = GenerateRandomConstant(type);
-  while (StringUtils::str2int(v) == 0) {
-    v = GenerateRandomConstant(type);
-  }
-  return new Constant(type, v);
-}
-
 /*
- * Return a `Constant' representing the integer value `v'.  Note that the
- * return value may not be "fresh."
+ * Return a fresh `Constant' representing the integer value `v'.
  */
 Constant *Constant::make_int(int v) {
-  // Commented out code for the cache:
-  // It's hard for releasint the memory for those cached Constants.
-#if 0
-	static const int cache_size = 256;
-	static bool cache_inited = false;
-	static Constant *cache_constants[cache_size];
-#endif
-
   const Type &int_type = Type::get_simple_type(eSimpleType::eInt);
 
-#if 0
-		// Initialize our cache of small-number constants.
-		if (!cache_inited) {
-			cache_inited = true;
-
-			for (int i = 0; i < cache_size; ++i) {
-				ostringstream oss;
-				oss.str("");
-				oss << i;
-				cache_constants[i] = new Constant(&int_type, oss.str());
-		}
-	}
-
-	// Get small numbers out of the cache.
-	if ((v >= 0) && (v < cache_size)) {
-		return cache_constants[v];
-	}
-#endif
-
-  // Create fresh constants for values outside of our cache limit.
   ostringstream oss;
   oss << v;
   string s =
@@ -493,14 +438,8 @@ string Constant::get_field(size_t fid) const {
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 const Type &Constant::get_type(void) const { return *(type); }
 
-/*
- *
- */
 void Constant::Output(std::ostream &out) const {
   // enclose negative numbers in parenthesis to avoid syntax errors such as
   // "--8"
@@ -524,10 +463,3 @@ void Constant::Output(std::ostream &out) const {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

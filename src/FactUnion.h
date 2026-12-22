@@ -49,26 +49,26 @@ public:
   static FactUnion *make_fact(const Variable *v, int fid = 0);
   static vector<const Fact *> make_facts(const vector<const Variable *> &vars,
                                          int fid);
-  static void doFinalization();
   static bool is_nonreadable_field(const Variable *v,
                                    const std::vector<const Fact *> &facts);
 
-  virtual ~FactUnion(void) {};
+  virtual ~FactUnion(void) {}
 
-  virtual const Variable *get_var(void) const override { return var; };
+  virtual const Variable *get_var(void) const override { return var; }
   virtual bool is_related(const Fact &fact) const override {
     return fact.eCat == eFactCategory::eUnionWrite &&
            var == static_cast<const FactUnion &>(fact).var;
   }
   void set_var(const Variable *v) { var = v; }
-  const Type *get_last_written_type(void) const;
-  int get_last_written_fid(void) const { return last_written_fid; };
+  int get_last_written_fid(void) const { return last_written_fid; }
   static bool is_field_readable(const Variable *v, int fid,
                                 const vector<const Fact *> &facts);
 
   // lattice functions
   virtual bool is_top(void) const override { return last_written_fid == TOP; }
-  virtual bool is_bottom(void) const override { return last_written_fid == BOTTOM; }
+  virtual bool is_bottom(void) const override {
+    return last_written_fid == BOTTOM;
+  }
   virtual void set_top(void) override { last_written_fid = TOP; }
   virtual void set_bottom(void) override { last_written_fid = BOTTOM; }
   virtual bool imply(const Fact &fact) const override;
@@ -84,18 +84,17 @@ public:
   abstract_fact_for_assign(const std::vector<const Fact *> & /*facts*/,
                            const Lhs * /*lhs*/, const Expression * /*rhs*/,
                            std::vector<const Fact *> &) override;
-  // virtual vector<const Fact*> abstract_fact_for_return(const
-  // std::vector<const Fact*>& facts, const ExpressionVariable* rv, const
-  // Function* func);
   virtual Fact *join_var_facts(const vector<const Fact *> &facts,
                                const vector<const Variable *> &vars) const;
   virtual Fact *clone(void) const override;
 
   // output functions
-  virtual bool is_assertable(const Statement * /*s*/) const override { return false; }
+  virtual bool is_assertable(const Statement * /*s*/) const override {
+    return false;
+  }
   virtual void Output(std::ostream &out) const override;
   virtual void OutputAssertion(std::ostream & /*out*/,
-                               const Statement * /*s*/) const override {};
+                               const Statement * /*s*/) const override {}
 
   // constants to indicate lattice top/bottom
   static const int TOP;
@@ -114,10 +113,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // FactUnion_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

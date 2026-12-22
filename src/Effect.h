@@ -63,9 +63,7 @@ public:
   bool is_side_effect_free(void) const { return side_effect_free; }
 
   bool is_read(const Variable *v) const;
-  bool is_read(const std::string &vname) const;
   bool is_written(const Variable *v) const;
-  bool is_written(const std::string &vname) const;
   bool field_is_read(const Variable *v) const;
   bool field_is_written(const Variable *v) const;
   bool sibling_union_field_is_read(const Variable *v) const;
@@ -73,9 +71,6 @@ public:
   bool is_read_partially(const Variable *v) const;
   bool is_written_partially(const Variable *v) const;
   bool union_field_is_read(void) const;
-  bool has_race_with(const Effect &e) const;
-  bool is_empty(void) const;
-  void consolidate(void);
 
   static const Effect &get_empty_effect(void) { return Effect::empty_effect; }
 
@@ -95,8 +90,6 @@ public:
   enum class Access { READ, WRITE };
 
   void Output(std::ostream &out) const;
-  bool has_global_effect(void) const;
-  void update_purity(void);
 
 private:
   std::vector<const Variable *> read_vars;
@@ -112,10 +105,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // EFFECT_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

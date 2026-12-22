@@ -39,9 +39,6 @@
 class CGContext;
 class Variable;
 
-/*
- *
- */
 class ExpressionVariable : public Expression {
 public:
   // Factory method.
@@ -61,13 +58,14 @@ public:
 
   virtual CVQualifiers get_qualifiers(void) const override;
 
-  virtual void get_eval_to_subexps(vector<const Expression *> &subs) const override {
+  virtual void
+  get_eval_to_subexps(vector<const Expression *> &subs) const override {
     subs.push_back(this);
   }
 
   int get_indirect_level(void) const;
 
-  const Variable *get_var(void) const { return &var; };
+  const Variable *get_var(void) const { return &var; }
   //
   virtual std::vector<const ExpressionVariable *>
   get_dereferenced_ptrs(void) const override;
@@ -99,10 +97,3 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // EXPRESSION_VARIABLE_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

@@ -29,10 +29,6 @@
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
-
 #include "Block.h"
 #include "Bookkeeper.h"
 #include "CGOptions.h"
@@ -91,16 +87,9 @@ int Bookkeeper::use_new_var_cnt = 0;
 int Bookkeeper::use_old_var_cnt = 0;
 int Bookkeeper::oob_cnt = 0;
 bool Bookkeeper::rely_on_int_size = false;
-bool Bookkeeper::rely_on_ptr_size = false;
 
-/*
- *
- */
 Bookkeeper::Bookkeeper() {}
 
-/*
- *
- */
 Bookkeeper::~Bookkeeper(void) {
   // Nothing to do.
 }
@@ -111,18 +100,6 @@ static void formatted_output(std::ostream &out, const char *msg, int num) {
 
 static void formatted_outputf(std::ostream &out, const char *msg, double num) {
   out << "XXX " << msg << num << endl;
-}
-
-void Bookkeeper::doFinalization() {
-  Bookkeeper::struct_depth_cnts.clear();
-  Bookkeeper::expr_depth_cnts.clear();
-  Bookkeeper::dereference_level_cnts.clear();
-  Bookkeeper::address_taken_cnt = 0;
-  Bookkeeper::write_dereference_cnts.clear();
-  Bookkeeper::read_dereference_cnts.clear();
-  Bookkeeper::cmp_ptr_to_null = 0;
-  Bookkeeper::cmp_ptr_to_ptr = 0;
-  Bookkeeper::cmp_ptr_to_addr = 0;
 }
 
 int Bookkeeper::stat_blk_depths_for_stmt(const Statement *s) {
@@ -180,11 +157,6 @@ void Bookkeeper::output_statistics(std::ostream &out) {
   output_var_freshness(out);
   if (rely_on_int_size) {
     out << "FYI: the random generator makes assumptions about the integer "
-           "size. See ";
-    out << PLATFORM_CONFIG_FILE << " for more details." << endl;
-  }
-  if (rely_on_ptr_size) {
-    out << "FYI: the random generator makes assumptions about the pointer "
            "size. See ";
     out << PLATFORM_CONFIG_FILE << " for more details." << endl;
   }
@@ -271,30 +243,30 @@ void Bookkeeper::output_pointer_statistics(std::ostream &out) {
   if (ptrs.size() > 0) {
     out << endl;
     formatted_output(out,
-                    "times a variable address is taken: ", address_taken_cnt);
+                     "times a variable address is taken: ", address_taken_cnt);
     formatted_output(out, "times a pointer is dereferenced on RHS: ",
-                    calc_total(read_dereference_cnts));
+                     calc_total(read_dereference_cnts));
     out << "breakdown:" << endl;
     for (size_t i = 1; i < read_dereference_cnts.size(); i++) {
       out << "   depth: " << i << ", occurrence: " << read_dereference_cnts[i]
           << endl;
     }
     formatted_output(out, "times a pointer is dereferenced on LHS: ",
-                    calc_total(write_dereference_cnts));
+                     calc_total(write_dereference_cnts));
     out << "breakdown:" << endl;
     for (size_t i = 1; i < write_dereference_cnts.size(); i++) {
       out << "   depth: " << i << ", occurrence: " << write_dereference_cnts[i]
           << endl;
     }
-    formatted_output(out,
-                    "times a pointer is compared with null: ", cmp_ptr_to_null);
+    formatted_output(
+        out, "times a pointer is compared with null: ", cmp_ptr_to_null);
     formatted_output(
         out, "times a pointer is compared with address of another variable: ",
         cmp_ptr_to_addr);
     formatted_output(out, "times a pointer is compared with another pointer: ",
-                    cmp_ptr_to_ptr);
+                     cmp_ptr_to_ptr);
     formatted_output(out, "times a pointer is qualified to be dereferenced: ",
-                    pointer_avail_for_dereference);
+                     pointer_avail_for_dereference);
 
     // if there are dereferenced pointers
     if (dereference_level_cnts.size()) {
@@ -307,15 +279,15 @@ void Bookkeeper::output_pointer_statistics(std::ostream &out) {
             << ", occurrence: " << dereference_level_cnts[i] << endl;
       }
     }
+    formatted_output(
+        out, "number of pointers point to pointers: ", point_to_pointer);
     formatted_output(out,
-                    "number of pointers point to pointers: ", point_to_pointer);
+                     "number of pointers point to scalars: ", point_to_scalar);
     formatted_output(out,
-                    "number of pointers point to scalars: ", point_to_scalar);
-    formatted_output(out,
-                    "number of pointers point to structs: ", point_to_struct);
+                     "number of pointers point to structs: ", point_to_struct);
     out.precision(3);
     formatted_outputf(out, "percent of pointers has null in alias set: ",
-                     total_has_null_ptr * 100.0 / ptrs.size());
+                      total_has_null_ptr * 100.0 / ptrs.size());
     formatted_outputf(
         out, "average alias set size: ", total_alias_cnt * 1.0 / ptrs.size());
   }
@@ -360,13 +332,17 @@ void Bookkeeper::record_bitfields_writes(const Variable *var) {
  */
 void Bookkeeper::record_pointer_comparisons(const Expression *lhs,
                                             const Expression *rhs) {
-  if (lhs->term_type != eTermType::eFunction && rhs->term_type != eTermType::eFunction) {
+  if (lhs->term_type != eTermType::eFunction &&
+      rhs->term_type != eTermType::eFunction) {
     assert(lhs->get_type().eType == eTypeDesc::ePointer &&
            rhs->get_type().eType == eTypeDesc::ePointer);
-    if ((lhs->term_type == eTermType::eVariable && rhs->term_type == eTermType::eConstant) ||
-        (rhs->term_type == eTermType::eVariable && lhs->term_type == eTermType::eConstant)) {
+    if ((lhs->term_type == eTermType::eVariable &&
+         rhs->term_type == eTermType::eConstant) ||
+        (rhs->term_type == eTermType::eVariable &&
+         lhs->term_type == eTermType::eConstant)) {
       cmp_ptr_to_null++;
-    } else if (lhs->term_type == eTermType::eVariable && rhs->term_type == eTermType::eVariable) {
+    } else if (lhs->term_type == eTermType::eVariable &&
+               rhs->term_type == eTermType::eVariable) {
       const ExpressionVariable *left =
           static_cast<const ExpressionVariable *>(lhs);
       const ExpressionVariable *right =
@@ -395,7 +371,6 @@ void Bookkeeper::record_volatile_access(const Variable *var, int deref_level,
           Bookkeeper::write_volatile_thru_ptr_cnt++;
         }
         Bookkeeper::write_volatile_cnt++;
-        // var->OutputDef(cout);
       } else {
         Bookkeeper::write_non_volatile_cnt++;
       }
@@ -413,13 +388,13 @@ void Bookkeeper::record_volatile_access(const Variable *var, int deref_level,
 }
 
 void Bookkeeper::output_volatile_access_statistics(std::ostream &out) {
-  // size_t i;
-  formatted_output(out, "times a non-volatile is read: ", read_non_volatile_cnt);
   formatted_output(out,
-                  "times a non-volatile is write: ", write_non_volatile_cnt);
+                   "times a non-volatile is read: ", read_non_volatile_cnt);
+  formatted_output(out,
+                   "times a non-volatile is write: ", write_non_volatile_cnt);
   formatted_output(out, "times a volatile is read: ", read_volatile_cnt);
-  formatted_output(out,
-                  "   times read thru a pointer: ", read_volatile_thru_ptr_cnt);
+  formatted_output(
+      out, "   times read thru a pointer: ", read_volatile_thru_ptr_cnt);
   formatted_output(out, "times a volatile is write: ", write_volatile_cnt);
   formatted_output(
       out, "   times written thru a pointer: ", write_volatile_thru_ptr_cnt);
@@ -436,8 +411,6 @@ void Bookkeeper::output_volatile_access_statistics(std::ostream &out) {
 void Bookkeeper::output_bitfields(std::ostream &out) {
   if (CGOptions::bitfields()) {
     out << std::endl;
-    // formatted_output(out, "structs with full-bitfields: ",
-    // structs_with_bitfields);
     formatted_output(
         out, "non-zero bitfields defined in structs: ", bitfields_in_total);
     formatted_output(
@@ -445,17 +418,17 @@ void Bookkeeper::output_bitfields(std::ostream &out) {
     formatted_output(
         out, "const bitfields defined in structs: ", const_bitfields_in_total);
     formatted_output(out, "volatile bitfields defined in structs: ",
-                    volatile_bitfields_in_total);
+                     volatile_bitfields_in_total);
     Bookkeeper::output_counters(out, "structs with bitfields in the program: ",
                                 "indirect level", vars_with_bitfields);
     Bookkeeper::output_counters(out, "full-bitfields structs in the program: ",
                                 "indirect level", vars_with_full_bitfields);
     formatted_output(out, "times a bitfields struct's address is taken: ",
-                    vars_with_bitfields_address_taken_cnt);
+                     vars_with_bitfields_address_taken_cnt);
     formatted_output(out, "times a bitfields struct on LHS: ",
-                    lhs_bitfields_structs_vars_cnt);
+                     lhs_bitfields_structs_vars_cnt);
     formatted_output(out, "times a bitfields struct on RHS: ",
-                    rhs_bitfields_structs_vars_cnt);
+                     rhs_bitfields_structs_vars_cnt);
     formatted_output(out, "times a single bitfield on LHS: ", lhs_bitfield_cnt);
     formatted_output(out, "times a single bitfield on RHS: ", rhs_bitfield_cnt);
   }
@@ -506,9 +479,9 @@ void Bookkeeper::output_jump_statistics(std::ostream &out) {
 void Bookkeeper::output_var_freshness(std::ostream &out) {
   int total = use_new_var_cnt + use_old_var_cnt;
   formatted_outputf(out, "percentage a fresh-made variable is used: ",
-                   use_new_var_cnt * 100.0 / total);
+                    use_new_var_cnt * 100.0 / total);
   formatted_outputf(out, "percentage an existing variable is used: ",
-                   use_old_var_cnt * 100.0 / total);
+                    use_old_var_cnt * 100.0 / total);
 }
 
 void Bookkeeper::output_counters(std::ostream &out, const char *prefix_msg,
@@ -545,10 +518,3 @@ int calc_total(const std::vector<int> &counters) {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Bookkeepers:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

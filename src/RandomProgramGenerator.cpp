@@ -85,10 +85,6 @@ the pointer to pass by value)
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
-
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -96,8 +92,8 @@ the pointer to pass by value)
 
 #include "Common.h"
 
-#include "AbsProgramGenerator.h"
 #include "CGOptions.h"
+#include "ProgramGenerator.h"
 
 #include "git_version.h"
 #include "platform.h"
@@ -105,7 +101,6 @@ the pointer to pass by value)
 
 using namespace std;
 
-// #define PACKAGE_STRING "csmith 1.1.1"
 ///////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------------------
@@ -288,7 +283,7 @@ static void print_help() {
        << endl
        << endl;
   cout << "  --max-pointer-depth <depth>: limit the indirect depth of pointers "
-          "to <depth> (default 2)."
+          "to <depth> (default 5)."
        << endl
        << endl;
   cout << "  --max-struct-fields <num>: limit the number of struct fields to "
@@ -359,7 +354,7 @@ static void print_help() {
        << endl
        << endl;
   cout << "  --builtin-function-prob <num>: set the probability of choosing a "
-          "builtin function (default is 20)."
+          "builtin function (default is 50)."
        << endl
        << endl;
 
@@ -375,10 +370,6 @@ static void print_help() {
           "Extensions------------------------------"
        << endl
        << endl;
-  cout << " --function-attributes | --no-func-attributes: enable | disable "
-          "generate common function attributes (disabled by default)."
-       << endl
-       << endl;
   cout << " --type-attributes | --no-type-attributes: enable | disable "
           "generate common type attributes (disabled by default)."
        << endl
@@ -389,11 +380,6 @@ static void print_help() {
        << endl;
   cout << " --variable-attributes | --no-variable-attributes: enable | disable "
           "generate common variable attributes (disabled by default)."
-       << endl
-       << endl;
-  cout << " --compiler-attributes | --no-compiler-attributes: enable | disable "
-          "generate function, type, label and variable attributes (disabled by "
-          "default)."
        << endl
        << endl;
   cout << "  --int128 | --no-int128: enable | disable generate __int128 as "
@@ -415,37 +401,14 @@ static void print_advanced_help() {
           "Csmith's"
        << endl;
   cout << "original developers:" << endl << endl;
-  // file split options
-  cout << "  --max-split-files <num>: evenly split a generated program into "
-          "<num> different files(default 0)."
-       << endl
-       << endl;
-  cout << "  --split-files-dir <dir>: generate split-files into <dir> (default "
-          "./output)."
-       << endl
-       << endl;
 
   cout << "  --max-nested-struct-level <num>: limit maximum nested level of "
-          "structs to <num>(default 0)." << endl << endl;
+          "structs to <num> (default 3)."
+       << endl
+       << endl;
 
   // target platforms
   cout << "  --ccomp: generate compcert-compatible code" << endl << endl;
-
-  // symblic excutions
-  cout << "  --klee: enable klee extension" << endl << endl;
-  cout << "  --crest: enable crest extension" << endl << endl;
-
-  // coverage test options
-  cout << "  --coverage-test: enable coverage-test extension" << endl << endl;
-  cout << "  --coverage-test-size <num>: specify size (default 500) of the "
-          "array generated to test coverage. ";
-  cout << "Can only be used with --coverage-test." << endl << endl;
-
-  cout << "  --func1_max_params <num>: specify the number of symbolic "
-          "variables passed to func_1 (default 3). ";
-  cout << "Only used when --crest | --klee | --coverage-test is enabled."
-       << endl
-       << endl;
 
   // struct/union related options
   cout << "  --fixed-struct-fields: fix the size of struct fields to "
@@ -458,10 +421,6 @@ static void print_advanced_help() {
        << endl;
   cout << "  --arg-structs | --no-arg-structs: enable | disable structs being "
           "used as args (enabled by default)."
-       << endl
-       << endl;
-  cout << "  --return-unions | --no-return-unions: enable | disable return "
-          "unions from a function (enabled by default)."
        << endl
        << endl;
   cout << "  --arg-unions | --no-arg-unions: enable | disable unions being "
@@ -526,6 +485,13 @@ static void print_advanced_help() {
        << endl
        << endl;
 
+  cout << "  --pedantic-pointers | --no-pedantic-pointers: enable | disable "
+          "adding casts so that pointers to incompatible types are never "
+          "compared, assigned, passed, or returned without a cast, as required "
+          "by the C standard. (enabled by default)"
+       << endl
+       << endl;
+
   cout << "  --dangling-global-pointers | --no-dangling-global-pointers: "
           "enable | disable to reset all dangling global pointers to null at "
           "the end of main. (enabled by default)"
@@ -533,16 +499,6 @@ static void print_advanced_help() {
        << endl;
 
   cout << "  --check-global: print the values of all integer global variables."
-       << endl
-       << endl;
-
-  cout << "  --monitor-funcs <name1,name2...>: dump the checksums after each "
-          "statement in the monitored functions."
-       << endl
-       << endl;
-
-  cout << "  --step-hash-by-stmt: dump the checksum after each statement. It "
-          "is applied to all functions unless --monitor-funcs is specified."
        << endl
        << endl;
 
@@ -593,20 +549,6 @@ static void print_advanced_help() {
        << endl
        << endl;
 
-  cout << "  --null-ptr-deref-prob <N>: allow null pointers to be dereferenced "
-          "with probability N% (0 by default)."
-       << endl
-       << endl;
-
-  cout << "  --dangling-ptr-deref-prob <N>: allow dangling pointers to be "
-          "dereferenced with probability N% (0 by default)."
-       << endl
-       << endl;
-
-  cout << "  --max-struct-nested-level: controls the max depth of nested "
-          "structs (default is 3)."
-       << endl
-       << endl;
   cout
       << "  --no-hash-value-printf: do not emit printf on the index of an array"
       << endl
@@ -622,10 +564,6 @@ static void print_advanced_help() {
 
   // type size options
   cout << "  --int-size <size>: specify integer size of target (default taken "
-          "from platform.info if it exists otherwise from host)"
-       << endl
-       << endl;
-  cout << "  --ptr-size <size>: specify pointer size of target (default taken "
           "from platform.info if it exists otherwise from host)"
        << endl
        << endl;
@@ -701,65 +639,8 @@ int main(int argc, char **argv) {
       continue;
     }
 
-    if (strcmp(argv[i], "--func1_max_params") == 0) {
-      unsigned long num = 0;
-      i++;
-      arg_check(argc, i);
-      if (!parse_int_arg(argv[i], &num))
-        exit(-1);
-      CGOptions::func1_max_params(num);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--klee") == 0) {
-      CGOptions::klee(true);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--crest") == 0) {
-      CGOptions::crest(true);
-      continue;
-    }
-
     if (strcmp(argv[i], "--ccomp") == 0) {
       CGOptions::ccomp(true);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--coverage-test") == 0) {
-      CGOptions::coverage_test(true);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--coverage-test-size") == 0) {
-      unsigned long size = 0;
-      i++;
-      arg_check(argc, i);
-      if (!parse_int_arg(argv[i], &size))
-        exit(-1);
-      CGOptions::coverage_test_size(size);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--max-split-files") == 0) {
-      unsigned long size = 0;
-      i++;
-      arg_check(argc, i);
-      if (!parse_int_arg(argv[i], &size))
-        exit(-1);
-      CGOptions::max_split_files(size);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--split-files-dir") == 0) {
-      string dir;
-      i++;
-      arg_check(argc, i);
-      if (!parse_string_arg(argv[i], dir)) {
-        cout << "please specify <dir>" << std::endl;
-        exit(-1);
-      }
-      CGOptions::split_files_dir(dir);
       continue;
     }
 
@@ -982,16 +863,6 @@ int main(int argc, char **argv) {
       continue;
     }
 
-    if (strcmp(argv[i], "--function-attributes") == 0) {
-      CGOptions::func_attr_flag(true);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--no-function_attributes") == 0) {
-      CGOptions::func_attr_flag(false);
-      continue;
-    }
-
     if (strcmp(argv[i], "--type-attributes") == 0) {
       CGOptions::type_attr_flag(true);
       continue;
@@ -1018,22 +889,6 @@ int main(int argc, char **argv) {
     }
 
     if (strcmp(argv[i], "--no-variable-attributes") == 0) {
-      CGOptions::var_attr_flag(false);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--compiler-attributes") == 0) {
-      CGOptions::func_attr_flag(true);
-      CGOptions::type_attr_flag(true);
-      CGOptions::label_attr_flag(true);
-      CGOptions::var_attr_flag(true);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--no-compiler-attributes") == 0) {
-      CGOptions::func_attr_flag(false);
-      CGOptions::type_attr_flag(false);
-      CGOptions::label_attr_flag(false);
       CGOptions::var_attr_flag(false);
       continue;
     }
@@ -1103,6 +958,16 @@ int main(int argc, char **argv) {
       continue;
     }
 
+    if (strcmp(argv[i], "--pedantic-pointers") == 0) {
+      CGOptions::pedantic_pointers(true);
+      continue;
+    }
+
+    if (strcmp(argv[i], "--no-pedantic-pointers") == 0) {
+      CGOptions::pedantic_pointers(false);
+      continue;
+    }
+
     if (strcmp(argv[i], "--jumps") == 0) {
       CGOptions::jumps(true);
       continue;
@@ -1130,16 +995,6 @@ int main(int argc, char **argv) {
 
     if (strcmp(argv[i], "--no-arg-structs") == 0) {
       CGOptions::arg_structs(false);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--return-unions") == 0) {
-      CGOptions::return_unions(true);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--no-return-unions") == 0) {
-      CGOptions::return_unions(false);
       continue;
     }
 
@@ -1288,11 +1143,6 @@ int main(int argc, char **argv) {
       continue;
     }
 
-    if (strcmp(argv[i], "--step-hash-by-stmt") == 0) {
-      CGOptions::step_hash_by_stmt(true);
-      continue;
-    }
-
     if (strcmp(argv[i], "--stop-by-stmt") == 0) {
       unsigned long num;
       i++;
@@ -1300,19 +1150,6 @@ int main(int argc, char **argv) {
       if (!parse_int_arg(argv[i], &num))
         exit(-1);
       CGOptions::stop_by_stmt(num);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--monitor-funcs") == 0) {
-      string vname;
-      i++;
-      arg_check(argc, i);
-      if (!parse_string_arg(argv[i], vname)) {
-        cout << "please specify name(s) of the func(s) you want to monitor"
-             << std::endl;
-        exit(-1);
-      }
-      CGOptions::monitored_funcs(vname);
       continue;
     }
 
@@ -1375,8 +1212,6 @@ int main(int argc, char **argv) {
     }
 
     if (strcmp(argv[i], "--concise") == 0) {
-      // CGOptions::quiet(true);
-      // CGOptions::paranoid(false);
       CGOptions::concise(true);
       continue;
     }
@@ -1480,26 +1315,6 @@ int main(int argc, char **argv) {
       continue;
     }
 
-    if (strcmp(argv[i], "--null-ptr-deref-prob") == 0) {
-      unsigned long prob;
-      i++;
-      arg_check(argc, i);
-      if (!parse_int_arg(argv[i], &prob))
-        exit(-1);
-      CGOptions::null_pointer_dereference_prob(prob);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--dangling-ptr-deref-prob") == 0) {
-      unsigned long prob;
-      i++;
-      arg_check(argc, i);
-      if (!parse_int_arg(argv[i], &prob))
-        exit(-1);
-      CGOptions::dead_pointer_dereference_prob(prob);
-      continue;
-    }
-
     if (strcmp(argv[i], "--max-expr-complexity") == 0) {
       unsigned long comp;
       i++;
@@ -1517,16 +1332,6 @@ int main(int argc, char **argv) {
       if (!parse_int_arg(argv[i], &depth))
         exit(-1);
       CGOptions::max_blk_depth(depth);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--max-struct-nested-level") == 0) {
-      unsigned long depth;
-      i++;
-      arg_check(argc, i);
-      if (!parse_int_arg(argv[i], &depth))
-        exit(-1);
-      CGOptions::max_nested_struct_level(depth);
       continue;
     }
 
@@ -1669,34 +1474,9 @@ int main(int argc, char **argv) {
       CGOptions::int_size(size);
       continue;
     }
-
-    if (strcmp(argv[i], "--ptr-size") == 0) {
-      unsigned long size;
-      i++;
-      arg_check(argc, i);
-      if (!parse_int_arg(argv[i], &size))
-        exit(-1);
-      CGOptions::pointer_size(size);
-      continue;
-    }
-
-    if (strcmp(argv[i], "--fast-execution") == 0) {
-      CGOptions::lang_cpp(true);
-      // jumps can easily cause infinite loops. Just disable them
-      CGOptions::jumps(false);
-      // large arrays are also reported to cause slow execution
-      CGOptions::max_array_length_per_dimension(5);
-      continue;
-    }
     // OMIT help
 
     // OMIT compute-hash
-
-    // OMIT depth-protect
-
-    // OMIT wrap-volatiles
-
-    // OMIT allow-const-volatile
 
     // OMIT allow-int64
 
@@ -1719,8 +1499,8 @@ int main(int argc, char **argv) {
     exit(-1);
   }
 
-  AbsProgramGenerator *generator =
-      AbsProgramGenerator::CreateInstance(argc, argv, g_Seed);
+  ProgramGenerator *generator =
+      ProgramGenerator::CreateInstance(argc, argv, g_Seed);
   if (!generator) {
     cout << "error: can't create generator!" << std::endl;
     exit(-1);
@@ -1728,15 +1508,7 @@ int main(int argc, char **argv) {
   generator->goGenerator();
   delete generator;
 
-  //	file.close();
   return 0;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

@@ -61,12 +61,3 @@ static void platform_main_end(uint32_t crc, int flag) {
 /*****************************************************************************/
 
 #endif /* PLATFORM_MSP430_H */
-
-/*
- * Local Variables:
- * c-basic-offset: 4
- * tab-width: 4
- * End:
- */
-
-/* End of file. */

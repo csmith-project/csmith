@@ -64,14 +64,6 @@ std::string RandomHexDigits(int num) {
   return str;
 }
 
-std::string RandomDigits(int num) {
-  std::string str;
-  while (num--) {
-    str += "0123456789"[genrand() % 10];
-  }
-  return str;
-}
-
 unsigned int rnd_upto(const unsigned int n, const Filter *f) {
   unsigned int v = genrand() % n;
   if (f) {
@@ -99,10 +91,3 @@ unsigned int rnd_upto_or_zero(const unsigned int n) {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

@@ -152,8 +152,6 @@ const FactPointTo *FactPointTo::mark_func_end(const Statement *stm) const {
   return 0;
 }
 
-int FactPointTo::size() const { return point_to_vars.size(); }
-
 vector<const Fact *>
 FactPointTo::rhs_to_lhs_transfer(const vector<const Fact *> &facts,
                                  const vector<const Variable *> &lvars,
@@ -168,7 +166,8 @@ FactPointTo::rhs_to_lhs_transfer(const vector<const Fact *> &facts,
   if (rhs == nullptr) {
     return FactPointTo::make_facts(lvars, garbage_ptr);
   }
-  if (rhs->get_type().eType != eTypeDesc::ePointer && rhs->get_type().eType != eTypeDesc::eUnion) {
+  if (rhs->get_type().eType != eTypeDesc::ePointer &&
+      rhs->get_type().eType != eTypeDesc::eUnion) {
     if (rhs->equals(0) && rhs->get_type().SizeInBytes() != SIZE_UNKNOWN &&
         rhs->get_type().SizeInBytes() >= 8) {
       return FactPointTo::make_facts(lvars, null_ptr);
@@ -238,8 +237,9 @@ FactPointTo::rhs_to_lhs_transfer(const vector<const Fact *> &facts,
         vector<const Variable *> pointers;
         fiu->get_func()->rv->find_pointer_fields(pointers);
         for (size_t i = 0; i < lvars.size(); i++) {
-          const FactPointTo *rv_fact = dynamic_cast<const FactPointTo *>(
-              get_return_fact_for_invocation(fiu, pointers[i], eFactCategory::ePointTo));
+          const FactPointTo *rv_fact =
+              dynamic_cast<const FactPointTo *>(get_return_fact_for_invocation(
+                  fiu, pointers[i], eFactCategory::ePointTo));
           const FactPointTo *fp =
               FactPointTo::make_fact(lvars[i], rv_fact->get_point_to_vars());
           ret_facts.push_back(fp);
@@ -247,8 +247,9 @@ FactPointTo::rhs_to_lhs_transfer(const vector<const Fact *> &facts,
         return ret_facts;
       } else {
         // find the fact regarding return variable
-        const FactPointTo *rv_fact = dynamic_cast<const FactPointTo *>(
-            get_return_fact_for_invocation(fiu, fiu->get_func()->rv, eFactCategory::ePointTo));
+        const FactPointTo *rv_fact =
+            dynamic_cast<const FactPointTo *>(get_return_fact_for_invocation(
+                fiu, fiu->get_func()->rv, eFactCategory::ePointTo));
         assert(rv_fact);
         return FactPointTo::make_facts(lvars, rv_fact->get_point_to_vars());
       }
@@ -351,43 +352,20 @@ FactPointTo::make_facts(const vector<const Variable *> &vars,
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-/*
- *
- */
-FactPointTo::FactPointTo(const Variable *v) : Fact(eFactCategory::ePointTo), var(v) {
+FactPointTo::FactPointTo(const Variable *v)
+    : Fact(eFactCategory::ePointTo), var(v) {
   // every pointer starts from un-initialized state
   point_to_vars.push_back(garbage_ptr);
 }
 
-/*
- *
- */
 FactPointTo::FactPointTo(const Variable *v, const vector<const Variable *> &set)
     : Fact(eFactCategory::ePointTo), var(v), point_to_vars(set) {}
 
-/*
- *
- */
 FactPointTo::FactPointTo(const Variable *v, const Variable *point_to)
     : Fact(eFactCategory::ePointTo), var(v) {
   point_to_vars.push_back(point_to);
 }
 
-#if 0
-/*
- *
- */
-FactPointTo::FactPointTo(const FactPointTo& f) :
-    Fact(eFactCategory::ePointTo),
-    var(f.get_var()),
-    point_to_vars(f.get_point_to_vars())
-{
-}
-#endif
-
-/*
- *
- */
 FactPointTo::~FactPointTo(void) {
   // Nothing else to do.
 }
@@ -406,68 +384,36 @@ bool FactPointTo::point_to(const Variable *v) const {
 
 /*
  * return true if ptr is either null nore dangling in the given context
- * tell the analyzer sometimes it's ok to dereference null/dead pointers
+ * return true if the pointer is known to be neither null nor dangling
  */
 bool FactPointTo::is_valid_ptr(const Variable *p,
                                const std::vector<const Fact *> &facts) {
   FactPointTo fp(p);
   const FactPointTo *fact =
       static_cast<const FactPointTo *>(find_related_fact(facts, &fp));
-  return fact &&
-         (CGOptions::null_pointer_dereference_prob() > 0 || !fact->is_null()) &&
-         (CGOptions::dead_pointer_dereference_prob() > 0 || !fact->is_dead());
+  return fact && !fact->is_null() && !fact->is_dead();
 }
 
 /*
- * return true if ptr is either null nore dangling in the given context
+ * return true if var can be used to get a value of the given type without
+ * dereferencing a null or dangling pointer
  */
-bool FactPointTo::is_valid_ptr(const char *name,
-                               const std::vector<const Fact *> &facts) {
-  for (size_t i = 0; i < facts.size(); i++) {
-    if (facts[i]->get_var()->name == name) {
-      if (facts[i]->eCat == eFactCategory::ePointTo) {
-        const FactPointTo *fact = static_cast<const FactPointTo *>(facts[i]);
-        return (!fact->is_null() && !fact->is_dead());
-      }
-    }
-  }
-  return true;
-}
-
-/*
- *  validate the pointer with some chance of overlooking safety check
- *  this can create some null/dangling pointer dereferences, which
- *  are used to test static analyzers (not compilers)
- */
-int FactPointTo::opportunistic_validate(
-    const Variable *var, const Type *type,
-    const std::vector<const Fact *> &facts) {
+bool FactPointTo::is_safe_to_deref(const Variable *var, const Type *type,
+                                   const std::vector<const Fact *> &facts) {
   if (var->type->get_indirect_level() <= type->get_indirect_level()) {
-    return 1;
+    return true;
   }
   FactPointTo tmp(var->get_collective());
   const FactPointTo *fp =
       dynamic_cast<const FactPointTo *>(find_related_fact(facts, &tmp));
   if (fp == 0)
-    return 0;
-  int ret = 0;
-  if (fp->is_null()) {
-    if (rnd_flipcoin(CGOptions::null_pointer_dereference_prob())) {
-      ret = 2;
-    } else {
-      return 0;
-    }
-  } else {
-    ret = 1;
+    return false;
+  if (fp->is_null() || fp->is_dead()) {
+    // The result is always false, but drawing a random number here keeps the
+    // program generated for each seed stable.
+    return rnd_flipcoin(0);
   }
-  if (fp->is_dead()) {
-    if (rnd_flipcoin(CGOptions::dead_pointer_dereference_prob())) {
-      ret = 2;
-    } else {
-      return 0;
-    }
-  }
-  return ret;
+  return true;
 }
 
 /*
@@ -478,8 +424,7 @@ bool FactPointTo::is_dangling_ptr(const Variable *p,
   FactPointTo fp(p);
   const FactPointTo *fact =
       static_cast<const FactPointTo *>(find_related_fact(facts, &fp));
-  return (fact &&
-          (fact->is_dead() && CGOptions::dead_pointer_dereference_prob() == 0));
+  return fact && fact->is_dead();
 }
 
 /* return true if the variable has any chance to be a local variable after
@@ -525,19 +470,6 @@ bool FactPointTo::is_pointing_to_locals(const Variable *v, const Block *b,
     }
   }
   return false;
-}
-
-std::string FactPointTo::point_to_str(const Variable *v) {
-  if (v == null_ptr) {
-    return "0";
-  } else if (v == tbd_ptr) {
-    return "tbd";
-  } else if (v == garbage_ptr) {
-    return "garbage";
-  }
-  string s = "&";
-  s += v->name;
-  return s;
 }
 
 bool FactPointTo::equal(const Fact &f) const {
@@ -621,10 +553,12 @@ void output_var(const Variable *var, std::ostream &out) {
   }
 }
 
-/*
- *
- */
 void FactPointTo::Output(std::ostream &out) const {
+  // C11 6.5.8p2 and 6.5.9p2 require the compared pointers to have compatible
+  // types, but the pointee may differ from the pointer's type (e.g., in
+  // signedness). With --pedantic-pointers, compare both sides as void*;
+  // the relational range checks need the cast on both operands.
+  const char *cast = CGOptions::pedantic_pointers() ? "(void*)" : "";
   for (size_t i = 0; i < point_to_vars.size(); i++) {
     if (i > 0) {
       out << " || ";
@@ -632,13 +566,13 @@ void FactPointTo::Output(std::ostream &out) const {
     const Variable *pointee = point_to_vars[i];
     if (pointee->isArray || pointee->is_array_field()) {
       // const ArrayVariable* av = (const ArrayVariable*)pointee;
-      out << "(";
+      out << "(" << cast;
       output_var(var, out);
-      out << " >= &";
+      out << " >= " << cast << "&";
       pointee->OutputLowerBound(out);
-      out << " && ";
+      out << " && " << cast;
       output_var(var, out);
-      out << " <= &";
+      out << " <= " << cast << "&";
       pointee->OutputUpperBound(out);
       out << ")";
       continue;
@@ -652,7 +586,7 @@ void FactPointTo::Output(std::ostream &out) const {
     } else if (pointee == null_ptr) {
       out << "0";
     } else {
-      out << "&";
+      out << cast << "&";
       pointee->Output(out);
     }
   }
@@ -700,65 +634,6 @@ std::vector<const Variable *> FactPointTo::merge_pointees_of_pointers(
     }
   }
   return pointee_vars;
-}
-
-/*
- * check if one of the array indices is based on given variable, if yes,
- * modifying given variable would render the point-to fact undeterministic. For
- * example, if pointer p points to a[j], and j is modified, now instead of a
- * single array member, p could be pointing to any member in array a. We use
- * constant -1 to denote this fact
- */
-const FactPointTo *
-FactPointTo::update_with_modified_index(const Variable *index_var) const {
-  vector<const Variable *> pointees = point_to_vars;
-  bool changed = false;
-  for (size_t j = 0; j < point_to_vars.size(); j++) {
-    const Variable *v = point_to_vars[j];
-    while (v->field_var_of) {
-      v = v->field_var_of;
-    }
-    // if v is an itemized array variable, check it's indices
-    if (v->isArray && v->get_collective() != v) {
-      const ArrayVariable *av = static_cast<const ArrayVariable *>(v);
-      ArrayVariable *new_av = 0;
-      vector<size_t> modified;
-      for (size_t k = 0; k < av->get_indices().size(); k++) {
-        const Expression *exp = av->get_indices()[k];
-        if (exp->use_var(index_var)) {
-          modified.push_back(k);
-        }
-      }
-      if (!modified.empty()) {
-        new_av = new ArrayVariable(*av);
-        for (size_t k = 0; k < modified.size(); k++) {
-          Constant *neg1 = new Constant(get_int_type(), "-1");
-          new_av->set_index(modified[k], neg1);
-        }
-      }
-      if (new_av) {
-        pointees[j] = new_av;
-        changed = true;
-      }
-    }
-  }
-  if (changed) {
-    return make_fact(var, pointees);
-  }
-  return this;
-}
-
-void FactPointTo::update_facts_with_modified_index(
-    std::vector<const Fact *> &facts, const Variable *index_var) {
-  for (size_t i = 0; i < facts.size(); i++) {
-    if (facts[i]->eCat == eFactCategory::ePointTo) {
-      const FactPointTo *fp = static_cast<const FactPointTo *>(facts[i]);
-      const FactPointTo *new_fp = fp->update_with_modified_index(index_var);
-      if (new_fp != fp) {
-        facts[i] = new_fp;
-      }
-    }
-  }
 }
 
 void FactPointTo::update_ptr_aliases(
@@ -830,10 +705,3 @@ int FactPointTo::find_union_pointees(const vector<const Fact *> &facts,
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

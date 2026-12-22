@@ -38,21 +38,16 @@
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
 #include "Function.h"
 
 #include <cassert>
 
-#include "Attribute.h"
 #include "Block.h"
 #include "CGContext.h"
 #include "CGOptions.h"
 #include "Common.h"
 #include "Constant.h"
 #include "Effect.h"
-#include "ExtensionMgr.h"
 #include "Fact.h"
 #include "FactMgr.h"
 #include "FactPointTo.h"
@@ -68,58 +63,10 @@ using namespace std;
 
 ///////////////////////////////////////////////////////////////////////////////
 
-AttributeGenerator func_attr_generator;
 static vector<Function *> FuncList; // List of all functions in the program
 static vector<FactMgr *> FMList;    // list of fact managers for each function
-static bool param_first = true; // Flag to track output of commas
+static bool param_first = true;     // Flag to track output of commas
 static int builtin_functions_cnt;
-
-static std::vector<string> common_func_attributes;
-
-void Function::InitializeAttributes() {
-  if (CGOptions::func_attr_flag()) {
-    vector<string> common_func_attributes = {"artificial",
-                                             "flatten",
-                                             "no_reorder",
-                                             "hot",
-                                             "cold",
-                                             "noipa",
-                                             "used",
-                                             "unused",
-                                             "nothrow",
-                                             "deprecated",
-                                             "no_icf",
-                                             "no_profile_instrument_function",
-                                             "noclone",
-                                             "no_instrument_function",
-                                             "no_sanitize_address",
-                                             "no_sanitize_thread",
-                                             "no_sanitize_undefined",
-                                             "no_split_stack",
-                                             "noinline",
-                                             "noplt",
-                                             "stack_protect"};
-    for (auto itr = common_func_attributes.begin();
-         itr < common_func_attributes.end(); itr++)
-      func_attr_generator.attributes.push_back(
-          new BooleanAttribute(*itr, FuncAttrProb()));
-
-    func_attr_generator.attributes.push_back(new MultiChoiceAttribute(
-        "visibility", FuncAttrProb(),
-        {"default", "hidden", "protected", "internal"}));
-    func_attr_generator.attributes.push_back(new MultiChoiceAttribute(
-        "no_sanitize", FuncAttrProb(),
-        {"address", "thread", "undefined", "kernel-address", "pointer-compare",
-         "pointer-subtract", "leak"}));
-    func_attr_generator.attributes.push_back(new MultiChoiceAttribute(
-        "optimize", FuncAttrProb(),
-        {"-O0", "-O1", "-O2", "-O3", "-Os", "-Ofast", "-Og"}));
-    func_attr_generator.attributes.push_back(
-        new AlignedAttribute("aligned", FuncAttrProb(), 16));
-    func_attr_generator.attributes.push_back(
-        new SectionAttribute("section", FuncAttrProb()));
-  }
-}
 
 /*
  * find FactMgr for a function
@@ -133,42 +80,8 @@ FactMgr *get_fact_mgr_for_func(const Function *func) {
   return 0;
 }
 
-/*
- *
- */
 FactMgr *get_fact_mgr(const CGContext *cg) {
   return get_fact_mgr_for_func(cg->get_current_func());
-}
-
-int find_function_in_set(const vector<const Function *> &set,
-                         const Function *f) {
-  for (size_t i = 0; i < set.size(); i++) {
-    if (set[i] == f) {
-      return i;
-    }
-  }
-  return -1;
-}
-
-const Block *find_blk_for_var(const Variable *v) {
-  if (v->is_global()) {
-    return nullptr;
-  }
-  for (size_t i = 0; i < FuncList.size(); i++) {
-    const Function *func = FuncList[i];
-    // for a parameter of a function, pretend it's a variable belongs to the top
-    // block
-    if (v->is_argument() && find_variable_in_set(func->param, v) != -1) {
-      return func->body;
-    }
-    for (size_t j = 0; j < func->blocks.size(); j++) {
-      const Block *blk = func->blocks[j];
-      if (find_variable_in_set(blk->local_vars, v) != -1) {
-        return blk;
-      }
-    }
-  }
-  return nullptr;
 }
 
 bool Function::is_var_on_stack(const Variable *var,
@@ -202,7 +115,6 @@ bool Function::is_var_visible(const Variable *var, const Statement *stm) const {
  */
 bool Function::is_var_oos(const Variable *var, const Statement *stm) const {
   if (!is_var_visible(var, stm)) {
-    // return true;
     for (size_t i = 0; i < blocks.size(); i++) {
       if (find_variable_in_set(blocks[i]->local_vars, var) != -1) {
         return true;
@@ -219,23 +131,14 @@ bool Function::reach_max_functions_cnt() {
 
 const vector<Function *> &get_all_functions(void) { return FuncList; }
 
-/*
- *
- */
 // unsigned
 long FuncListSize(void) { return FuncList.size(); }
 
-/*
- *
- */
 Function *GetFirstFunction(void) {
   assert((builtin_functions_cnt >= 0) && "Invalid builtin_functions_cnt!");
   return FuncList[builtin_functions_cnt];
 }
 
-/*
- *
- */
 static string RandomFunctionName(void) { return gensym("func_"); }
 
 /*-------------------------------------------------------------
@@ -276,10 +179,6 @@ Function *Function::choose_func(const vector<Function *> &funcs,
     // if type = 0, we don't care
     if (type && !type->is_convertable((*i)->return_type))
       continue;
-    // Changing the behavior of is_convertable is quite dangerous.
-    // Making constraint here has less global effect.
-    // if (type && (*i)->return_type->is_float() && !type->is_float())
-    //	continue;
     if (qfer && (*i)->rv && !qfer->match((*i)->rv->qfer))
       continue;
     // We cannot call a function that has an as-yet unknown effect.
@@ -298,16 +197,7 @@ Function *Function::choose_func(const vector<Function *> &funcs,
         continue;
       }
     }
-    //// TODO: is this too strong for what we want?
-    // if (!((*i)->get_feffect().is_side_effect_free())
-    //	&& !effect_context.is_side_effect_free()) {
-    //	continue;
-    // }
-    //// We cannot call a function that has a race with the current context.
-    // if ((*i)->get_feffect().has_race_with(effect_context)) {
-    //	continue;
-    // }
-    //  Otherwise, this is an acceptable choice.
+    // Otherwise, this is an acceptable choice.
     if ((*i)->is_builtin)
       ok_builtin_funcs.push_back(*i);
     else
@@ -324,9 +214,6 @@ Function *Function::choose_func(const vector<Function *> &funcs,
   return f;
 }
 
-/*
- *
- */
 static unsigned int ParamListProbability() {
   return rnd_upto(CGOptions::max_params());
 }
@@ -351,9 +238,6 @@ static void GenerateParameterListFromString(Function &currFunc,
   }
 }
 
-/*
- *
- */
 static void GenerateParameterList(Function &curFunc) {
   const unsigned int max = ParamListProbability();
 
@@ -368,9 +252,6 @@ static void GenerateParameterList(Function &curFunc) {
   }
 }
 
-/*
- *
- */
 Function::Function(const string &name, const Type *return_type)
     : name(name), return_type(return_type), body(0), fact_changed(false),
       union_field_read(false), is_inlined(false), is_builtin(false),
@@ -396,11 +277,11 @@ Function *Function::make_random_signature(const CGContext &cg_context,
   // dummy variable representing return variable, we don't care about the type,
   // so use 0
   string rvname = f->name + "_" + "rv";
-  f->alias_name = f->name + "_alias";
   CVQualifiers ret_qfer =
-      qfer == 0 ? CVQualifiers::random_qualifiers(type, Effect::Access::READ,
-                                                  cg_context, true)
-                : qfer->random_qualifiers(true, Effect::Access::READ, cg_context);
+      qfer == 0
+          ? CVQualifiers::random_qualifiers(type, Effect::Access::READ,
+                                            cg_context, true)
+          : qfer->random_qualifiers(true, Effect::Access::READ, cg_context);
   f->rv = Variable::CreateVariable(rvname, type, nullptr, &ret_qfer);
   GenerateParameterList(*f);
   FMList.push_back(new FactMgr(f));
@@ -409,19 +290,6 @@ Function *Function::make_random_signature(const CGContext &cg_context,
   return f;
 }
 
-/*
- *
- */
-Function *Function::make_random(const CGContext &cg_context, const Type *type,
-                                const CVQualifiers *qfer) {
-  Function *f = make_random_signature(cg_context, type, qfer);
-  f->GenerateBody(cg_context);
-  return f;
-}
-
-/*
- *
- */
 Function *Function::make_first(void) {
   const Type *ty = RandomReturnType();
 
@@ -429,15 +297,12 @@ Function *Function::make_first(void) {
   // dummy variable representing return variable, we don't care about the type,
   // so use 0
   string rvname = f->name + "_" + "rv";
-  f->alias_name = f->name + "_alias";
   CVQualifiers ret_qfer = CVQualifiers::random_qualifiers(ty);
   f->rv = Variable::CreateVariable(rvname, ty, nullptr, &ret_qfer);
 
   // create a fact manager for this function, with empty global facts
   FactMgr *fm = new FactMgr(f);
   FMList.push_back(fm);
-
-  ExtensionMgr::GenerateFirstParameterList(*f);
 
   // No Parameter List
   f->GenerateBody(CGContext::get_empty_context());
@@ -451,20 +316,14 @@ Function *Function::make_first(void) {
 
   // collect info about global dangling pointers
   fm->find_dangling_global_ptrs(f);
-
-  f->InitializeAttributes();
   return f;
 }
 
-/*
- *
- */
 static int OutputFormalParam(Variable *var, std::ostream *pOut) {
   std::ostream &out = *pOut;
   if (!param_first)
     out << ", ";
   param_first = false;
-  // var->type->Output( out );
   if (!CGOptions::arg_structs() && var->type)
     assert(var->type->eType != eTypeDesc::eStruct);
   if (!CGOptions::arg_unions() && var->type)
@@ -475,9 +334,6 @@ static int OutputFormalParam(Variable *var, std::ostream *pOut) {
   return 0;
 }
 
-/*
- *
- */
 void Function::OutputFormalParamList(std::ostream &out) {
   if (param.size() == 0) {
     assert(Type::void_type);
@@ -490,14 +346,9 @@ void Function::OutputFormalParamList(std::ostream &out) {
   }
 }
 
-/*
- *
- */
 void Function::OutputHeader(std::ostream &out) {
   if (!CGOptions::return_structs() && return_type)
     assert(return_type->eType != eTypeDesc::eStruct);
-  if (!CGOptions::return_unions() && return_type)
-    assert(return_type->eType != eTypeDesc::eUnion);
   if (is_inlined)
     out << "inline ";
   // force functions to be static if necessary
@@ -510,52 +361,23 @@ void Function::OutputHeader(std::ostream &out) {
   out << ")";
 }
 
-void Function::OutputHeaderAlias(std::ostream &out) {
-  if (CGOptions::force_globals_static()) {
-    out << "static ";
-  }
-  rv->qfer.output_qualified_type(return_type, out);
-  out << " " << alias_name << "(";
-  OutputFormalParamList(out);
-  out << ") __attribute__((alias(\"" << name << "\")))";
-}
-
-/*
- *
- */
 void Function::OutputForwardDecl(std::ostream &out) {
   if (is_builtin)
     return;
   OutputHeader(out);
-  func_attr_generator.Output(out);
   out << ";";
   outputln(out);
 }
 
-void Function::OutputForwardDeclAlias(std::ostream &out) {
-  OutputHeaderAlias(out);
-  out << ";";
-  outputln(out);
-}
-
-/*
- *
- */
 void Function::Output(std::ostream &out) {
   if (is_builtin)
     return;
-  OutputMgr::set_curr_func(name);
   output_comment_line(out, "------------------------------------------");
   if (!CGOptions::concise()) {
     feffect.Output(out);
   }
   OutputHeader(out);
   outputln(out);
-
-  if (CGOptions::depth_protect()) {
-    out << "if (DEPTH < MAX_DEPTH) ";
-    outputln(out);
-  }
 
   FactMgr *fm = get_fact_mgr_for_func(this);
   // if nothing interesting happens, we don't want to see facts for statements
@@ -564,43 +386,15 @@ void Function::Output(std::ostream &out) {
   }
   body->Output(out, fm);
 
-  if (CGOptions::depth_protect()) {
-    out << "else";
-    outputln(out);
-
-    // TODO: Needs to be fixed when return types are no longer simple
-    // types.
-
-    out << "return ";
-    ret_c->Output(out);
-    out << ";";
-    outputln(out);
-  }
-
   outputln(out);
   outputln(out);
-}
-
-/*
- * Used for protecting depth
- */
-void Function::make_return_const() {
-  if (CGOptions::depth_protect() && need_return_stmt()) {
-    assert(return_type);
-    if (return_type->eType == eTypeDesc::eSimple)
-      assert(return_type->simple_type != eSimpleType::eVoid);
-    Constant *c = Constant::make_random(return_type);
-    this->ret_c = c;
-  }
 }
 
 bool Function::need_return_stmt() {
-  return (return_type->eType != eTypeDesc::eSimple || return_type->simple_type != eSimpleType::eVoid);
+  return (return_type->eType != eTypeDesc::eSimple ||
+          return_type->simple_type != eSimpleType::eVoid);
 }
 
-/*
- *
- */
 void Function::GenerateBody(const CGContext &prev_context) {
   if (build_state != BuildState::Unbuilt) {
     cerr << "warning: ignoring attempt to regenerate func" << endl;
@@ -623,7 +417,6 @@ void Function::GenerateBody(const CGContext &prev_context) {
     body = Block::make_dummy_block(cg_context);
   else
     body = Block::make_random(cg_context);
-  body->set_depth_protect(true);
 
   // compute the pointers that are statically referenced in the function
   // including ones referenced by its callees
@@ -631,10 +424,7 @@ void Function::GenerateBody(const CGContext &prev_context) {
 
   // Compute the function's externally visible effect.  Currently, this
   // is just the effect on globals.
-  // effect.add_external_effect(*cg_context.get_effect_accum());
   feffect.add_external_effect(fm->map_stm_effect[body]);
-
-  make_return_const();
 
   // Mark this function as built.
   build_state = BuildState::Built;
@@ -662,11 +452,8 @@ void Function::generate_body_with_known_params(const CGContext &prev_context,
 
   // Fill in the Function body.
   body = Block::make_random(cg_context);
-  body->set_depth_protect(true);
 
   compute_summary();
-
-  make_return_const();
 
   // Mark this function as built.
   build_state = BuildState::Built;
@@ -752,16 +539,12 @@ void Function::compute_summary(void) {
   body->get_referenced_ptrs(referenced_ptrs);
 
   // Compute the function's externally visible effect.
-  // effect.add_external_effect(*cg_context.get_effect_accum());
   feffect.add_external_effect(fm->map_stm_effect[body]);
 
   // determine whether an union field is read
   union_field_read = body->read_union_field();
 }
 
-/*
- *
- */
 void GenerateFunctions(void) {
   FactMgr::add_interested_facts(CGOptions::interested_facts());
   if (CGOptions::builtins())
@@ -779,7 +562,6 @@ void GenerateFunctions(void) {
     }
   }
   FactPointTo::aggregate_all_pointto_sets();
-  ExtensionMgr::GenerateValues();
 }
 
 void OutputForwardDeclarations(std::ostream &out) {
@@ -789,20 +571,8 @@ void OutputForwardDeclarations(std::ostream &out) {
   for (auto i = FuncList.begin(); i != FuncList.end(); ++i) {
     (*i)->OutputForwardDecl(out);
   }
-
-  if (CGOptions::func_attr_flag()) {
-    outputln(out);
-    outputln(out);
-    output_comment_line(out, "--- FORWARD ALIAS DECLARATIONS ---");
-    for (auto i = FuncList.begin(); i != FuncList.end(); ++i) {
-      (*i)->OutputForwardDeclAlias(out);
-    }
-  }
 }
 
-/*
- *
- */
 void OutputFunctions(std::ostream &out) {
   outputln(out);
   outputln(out);
@@ -838,18 +608,6 @@ Function::~Function() {
     delete body;
     body = nullptr;
   }
-
-  if (CGOptions::depth_protect() && ret_c) {
-    delete ret_c;
-    ret_c = nullptr;
-  }
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

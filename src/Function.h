@@ -67,9 +67,6 @@ public:
   // Factory methods.
   static Function *make_first(void);
   // type = 0 means we don't care about the return type
-  static Function *make_random(const CGContext &cg_context,
-                               const Type *type = nullptr,
-                               const CVQualifiers *qfer = nullptr);
   // generate the signature, but not the body
   static Function *make_random_signature(const CGContext &cg_context,
                                          const Type *type,
@@ -98,8 +95,6 @@ public:
   }
   const Effect &get_feffect(void) const { return feffect; }
 
-  void remove_irrelevant_facts(std::vector<const Fact *> &inputs) const;
-
   bool is_var_visible(const Variable *var, const Statement *stm) const;
   bool is_var_on_stack(const Variable *var, const Statement *stm) const;
   bool is_var_oos(const Variable *var, const Statement *stm) const;
@@ -111,16 +106,13 @@ public:
 
   std::string name;
   std::vector<Variable *> param;
-  //	vector<Expression*> param_value;
   const Type *return_type;
-  //	bool isBackLink;
 
   Effect feffect;
 
   std::vector<Block *> stack;
   std::vector<Block *> blocks;
   Block *body;
-  Constant *ret_c;
 
   Variable *rv; // a dummy variable representing the return value
   std::vector<const Variable *>
@@ -134,22 +126,13 @@ public:
   bool is_builtin;
   int visited_cnt;
   Effect accum_eff_context;
-  void InitializeAttributes();
-
-  // GCC C Extensions
-  bool func_attr_inline;
-  void GenerateAttributes();
-  std::string alias_name;
-  void OutputForwardDeclAlias(std::ostream &);
 
 private:
   Function(const std::string &name, const Type *return_type);
   Function(const std::string &name, const Type *return_type, bool is_builtin);
   void OutputHeader(std::ostream &);
-  void OutputHeaderAlias(std::ostream &);
   void OutputFormalParamList(std::ostream &);
   void GenerateBody(const CGContext &prev_context);
-  void make_return_const();
 
   static void initialize_builtin_functions();
   static void make_builtin_function(const string &function_string);
@@ -174,17 +157,7 @@ void OutputFunctions(std::ostream &out);
 const std::vector<Function *> &get_all_functions(void);
 FactMgr *get_fact_mgr_for_func(const Function *func);
 FactMgr *get_fact_mgr(const CGContext *cg);
-int find_function_in_set(const vector<const Function *> &set,
-                         const Function *f);
-const Block *find_blk_for_var(const Variable *v);
 
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // FUNCTION_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

@@ -60,9 +60,6 @@ bool ProbabilityFilter::filter(int v) const {
   assert(v >= 0);
   Probabilities *prob = Probabilities::GetInstance();
   assert(prob);
-  if (prob->check_extra_filter(pname_, v))
-    return true;
-
   GroupProbElem *elem =
       dynamic_cast<GroupProbElem *>(prob->probabilities_[pname_]);
   assert(elem);
@@ -97,7 +94,6 @@ SingleProbElem::~SingleProbElem() {}
 int SingleProbElem::get_prob_direct() { return val_; }
 
 int SingleProbElem::get_prob([[maybe_unused]] ProbName pname) {
-  // assert(val_ > 0);
   assert(pname == pname_);
   return val_;
 }
@@ -136,18 +132,8 @@ const char GroupProbElem::group_sep_char = ',';
 const char GroupProbElem::equal_open_delim = '(';
 const char GroupProbElem::equal_close_delim = ')';
 
-bool single_elem_less(SingleProbElem *elem1, SingleProbElem *elem2) {
-  assert(elem1);
-  assert(elem2);
-  int val1 = elem1->get_prob_direct();
-  int val2 = elem2->get_prob_direct();
-  return (val1 < val2);
-}
-
 GroupProbElem::GroupProbElem(bool is_equal, const std::string &sname)
-    : is_equal_(is_equal), sname_(sname)
-// pname_(pname)
-{}
+    : is_equal_(is_equal), sname_(sname) {}
 
 GroupProbElem::~GroupProbElem() {
   for (auto i = probs_.begin(); i != probs_.end(); ++i) {
@@ -270,9 +256,6 @@ void GroupProbElem::dump_default(std::ostream &out) {
   vector<SingleProbElem *> values;
   get_all_values(values);
   assert(values.size() >= 1);
-#if 0
-	sort(values.begin(), values.end(), single_elem_less);
-#endif
   for (size_t count = 0; count < values.size() - 1; count++) {
     values[count]->dump_default(out);
     out << group_sep_char;
@@ -330,19 +313,20 @@ void Probabilities::set_single_name(const char *sname, ProbName pname,
 }
 
 #define SET_SINGLE_NAME(s, type, value)                                        \
-  set_single_name(s, ProbName::p##type##Prob,                                 \
+  set_single_name(s, ProbName::p##type##Prob,                                  \
                   static_cast<unsigned int>(eSimpleType::e##type));            \
   m[ProbName::p##type##Prob] = value;
 
 #define SET_SINGLE_NAME1(str, type, value)                                     \
-  set_single_name(str, ProbName::p##type##Prob,                               \
+  set_single_name(str, ProbName::p##type##Prob,                                \
                   static_cast<unsigned int>(SafeOpSize::s##type));             \
   m[ProbName::p##type##Prob] = value;
 
 void Probabilities::set_single_name_maps() {
   // for single probs
   // for generating more struct or union types
-  set_single_name("more_struct_union_type_prob", ProbName::pMoreStructUnionProb);
+  set_single_name("more_struct_union_type_prob",
+                  ProbName::pMoreStructUnionProb);
 
   set_single_name("bitfields_creation_prob", ProbName::pBitFieldsCreationProb);
 
@@ -356,7 +340,8 @@ void Probabilities::set_single_name_maps() {
 
   // Unused. Kept because removing it would reject existing probability
   // configuration files and change --random-random output for a given seed.
-  set_single_name("exhaustive_bitfield_prob", ProbName::pExhaustiveBitFieldsProb);
+  set_single_name("exhaustive_bitfield_prob",
+                  ProbName::pExhaustiveBitFieldsProb);
 
   // for signed flag of struct/union fields.
   set_single_name("bitfields_signed_prob", ProbName::pBitFieldsSignedProb);
@@ -365,7 +350,8 @@ void Probabilities::set_single_name_maps() {
   set_single_name("safe_ops_signed_prob", ProbName::pSafeOpsSignedProb);
 
   // for selecting deref pointer
-  set_single_name("select_deref_pointer_prob", ProbName::pSelectDerefPointerProb);
+  set_single_name("select_deref_pointer_prob",
+                  ProbName::pSelectDerefPointerProb);
 
   // for regular volatile
   set_single_name("regular_volatile_prob", ProbName::pRegularVolatileProb);
@@ -389,7 +375,8 @@ void Probabilities::set_single_name_maps() {
   set_single_name("std_unary_func_prob", ProbName::pStdUnaryFuncProb);
 
   // for shift by non constant
-  set_single_name("shift_by_non_constant_prob", ProbName::pShiftByNonConstantProb);
+  set_single_name("shift_by_non_constant_prob",
+                  ProbName::pShiftByNonConstantProb);
 
   // for choosing pointer as LType
   set_single_name("pointer_as_ltype_prob", ProbName::pPointerAsLTypeProb);
@@ -439,9 +426,6 @@ void Probabilities::set_single_name_maps() {
 
   /*------------GCC C Extensions---------------*/
 
-  // for choosing function attributes
-  set_single_name("func_attr_flag", ProbName::pFuncAttrProb);
-
   // for choosing type attributes
   set_single_name("type_attr_flag", ProbName::pTypeAttrProb);
 
@@ -487,7 +471,6 @@ void Probabilities::initialize_single_probs() {
   m[ProbName::pSafeOpsSignedProb] = 50;
 
   // GCC C Extensions
-  m[ProbName::pFuncAttrProb] = 30;
   m[ProbName::pTypeAttrProb] = 50;
   m[ProbName::pLabelAttrProb] = 30;
   m[ProbName::pVarAttrProb] = 30;
@@ -674,8 +657,8 @@ void Probabilities::set_default_simple_types_prob() {
 
 #undef SET_SINGLE_NAME
 #define SET_SINGLE_NAME(s, type, value)                                        \
-  set_single_name(s, ProbName::p##type##Prob,                                 \
-                  static_cast<unsigned int>(eUnaryOps::e##type));             \
+  set_single_name(s, ProbName::p##type##Prob,                                  \
+                  static_cast<unsigned int>(eUnaryOps::e##type));              \
   m[ProbName::p##type##Prob] = value;
 
 void Probabilities::set_default_unary_ops_prob() {
@@ -698,8 +681,8 @@ void Probabilities::set_default_unary_ops_prob() {
 
 #undef SET_SINGLE_NAME
 #define SET_SINGLE_NAME(s, type, value)                                        \
-  set_single_name(s, ProbName::p##type##Prob,                                 \
-                  static_cast<unsigned int>(eBinaryOps::e##type));            \
+  set_single_name(s, ProbName::p##type##Prob,                                  \
+                  static_cast<unsigned int>(eBinaryOps::e##type));             \
   m[ProbName::p##type##Prob] = value;
 
 void Probabilities::set_default_binary_ops_prob() {
@@ -742,7 +725,7 @@ void Probabilities::set_default_binary_ops_prob() {
 
 #undef SET_SINGLE_NAME
 #define SET_SINGLE_NAME(s, type, value)                                        \
-  set_single_name(s, ProbName::p##type##Prob,                                 \
+  set_single_name(s, ProbName::p##type##Prob,                                  \
                   static_cast<unsigned int>(eStatementType::e##type));         \
   m[ProbName::p##type##Prob] = value;
 
@@ -779,39 +762,12 @@ Filter *Probabilities::get_prob_filter(ProbName pname) {
   Probabilities *impl = Probabilities::GetInstance();
   assert(impl);
   Filter *filter = impl->prob_filters_[pname];
-  if (!filter)
-    filter = impl->extra_filters_[pname];
   assert(filter);
   return filter;
 }
 
 void Probabilities::set_prob_filter(ProbName pname) {
   prob_filters_[pname] = new ProbabilityFilter(pname);
-}
-
-void Probabilities::register_extra_filter(ProbName pname, Filter *filter) {
-  assert(filter);
-  Probabilities *impl = Probabilities::GetInstance();
-  assert(impl);
-  impl->extra_filters_[pname] = filter;
-}
-
-void Probabilities::unregister_extra_filter(ProbName pname,
-                                            [[maybe_unused]] Filter *filter) {
-  assert(filter);
-  Probabilities *impl = Probabilities::GetInstance();
-  assert(impl);
-  assert(impl->extra_filters_[pname] == filter);
-  impl->extra_filters_[pname] = nullptr;
-}
-
-bool Probabilities::check_extra_filter(ProbName pname, int v) {
-  assert(v >= 0);
-  auto i = extra_filters_.find(pname);
-  if (i != extra_filters_.end() && ((*i).second != nullptr))
-    return (*i).second->filter(v);
-  else
-    return false;
 }
 
 // set up default probabilities
@@ -863,7 +819,6 @@ bool Probabilities::parse_configuration(std::string &error_msg,
       return false;
   }
   conf.close();
-  // dump_actual_probabilities();
   return true;
 }
 
@@ -895,7 +850,6 @@ bool Probabilities::setup_group_probabilities(bool is_equal,
         vals.insert(val);
     }
   }
-  // assert(vals.size() == (elems.size() - 1));
   assert(!all_zero && "Invalid probabilities: all probabilities are zero!");
   assert(valid_max_value &&
          "Invalid group probabilities: one probability value must be 100!");
@@ -1021,23 +975,12 @@ Probabilities::~Probabilities() {
   }
   probabilities_.clear();
   clear_filter(prob_filters_);
-  clear_filter(extra_filters_);
 }
 
 void DistributionTable::add_entry(int key, int prob) {
   keys_.push_back(key);
   probs_.push_back(prob);
   max_prob_ += prob;
-}
-
-int DistributionTable::key_to_prob(int key) const {
-  for (size_t i = 0; i < keys_.size(); i++) {
-    if (keys_[i] == key) {
-      return probs_[i];
-    }
-  }
-  // 0 probablility for keys not found
-  return 0;
 }
 
 int DistributionTable::rnd_num_to_key(int rnd) const {

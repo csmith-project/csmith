@@ -29,10 +29,6 @@
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
-
 #include "VariableSelector.h"
 #include <cassert>
 #include <map>
@@ -404,8 +400,7 @@ Variable *VariableSelector::choose_var(
   // check availability of volatiles
   has_eligible_volatile_var(*candidate_vars, type, qfer, access, cg_context);
 
-  for (auto i = candidate_vars->begin();
-       i != candidate_vars->end(); ++i) {
+  for (auto i = candidate_vars->begin(); i != candidate_vars->end(); ++i) {
     // skip any type mismatched var
     if (no_bitfield && (*i)->isBitfield_)
       continue;
@@ -427,23 +422,6 @@ Variable *VariableSelector::choose_var(
       // Otherwise, this is an acceptable choice.
       ok_vars.push_back(*i);
     }
-  }
-
-  // artificially increase the odds of using volatile variable
-  // JY: unncessary now
-  if (0) { // ok_vars.size() > 1) {
-    vector<Variable *> volatile_vars;
-    for (size_t j = 0; j < ok_vars.size(); j++) {
-      Variable *vv = ok_vars[j];
-      const int deref_level =
-          vv->type->get_indirect_level() - type->get_indirect_level();
-      if (vv->is_volatile_after_deref(deref_level) || vv->is_volatile()) {
-        volatile_vars.push_back(vv);
-      }
-    }
-    Variable *var = choose_ok_var(volatile_vars);
-    if (var != nullptr)
-      return var;
   }
 
   // artificially increase the odds of dereferencing a pointer
@@ -586,22 +564,6 @@ VariableSelector::SelectGlobal(Effect::Access access,
   return var;
 }
 
-void VariableSelector::find_all_non_bitfield_visible_vars(
-    const Block *b, vector<Variable *> &vars) {
-  for (auto i = GlobalList.begin(); i != GlobalList.end(); ++i) {
-    if (!((*i)->isBitfield_))
-      vars.push_back(*i);
-  }
-
-  while (b) {
-    for (size_t j = 0; j < b->local_vars.size(); ++j) {
-      if (!((b->local_vars[j])->isBitfield_))
-        vars.push_back(b->local_vars[j]);
-    }
-    b = b->parent;
-  }
-}
-
 void VariableSelector::find_all_non_array_visible_vars(
     const Block *b, vector<Variable *> &vars) {
   for (size_t i = 0; i < GlobalList.size(); i++) {
@@ -662,8 +624,8 @@ Block *VariableSelector::expand_block_for_goto(Block *b,
     bool expanded = false;
     for (size_t i = 0; i < fm->cfg_edges.size(); i++) {
       const CFGEdge *edge = fm->cfg_edges[i];
-      if (edge->src->eType == eStatementType::eGoto && b->contains_stmt(edge->dest) &&
-          !b->contains_stmt(edge->src)) {
+      if (edge->src->eType == eStatementType::eGoto &&
+          b->contains_stmt(edge->dest) && !b->contains_stmt(edge->src)) {
         while (b && !b->contains_stmt(edge->src)) {
           b = b->parent;
         }
@@ -678,33 +640,6 @@ Block *VariableSelector::expand_block_for_goto(Block *b,
     }
   }
   return b;
-}
-
-/*
- * enlarge the block to contains all variables in the list. This is used to
- * create itemized array variable
- */
-Block *VariableSelector::lower_block_for_vars(const vector<Block *> &blks,
-                                              vector<const Variable *> &vars) {
-  for (size_t j = 0; j < blks.size(); j++) {
-    Block *b = blks[j];
-    size_t len = vars.size();
-    for (size_t i = 0; i < len; i++) {
-      if (find_variable_in_set(b->local_vars, vars[i]) != -1) {
-        vars.erase(vars.begin() + i);
-        i--;
-        len--;
-      }
-    }
-    if (vars.empty()) {
-      return b;
-    }
-  }
-  // we break out of loop when either all vars have been covered, or
-  // there is no more higher block to go - most likely there are global
-  // variables or pameters in the list - in that case, returning 0
-  // properly indicate only global scope covers all variables
-  return 0;
 }
 
 /*************************************************************************************
@@ -764,16 +699,16 @@ Expression *VariableSelector::make_init_value(Effect::Access access,
         qfer.random_loose_qualifiers(no_volatile, access, cg_context);
     qfer_deref.remove_qualifiers(1);
     qfer_deref.accept_stricter = false;
-    bool use_local =
-        (!CGOptions::global_variables() ||
-         (b != 0 && type->eType == eTypeDesc::ePointer && !qfer_deref.is_volatile()));
+    bool use_local = (!CGOptions::global_variables() ||
+                      (b != 0 && type->eType == eTypeDesc::ePointer &&
+                       !qfer_deref.is_volatile()));
     const Type *tt = use_local ? Type::random_type_from_type(type, true, true)
                                : Type::random_type_from_type(type, false, true);
     // create a local if it's not a volatile, and it's a pointer, and block is
     // specified
     if (CGOptions::addr_taken_of_locals() && use_local) {
-      var =
-          GenerateNewParentLocal(*b, Effect::Access::READ, cg_context, tt, &qfer_deref);
+      var = GenerateNewParentLocal(*b, Effect::Access::READ, cg_context, tt,
+                                   &qfer_deref);
       Bookkeeper::record_volatile_access(
           var, var->type->get_indirect_level() - tt->get_indirect_level(),
           false);
@@ -782,7 +717,8 @@ Expression *VariableSelector::make_init_value(Effect::Access access,
         var = GenerateNewNonArrayGlobal(Effect::Access::READ, cg_context, tt,
                                         &qfer_deref);
       } else {
-        var = GenerateNewGlobal(Effect::Access::READ, cg_context, tt, &qfer_deref);
+        var = GenerateNewGlobal(Effect::Access::READ, cg_context, tt,
+                                &qfer_deref);
       }
     }
     Bookkeeper::record_address_taken(var);
@@ -884,7 +820,8 @@ Variable *VariableSelector::SelectParentLocal(
     return GenerateNewParentLocal(*block, access, cg_context, t, qfer);
   }
 
-  if (type && type->eType == eTypeDesc::eSimple && (type->simple_type != eSimpleType::eVoid)) {
+  if (type && type->eType == eTypeDesc::eSimple &&
+      (type->simple_type != eSimpleType::eVoid)) {
     t = get_int_type();
   } else {
     t = Type::random_type_from_type(type, true, false);
@@ -899,9 +836,9 @@ Variable *VariableSelector::SelectParentLocal(
 }
 
 // --------------------------------------------------------------
-static eVariableScope
-VariableSelectionProbability(eVariableScope upper = eVariableScope::MAX_VAR_SCOPE,
-                             Filter *filter = nullptr) {
+static eVariableScope VariableSelectionProbability(
+    eVariableScope upper = eVariableScope::MAX_VAR_SCOPE,
+    Filter *filter = nullptr) {
   // Should probably modify choice based on current list of params, parent
   // params, parent locals, # of globals, etc.
   //
@@ -914,7 +851,6 @@ VariableSelectionProbability(eVariableScope upper = eVariableScope::MAX_VAR_SCOP
       return scope;
     }
   } while (true);
-  return eVariableScope::MAX_VAR_SCOPE;
 }
 
 // --------------------------------------------------------------
@@ -1269,8 +1205,8 @@ ArrayVariable *VariableSelector::itemize_array(CGContext &cg_context,
     }
     if (offset) {
       const FunctionInvocation *fi = new FunctionInvocationBinary(
-          eBinaryOps::eAdd, ev, new Constant(get_int_type(), StringUtils::int2str(offset)),
-          0);
+          eBinaryOps::eAdd, ev,
+          new Constant(get_int_type(), StringUtils::int2str(offset)), 0);
       ev = new ExpressionFuncall(*fi);
     }
     indices.push_back(ev);
@@ -1290,7 +1226,7 @@ VariableSelector::select_must_use_var(Effect::Access access,
                           ? cg_context.rw_directive->must_read_vars
                           : cg_context.rw_directive->must_write_vars;
   eMatchType mt = (access == Effect::Access::READ) ? eMatchType::eFlexible
-                                           : eMatchType::eDerefExact;
+                                                   : eMatchType::eDerefExact;
   for (size_t i = 0; i < vars.size(); i++) {
     const Variable *v = vars[i];
     if (v->is_visible(cg_context.get_current_block())) {
@@ -1309,12 +1245,6 @@ VariableSelector::select_must_use_var(Effect::Access access,
         } else {
           var = v;
         }
-      } else if (0) { // var = v->match_field(type, mt)) { // JYTODO: match a
-                      // field of array of structs
-        if (v->isArray) {
-          // var = VariableSelector::select_random_array_var(var,
-          // cg_context.ivs);
-        }
       }
     }
     if (var) {
@@ -1327,28 +1257,12 @@ VariableSelector::select_must_use_var(Effect::Access access,
   return var;
 }
 
-ArrayVariable *VariableSelector::create_mutated_array_var(
-    const ArrayVariable *av, const vector<const Expression *> &new_indices) {
-  assert(0 && "invalid call to create_mutated_array_var!");
-  ArrayVariable *new_av = new ArrayVariable(*av);
-  for (size_t i = 0; i < new_indices.size(); i++) {
-    new_av->set_index(i, new_indices[i]);
-  }
-  // add new variable to local list and all-variable list
-  AllVars.push_back(new_av);
-  av->parent->local_vars.push_back(new_av);
-  return new_av;
-}
-
 Variable *VariableSelector::make_dummy_static_variable(const string &name) {
   CVQualifiers dummy;
   Variable *var = new Variable(name, 0, 0, &dummy);
   return var;
 }
 
-/*
- *
- */
 void VariableSelector::doFinalization(void) {
   for (size_t i = 0; i < AllVars.size(); i++) {
     delete AllVars[i];
@@ -1369,24 +1283,8 @@ void OutputGlobalVariables(std::ostream &out) {
   CGOptions::access_once(access_once);
 }
 
-void OutputGlobalVariablesDecls(std::ostream &out, const std::string &prefix) {
-  output_comment_line(out, "--- GLOBAL VARIABLES ---");
-
-  bool access_once = CGOptions::access_once();
-  CGOptions::access_once(false);
-  OutputVariableDeclList(*VariableSelector::GetGlobalVariables(), out, prefix);
-  CGOptions::access_once(access_once);
-}
-
 void HashGlobalVariables(std::ostream &out) {
   MapVariableList(*VariableSelector::GetGlobalVariables(), out, HashVariable);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

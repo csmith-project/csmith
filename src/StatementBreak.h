@@ -37,20 +37,18 @@
 class Expression;
 class Block;
 class CGContext;
-/*
- *
- */
 class StatementBreak : public Statement {
 public:
   // Factory method.
   static StatementBreak *make_random(CGContext &cg_context);
 
-  StatementBreak(Block *parent, const Expression &test, const Block &b);
-  StatementBreak(const StatementBreak &sc);
+  StatementBreak(Block *parent, const Expression &test);
+  StatementBreak(const StatementBreak &sc) = delete;
   virtual ~StatementBreak(void) override;
   //
   virtual bool must_jump(void) const override;
-  virtual void get_blocks(std::vector<const Block *> & /* blks */) const override {};
+  virtual void
+  get_blocks(std::vector<const Block *> & /* blks */) const override {}
   virtual void get_exprs(std::vector<const Expression *> &exps) const override {
     exps.push_back(&test);
   }
@@ -60,16 +58,8 @@ public:
                       int indent = 0) const override;
 
   const Expression &test;
-  const Block &loop_blk;
 };
 
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // STATEMENT_BREAK_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

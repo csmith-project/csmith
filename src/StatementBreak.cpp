@@ -29,10 +29,6 @@
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
-
 #include "ArrayVariable.h"
 #include "Block.h"
 #include "Bookkeeper.h"
@@ -50,18 +46,7 @@ using namespace std;
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 StatementBreak *StatementBreak::make_random(CGContext &cg_context) {
-  // quick fix: don't generate break statement for nested loops (this including
-  // multi-dimension array operations) JYTODO: treat "break" for nested loops as
-  // "continue", because it's effect is going back to the head of loop body,
-  // same as continue
-  // if (cg_context.focus_var && cg_context.focus_var->get_dimension() > 1) {
-  //	return 0;
-  //}
-  // FactMgr* fm = get_fact_mgr(&cg_context);
   // find the closest looping parent block: the one "continue"
   // would apply to
   Block *b = cg_context.get_current_block();
@@ -73,32 +58,16 @@ StatementBreak *StatementBreak::make_random(CGContext &cg_context) {
   Expression *expr = Expression::make_random(cg_context, get_int_type(), 0,
                                              true, true, eTermType::eVariable);
   StatementBreak *sc =
-      new StatementBreak(cg_context.get_current_block(), *expr, *b);
+      new StatementBreak(cg_context.get_current_block(), *expr);
   b->break_stms.push_back(sc);
   return sc;
 }
 
-/*
- *
- */
-StatementBreak::StatementBreak(Block *parent, const Expression &test,
-                               const Block &b)
-    : Statement(eStatementType::eBreak, parent), test(test), loop_blk(b) {
+StatementBreak::StatementBreak(Block *parent, const Expression &test)
+    : Statement(eStatementType::eBreak, parent), test(test) {
   // Nothing else to do.
 }
 
-/*
- *
- */
-StatementBreak::StatementBreak(const StatementBreak &sc)
-    : Statement(sc.get_type(), sc.parent), test(sc.test),
-      loop_blk(sc.loop_blk) {
-  // Nothing else to do.
-}
-
-/*
- *
- */
 StatementBreak::~StatementBreak(void) { delete &test; }
 
 /*
@@ -106,9 +75,6 @@ StatementBreak::~StatementBreak(void) { delete &test; }
  */
 bool StatementBreak::must_jump(void) const { return test.not_equals(0); }
 
-/*
- *
- */
 void StatementBreak::Output(std::ostream &out, FactMgr * /*fm*/,
                             int indent) const {
   output_tab(out, indent);
@@ -133,10 +99,3 @@ bool StatementBreak::visit_facts(vector<const Fact *> &inputs,
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

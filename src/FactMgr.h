@@ -27,10 +27,6 @@
 // ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 // POSSIBILITY OF SUCH DAMAGE.
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
-
 #ifndef FACT_MGR_H
 #define FACT_MGR_H
 
@@ -65,8 +61,6 @@ class FactMgr {
 public:
   FactMgr(const Function *f);
 
-  FactMgr(const Function *f, const FactVec &facts);
-
   static void doFinalization();
 
   static void add_interested_facts(int interests);
@@ -74,10 +68,6 @@ public:
   ~FactMgr(void);
 
   // FactMgr* clone(void);
-
-  bool validate_fact(const Fact *f, const FactVec &facts);
-
-  bool validate_assign(const Lhs *v, const Expression *e);
 
   void restore_facts(vector<const Fact *> &old_facts);
 
@@ -108,7 +98,6 @@ public:
   void output_assertions(std::ostream &out, const Statement *stm, int indent,
                          bool post_condition);
   void find_updated_final_facts(const Statement *stm, vector<Fact *> &facts);
-  void find_updated_facts(const Statement *stm, vector<const Fact *> &facts);
 
   void find_dangling_global_ptrs(Function *f);
 
@@ -152,8 +141,6 @@ public:
   static void update_facts_for_dest(const FactVec &facts_in, FactVec &facts_out,
                                     const Statement *dest);
 
-  void sanity_check_map() const;
-
   static std::vector<Fact *> meta_facts;
 
   // maps to track facts and effects at historical generation points.
@@ -175,10 +162,3 @@ public:
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // FACT_MGR_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

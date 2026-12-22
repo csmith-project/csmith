@@ -131,9 +131,6 @@ FunctionInvocation *FunctionInvocation::make_random(Function *target,
   return fi;
 }
 
-/*
- *
- */
 FunctionInvocation *FunctionInvocation::make_random_unary(CGContext &cg_context,
                                                           const Type *type) {
   assert(type);
@@ -156,9 +153,6 @@ FunctionInvocation *FunctionInvocation::make_random_unary(CGContext &cg_context,
   return fi;
 }
 
-/*
- *
- */
 FunctionInvocation *
 FunctionInvocation::make_random_binary(CGContext &cg_context,
                                        const Type *type) {
@@ -168,13 +162,12 @@ FunctionInvocation::make_random_binary(CGContext &cg_context,
 
   eBinaryOps op;
   do {
-    op = static_cast<eBinaryOps>(
-        rnd_upto(static_cast<unsigned int>(MAX_BINARY_OP),
-                 BINARY_OPS_PROB_FILTER()));
+    op = static_cast<eBinaryOps>(rnd_upto(
+        static_cast<unsigned int>(MAX_BINARY_OP), BINARY_OPS_PROB_FILTER()));
   } while (type->is_float() && !BinaryOpWorksForFloat(op));
   assert(type);
-  SafeOpFlags *flags =
-      SafeOpFlags::make_random_binary(type, nullptr, nullptr, SafeOpKind::sOpBinary, op);
+  SafeOpFlags *flags = SafeOpFlags::make_random_binary(
+      type, nullptr, nullptr, SafeOpKind::sOpBinary, op);
   assert(flags);
   FunctionInvocationBinary *fi =
       FunctionInvocationBinary::CreateFunctionInvocationBinary(cg_context, op,
@@ -199,12 +192,6 @@ FunctionInvocation::make_random_binary(CGContext &cg_context,
   cg_context.merge_param_context(lhs_cg_context, true);
   FactMgr *fm = get_fact_mgr(&cg_context);
   vector<const Fact *> facts_copy = fm->global_facts;
-
-#if 0
-	if (lhs->term_type == eTermType::eVariable) {
-		lhs_eff_accum.read_deref_volatile(static_cast<ExpressionVariable*>(lhs));
-	}
-#endif
 
   // If we are guaranteed that the LHS will be evaluated before the RHS,
   // or if the LHS is pure (not merely side-effect-free),
@@ -233,8 +220,9 @@ FunctionInvocation::make_random_binary(CGContext &cg_context,
     } else {
       rhs = Expression::make_random(rhs_cg_context, rhs_type);
       // avoid divide by zero or possible zero (reached by pointer comparison)
-      if ((op == eBinaryOps::eMod || op == eBinaryOps::eDiv) && (rhs->equals(0) || rhs->is_0_or_1()) &&
-          !lhs_type->is_float() && !rhs_type->is_float()) {
+      if ((op == eBinaryOps::eMod || op == eBinaryOps::eDiv) &&
+          (rhs->equals(0) || rhs->is_0_or_1()) && !lhs_type->is_float() &&
+          !rhs_type->is_float()) {
         VectorFilter f;
         f.add(static_cast<unsigned int>(eBinaryOps::eMod))
             .add(static_cast<unsigned int>(eBinaryOps::eDiv))
@@ -265,14 +253,11 @@ FunctionInvocation::make_random_binary(CGContext &cg_context,
   return fi;
 }
 
-/*
- *
- */
 FunctionInvocation *
 FunctionInvocation::make_random_binary_ptr_comparison(CGContext &cg_context) {
   eBinaryOps op = rnd_flipcoin(50) ? eBinaryOps::eCmpEq : eBinaryOps::eCmpNe;
-  SafeOpFlags *flags = SafeOpFlags::make_random_binary(get_int_type(), nullptr,
-                                                       nullptr, SafeOpKind::sOpBinary, op);
+  SafeOpFlags *flags = SafeOpFlags::make_random_binary(
+      get_int_type(), nullptr, nullptr, SafeOpKind::sOpBinary, op);
 
   FunctionInvocation *fi =
       FunctionInvocationBinary::CreateFunctionInvocationBinary(cg_context, op,
@@ -332,9 +317,6 @@ FunctionInvocation::make_random_binary_ptr_comparison(CGContext &cg_context) {
   return fi;
 }
 
-/*
- *
- */
 void FunctionInvocation::add_operand(const Expression *e) {
   param_value.push_back(e);
 }
@@ -389,71 +371,6 @@ bool FunctionInvocation::has_simple_params(void) const {
   return true;
 }
 
-vector<intvec> FunctionInvocation::permute_param_oders(void) const {
-  vector<intvec> ret;
-  intvec ret_base; // the ordered sequence
-  vector<int> base;
-  // shortcut for 2 parameters
-  if (param_value.size() == 2) {
-    ret_base.push_back(0);
-    ret_base.push_back(1);
-    ret.push_back(ret_base);
-    ret_base.clear();
-    ret_base.push_back(1);
-    ret_base.push_back(0);
-    ret.push_back(ret_base);
-    return ret;
-  }
-  // get initial order, mark those paramters that invoke function call
-  for (size_t i = 0; i < param_value.size(); i++) {
-    if (param_value[i]->func_count() > 0) {
-      base.push_back(i);
-    }
-    ret_base.push_back(i);
-  }
-  // permute
-  vector<intvec> permuted = permute(base);
-  for (size_t i = 0; i < permuted.size(); i++) {
-    intvec new_seq = permuted[i];
-    intvec tmp = ret_base;
-    for (size_t j = 0; j < new_seq.size(); j++) {
-      // plug back the new sequence into initial ordered sequence
-      int orig_pos = base[j];
-      int new_pos = new_seq[j];
-      tmp[orig_pos] = new_pos;
-    }
-    ret.push_back(tmp);
-  }
-  return ret;
-}
-
-bool FunctionInvocation::visit_unordered_params(vector<const Fact *> &inputs,
-                                                CGContext &cg_context) const {
-  vector<const Fact *> inputs_copy = inputs;
-  vector<const Fact *> tmp;
-  vector<intvec> orders = permute_param_oders();
-  assert(orders.size() > 0);
-  // visit function calls with all possible orders
-  for (size_t i = 0; i < orders.size(); i++) {
-    intvec &order = orders[i];
-    inputs = inputs_copy;
-    for (size_t j = 0; j < order.size(); j++) {
-      int param_id = order[j];
-      const Expression *value = param_value[param_id];
-      if (!value->visit_facts(inputs, cg_context)) {
-        return false;
-      }
-    }
-    if (i == 0) {
-      tmp = inputs;
-    } else {
-      merge_facts(tmp, inputs);
-    }
-  }
-  inputs = tmp;
-  return true;
-}
-
 CVQualifiers FunctionInvocation::get_qualifiers(void) const {
   CVQualifiers qfer;
   if (invoke_type == eInvocationType::eFuncCall) {
@@ -474,47 +391,36 @@ CVQualifiers FunctionInvocation::get_qualifiers(void) const {
 
 bool FunctionInvocation::visit_facts(vector<const Fact *> &inputs,
                                      CGContext &cg_context) const {
-  bool unordered = false; // has_uncertain_call();
-  bool ok = false;
   bool is_func_call = (invoke_type == eInvocationType::eFuncCall);
   Effect running_eff_context(cg_context.get_effect_context());
-  if (!unordered) {
-    // unsigned int flags = ptr_cmp ? (cg_context.flags | NO_DANGLING_PTR) :
-    // cg_context.flags;
-    for (size_t i = 0; i < param_value.size(); i++) {
-      Effect param_eff_accum;
-      CGContext param_cg_context(cg_context, running_eff_context,
-                                 &param_eff_accum);
-      // the parameters might be function calls
-      const Expression *value = param_value[i];
-      if (!value->visit_facts(inputs, param_cg_context)) {
-        return log_analysis_fail(std::string("Parameter ") + std::to_string(i) +
-                                 " with FunctionInvocation");
-      }
-      // Update the "running effect context": the context that we must use
-      // when we generate subsequent parameters within this invocation.
-      running_eff_context.add_effect(param_eff_accum);
-      // Update the total effect of this invocation, too.
-      cg_context.merge_param_context(param_cg_context, !is_func_call);
+  for (size_t i = 0; i < param_value.size(); i++) {
+    Effect param_eff_accum;
+    CGContext param_cg_context(cg_context, running_eff_context,
+                               &param_eff_accum);
+    // the parameters might be function calls
+    const Expression *value = param_value[i];
+    if (!value->visit_facts(inputs, param_cg_context)) {
+      return log_analysis_fail(std::string("Parameter ") + std::to_string(i) +
+                               " with FunctionInvocation");
     }
-    ok = true;
-  } else {
-    ok = visit_unordered_params(inputs, cg_context);
+    // Update the "running effect context": the context that we must use
+    // when we generate subsequent parameters within this invocation.
+    running_eff_context.add_effect(param_eff_accum);
+    // Update the total effect of this invocation, too.
+    cg_context.merge_param_context(param_cg_context, !is_func_call);
   }
-  if (ok && is_func_call) {
+  bool ok = true;
+  if (is_func_call) {
     // make a copy of env
     vector<const Fact *> inputs_copy = inputs;
     const FunctionInvocationUser *func_call =
         dynamic_cast<const FunctionInvocationUser *>(this);
     Effect effect_accum;
-    // CGContext new_context(func_call->func, cg_context.get_effect_context(),
-    // &effect_accum);
     CGContext new_context(cg_context, func_call->func,
                           cg_context.get_effect_context(), &effect_accum);
     ok = func_call->revisit(inputs, new_context);
     if (ok) {
       assert(cg_context.curr_blk);
-      // cg_context.add_external_effect(*new_context.get_effect_accum());
       cg_context.add_visible_effect(*new_context.get_effect_accum(),
                                     cg_context.curr_blk);
       Effect &func_effect = func_call->func->feffect;
@@ -536,7 +442,8 @@ FunctionInvocation *FunctionInvocation::make_binary(CGContext &cg_context,
                                                     Expression *lhs,
                                                     Expression *rhs) {
   SafeOpFlags *flags = SafeOpFlags::make_random_binary(
-      nullptr, &(lhs->get_type()), &(rhs->get_type()), SafeOpKind::sOpBinary, op);
+      nullptr, &(lhs->get_type()), &(rhs->get_type()), SafeOpKind::sOpBinary,
+      op);
   FunctionInvocation *fi =
       FunctionInvocationBinary::CreateFunctionInvocationBinary(cg_context, op,
                                                                flags);
@@ -546,9 +453,6 @@ FunctionInvocation *FunctionInvocation::make_binary(CGContext &cg_context,
   return fi;
 }
 
-/*
- *
- */
 ///////////////////////////////////////////////////////////////////////////////
 
 FunctionInvocation::FunctionInvocation(eInvocationType e,
@@ -566,13 +470,9 @@ FunctionInvocation::FunctionInvocation(const FunctionInvocation &fi)
     const Expression *expr = (*i)->clone();
     param_value.push_back(expr);
   }
-  // assert(fi.op_flags);
   op_flags = fi.op_flags ? fi.op_flags->clone() : 0;
 }
 
-/*
- *
- */
 FunctionInvocation::~FunctionInvocation(void) {
   for (auto i = param_value.begin(); i != param_value.end(); ++i) {
     delete (*i);
@@ -626,10 +526,3 @@ bool FunctionInvocation::UnaryOpWorksForFloat(eUnaryOps op) {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

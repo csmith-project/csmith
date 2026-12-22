@@ -29,10 +29,6 @@
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
-
 #include "Block.h"
 #include "Bookkeeper.h"
 #include "CGContext.h"
@@ -49,15 +45,10 @@ using namespace std;
 
 ///////////////////////////////////////////////////////////////////////////////
 
-/*
- *
- */
 StatementContinue *StatementContinue::make_random(CGContext &cg_context) {
-  // static int g =0;
   FactMgr *fm = get_fact_mgr(&cg_context);
   // find the closest looping parent block: the one "continue"
   // would apply to
-  // int h = g++;
   const Block *b = cg_context.get_current_block();
   const Statement *prev_stm = b->get_last_stm();
   // don't generate "continue" as the first statement in a block
@@ -72,32 +63,16 @@ StatementContinue *StatementContinue::make_random(CGContext &cg_context) {
   Expression *expr = Expression::make_random(cg_context, get_int_type(), 0,
                                              true, true, eTermType::eVariable);
   StatementContinue *sc =
-      new StatementContinue(cg_context.get_current_block(), *expr, *b);
+      new StatementContinue(cg_context.get_current_block(), *expr);
   fm->create_cfg_edge(sc, b, false, true);
   return sc;
 }
 
-/*
- *
- */
-StatementContinue::StatementContinue(Block *parent, const Expression &test,
-                                     const Block &b)
-    : Statement(eStatementType::eContinue, parent), test(test), loop_blk(b) {
+StatementContinue::StatementContinue(Block *parent, const Expression &test)
+    : Statement(eStatementType::eContinue, parent), test(test) {
   // Nothing else to do.
 }
 
-/*
- *
- */
-StatementContinue::StatementContinue(const StatementContinue &sc)
-    : Statement(sc.get_type(), sc.parent), test(sc.test),
-      loop_blk(sc.loop_blk) {
-  // Nothing else to do.
-}
-
-/*
- *
- */
 StatementContinue::~StatementContinue(void) { delete &test; }
 
 /*
@@ -105,9 +80,6 @@ StatementContinue::~StatementContinue(void) { delete &test; }
  */
 bool StatementContinue::must_jump(void) const { return test.not_equals(0); }
 
-/*
- *
- */
 void StatementContinue::Output(std::ostream &out, FactMgr * /*fm*/,
                                int indent) const {
   output_tab(out, indent);
@@ -132,10 +104,3 @@ bool StatementContinue::visit_facts(vector<const Fact *> &inputs,
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

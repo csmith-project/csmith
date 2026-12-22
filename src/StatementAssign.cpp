@@ -86,7 +86,8 @@ eAssignOps StatementAssign::AssignOpsProbability(const Type *type) {
   // Second, similar to signed integers, we don't generate pre- or post-
   // operators for floating point values. Instead, we will wrap all
   // of these operations into safe_float_math later.
-  if (type && (type->eType != eTypeDesc::eSimple || type->get_base_type()->is_float())) {
+  if (type && (type->eType != eTypeDesc::eSimple ||
+               type->get_base_type()->is_float())) {
     return eAssignOps::eSimpleAssign;
   }
 
@@ -102,19 +103,14 @@ eAssignOps StatementAssign::AssignOpsProbability(const Type *type) {
   return (eAssignOps)(filter.lookup(value));
 }
 
-/*
- *
- */
 StatementAssign *StatementAssign::make_random(CGContext &cg_context,
                                               const Type *type,
                                               const CVQualifiers *qf) {
   // decide assignment operator
   eAssignOps op = AssignOpsProbability(type);
-  // bool stand_alone_assign = false;
 
   // decide type
   if (type == nullptr) {
-    // stand_alone_assign = true;
     type = Type::SelectLType(
         !cg_context.get_effect_context().is_side_effect_free(), op);
   }
@@ -190,8 +186,8 @@ StatementAssign *StatementAssign::make_random(CGContext &cg_context,
     lhs = Lhs::make_random(lhs_cg_context, &e->get_type(), &qfer,
                            op != eAssignOps::eSimpleAssign, need_no_rhs(op));
   } else {
-    lhs = Lhs::make_random(lhs_cg_context, type, &qfer, op != eAssignOps::eSimpleAssign,
-                           need_no_rhs(op));
+    lhs = Lhs::make_random(lhs_cg_context, type, &qfer,
+                           op != eAssignOps::eSimpleAssign, need_no_rhs(op));
   }
 
   if (qf)
@@ -255,18 +251,10 @@ StatementAssign *StatementAssign::make_possible_compound_assign(
     rhs = new ExpressionFuncall(*fi);
   } else {
     rhs = &e;
-#if 0
-		if (e.term_type == eTermType::eFunction) {
-			const ExpressionFuncall* func = dynamic_cast<const ExpressionFuncall*>(&e);
-			if (!func->get_invoke().safe_invocation()) {
-				fs = SafeOpFlags::make_dummy_flags();
-				fs = nullptr;
-			}
-		}
-#endif
     if (op != eAssignOps::eSimpleAssign) {
       fs = SafeOpFlags::make_random_binary(type, &(l.get_type()),
-                                           &(rhs->get_type()), SafeOpKind::sOpAssign, bop);
+                                           &(rhs->get_type()),
+                                           SafeOpKind::sOpAssign, bop);
       bool op1 = fs->get_op1_sign();
       bool op2 = fs->get_op2_sign();
       SafeOpSize size = fs->get_op_size();
@@ -365,7 +353,6 @@ bool StatementAssign::visit_facts(vector<const Fact *> &inputs,
     return log_analysis_fail("StatementAssign lhs");
   }
   cg_context.merge_param_context(lhs_cg_context, true);
-  // cg_context.get_effect_stm() = lhs_cg_context.get_effect_stm();
   FactMgr::update_fact_for_assign(this, inputs);
   // save effect
   FactMgr *fm = get_fact_mgr(&cg_context);
@@ -382,44 +369,20 @@ bool StatementAssign::has_uncertain_call_recursive(void) const {
   return expr.has_uncertain_call_recursive();
 }
 
-/*
- *
- */
 StatementAssign::StatementAssign(Block *b, const Lhs &l, const Expression &e,
                                  eAssignOps op, const SafeOpFlags *flags)
-    : Statement(eStatementType::eAssign, b), op(op), lhs(l), expr(e), rhs(&expr),
-      op_flags(flags) {
+    : Statement(eStatementType::eAssign, b), op(op), lhs(l), expr(e),
+      rhs(&expr), op_flags(flags) {
   // Nothing else to do.
 }
 
-/*
- *
- */
 StatementAssign::StatementAssign(Block *b, const Lhs &l, eAssignOps op,
                                  const Expression &e, const Expression *er,
                                  const SafeOpFlags *flags,
                                  std::string &tmp_name1, std::string &tmp_name2)
-    : Statement(eStatementType::eAssign, b), op(op), lhs(l), expr(e), rhs(er), op_flags(flags),
-      tmp_var1(tmp_name1), tmp_var2(tmp_name2) {}
+    : Statement(eStatementType::eAssign, b), op(op), lhs(l), expr(e), rhs(er),
+      op_flags(flags), tmp_var1(tmp_name1), tmp_var2(tmp_name2) {}
 
-#if 0
-/*
- *
- */
-StatementAssign::StatementAssign(const StatementAssign &sa)
-	: Statement(sa.get_type()),
-	  op(sa.op),
-	  lhs(sa.lhs),
-	  rhs(sa.rhs),
-	  expr(sa.expr)
-{
-	op_flags = sa.op_flags.clone();
-}
-#endif
-
-/*
- *
- */
 StatementAssign::~StatementAssign(void) {
   if (rhs != &expr) {
     delete rhs;
@@ -484,9 +447,6 @@ void StatementAssign::output_op(std::ostream &out) const {
   }
 }
 
-/*
- *
- */
 void StatementAssign::Output(std::ostream &out, FactMgr * /*fm*/,
                              int indent) const {
   output_tab(out, indent);
@@ -502,7 +462,7 @@ void StatementAssign::OutputSimple(std::ostream &out) const {
     out << " ";
     output_op(out);
     out << " ";
-    expr.Output(out);
+    expr.output_converted_to(lhs.get_c_type(), out);
     break;
 
   case eAssignOps::ePreIncr:
@@ -519,9 +479,6 @@ void StatementAssign::OutputSimple(std::ostream &out) const {
   }
 }
 
-/*
- *
- */
 void StatementAssign::OutputAsExpr(std::ostream &out) const {
   if (CGOptions::avoid_signed_overflow() && op_flags) {
     switch (op) {
@@ -541,7 +498,7 @@ void StatementAssign::OutputAsExpr(std::ostream &out) const {
       } else {
         output_op(out);
         out << " ";
-        expr.Output(out);
+        expr.output_converted_to(lhs.get_c_type(), out);
       }
       break;
     }
@@ -621,10 +578,3 @@ bool StatementAssign::AssignOpWorksForFloat(eAssignOps op) {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

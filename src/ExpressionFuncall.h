@@ -41,9 +41,6 @@ class CGContext;
 class FunctionInvocation;
 class ExpressionVariable;
 
-/*
- *
- */
 class ExpressionFuncall : public Expression {
 public:
   // Factory method.
@@ -58,11 +55,14 @@ public:
 
   virtual CVQualifiers get_qualifiers(void) const override;
 
-  virtual void get_eval_to_subexps(vector<const Expression *> &subs) const override {
+  virtual void
+  get_eval_to_subexps(vector<const Expression *> &subs) const override {
     subs.push_back(this);
   }
 
-  virtual const FunctionInvocation *get_invoke(void) const override { return &invoke; };
+  virtual const FunctionInvocation *get_invoke(void) const override {
+    return &invoke;
+  }
 
   virtual const Type &get_type(void) const override;
 
@@ -86,25 +86,16 @@ public:
   virtual void
   get_referenced_ptrs(std::vector<const Variable *> &ptrs) const override;
 
-  void Output(std::ostream &) const override ;
+  void Output(std::ostream &) const override;
   virtual void indented_output(std::ostream &out, int indent) const override;
 
 private:
   const FunctionInvocation &invoke;
 
-  explicit ExpressionFuncall(const ExpressionFuncall &efun);
-
-  // unimplementable
-  ExpressionFuncall &operator=(const ExpressionFuncall &ec);
+  ExpressionFuncall(const ExpressionFuncall &efun) = delete;
+  ExpressionFuncall &operator=(const ExpressionFuncall &ec) = delete;
 };
 
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // EXPRESSION_FUNCALL_H
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

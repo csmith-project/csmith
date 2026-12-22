@@ -124,12 +124,3 @@ static void transparent_crc_bytes(char *ptr, int nbytes, char *vname,
 #endif
 
 #endif /* RANDOM_RUNTIME_H */
-
-/*
- * Local Variables:
- * c-basic-offset: 4
- * tab-width: 4
- * End:
- */
-
-/* End of file. */

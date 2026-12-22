@@ -45,8 +45,6 @@ public:
   Bookkeeper(void);
   ~Bookkeeper(void);
 
-  static void doFinalization();
-
   static void output_statistics(std::ostream &out);
 
   static void output_struct_union_statistics(std::ostream &out);
@@ -67,10 +65,6 @@ public:
                               int starting_pos = 0);
 
   static void output_oob_statistics(std::ostream &out);
-
-  static void update_ptr_aliases(const vector<Fact *> &facts,
-                                 vector<const Variable *> &ptrs,
-                                 vector<vector<const Variable *>> &aliases);
 
   static void record_address_taken(const Variable *var);
 
@@ -150,7 +144,6 @@ public:
   static int oob_cnt;
 
   static bool rely_on_int_size;
-  static bool rely_on_ptr_size;
 };
 
 void incr_counter(std::vector<int> &counters, int index);
@@ -159,10 +152,3 @@ int calc_total(const std::vector<int> &counters);
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // BOOKKEEPER_H
-
-// Local Bookkeepers:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

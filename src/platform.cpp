@@ -103,32 +103,4 @@ unsigned long platform_gen_seed() {
 unsigned long platform_gen_seed() { return (long)read_time(); }
 #endif
 
-//////////// platform specific mkdir /////////////////
-
-#ifndef WIN32
-#include <sys/stat.h>
-#include <unistd.h>
-#else
-#include <direct.h>
-#endif
-#include <cerrno>
-
-bool create_dir(const char *dir) {
-#ifndef WIN32
-  if (mkdir(dir, 0770) == -1) {
-#else
-  if (mkdir(dir) == -1) {
-#endif
-    return (errno == EEXIST) ? true : false;
-  }
-  return true;
-}
-
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.

@@ -38,10 +38,6 @@
 
 #include <config.h>
 
-#ifdef WIN32
-#pragma warning(disable : 4786) /* Disable annoying warning messages */
-#endif
-
 #include "Common.h"
 #include "Statement.h"
 #include <cassert>
@@ -150,8 +146,8 @@ bool StatementFilter::filter(int value) const {
   eStatementType type = Statement::number_to_type(value);
 
   const Type *return_type = cg_context_.get_current_func()->return_type;
-  bool no_return =
-      (return_type->eType == eTypeDesc::eSimple && return_type->simple_type == eSimpleType::eVoid);
+  bool no_return = (return_type->eType == eTypeDesc::eSimple &&
+                    return_type->simple_type == eSimpleType::eVoid);
 
   if (type == eStatementType::eBlock) {
     return true;
@@ -160,7 +156,8 @@ bool StatementFilter::filter(int value) const {
     return true;
   }
 
-  if ((type == eStatementType::eBreak || type == eStatementType::eContinue) && !(cg_context_.flags & IN_LOOP)) {
+  if ((type == eStatementType::eBreak || type == eStatementType::eContinue) &&
+      !(cg_context_.flags & IN_LOOP)) {
     return true;
   }
 
@@ -175,8 +172,6 @@ bool StatementFilter::filter(int value) const {
   } else {
     return false;
   }
-
-  return false;
 }
 
 int find_stm_in_set(const vector<const Statement *> &set, const Statement *s) {
@@ -203,9 +198,9 @@ unsigned int probabilityStatement[eStatementType] =
 {
         100, 	//	eStatementType::eAssign,
         75, 	//	eStatementType::eIfElse,
-        30,		//	eStatementType::eFor,		// Make this a generic loop
-construct (while/for/do) 30,		//	eStatementType::eInvoke, 10,		//
-eStatementType::eReturn,
+        30,		//	eStatementType::eFor,		// Make this a
+generic loop construct (while/for/do) 30,		//
+eStatementType::eInvoke, 10,		// eStatementType::eReturn,
 }
 
 probability probStatement
@@ -225,9 +220,6 @@ static eStatementType StatementProbability(const StatementFilter *filter) {
 }
 
 int Statement::sid = 0;
-/*
- *
- */
 Statement *Statement::make_random(CGContext &cg_context, eStatementType t) {
   // Should initialize table first
   Statement::InitProbabilityTable();
@@ -337,24 +329,12 @@ int Statement::get_blk_depth(void) const {
   return depth;
 }
 
-bool Statement::is_ptr_used(void) const {
-  vector<const Variable *> ptrs;
-  get_referenced_ptrs(ptrs);
-  return !ptrs.empty();
-}
-
-/*
- *
- */
 Statement::Statement(eStatementType st, Block *b)
     : eType(st), func(b ? b->func : 0), parent(b) {
   stm_id = Statement::sid;
   Statement::sid++;
 }
 
-/*
- *
- */
 Statement::~Statement(void) {
   // Nothing to do.
 }
@@ -370,46 +350,6 @@ bool Statement::in_block(const Block *b) const {
     tmp = tmp->parent;
   }
   return false;
-}
-
-/*
- * return true if this statement dominates s
- */
-bool Statement::dominate(const Statement *s) const {
-  if (s->parent == this) {
-    return true;
-  }
-  if (parent == s->parent) {
-    return stm_id <= s->stm_id;
-  }
-  const Statement *container = s->find_container_stm();
-  if (container == 0) {
-    container = s->parent;
-  }
-  if (container != 0) {
-    return dominate(container);
-  }
-  return false;
-}
-
-/*
- * find the parent for-statement or while-statement (to be implemented)
- * that contains this statement or block
- */
-const Statement *Statement::find_container_stm(void) const {
-  const Block *b =
-      (eType == eStatementType::eBlock) ? static_cast<const Block *>(this) : parent;
-  if (b != 0 && b->parent != 0) {
-    for (size_t i = 0; i < b->parent->stms.size(); i++) {
-      const Statement *s = b->parent->stms[i];
-      vector<const Block *> blks;
-      s->get_blocks(blks);
-      if (std::find(blks.begin(), blks.end(), b) != blks.end()) {
-        return s;
-      }
-    }
-  }
-  return 0;
 }
 
 /*
@@ -516,9 +456,6 @@ int Statement::shortcut_analysis(vector<const Fact *> &inputs,
   // represent all variables visible in subsequent statement)
   if (same_facts(inputs, fm->map_facts_in[this]) && !is_ctrl_stmt() &&
       !contains_unfixed_goto()) {
-    // cg_context.get_effect_context().Output(cout);
-    // print_facts(inputs);
-    // fm->map_stm_effect[this].Output(cout);
     if (cg_context.in_conflict(fm->map_stm_effect[this])) {
       return 1;
     }
@@ -582,8 +519,6 @@ bool Statement::stm_visit_facts(vector<const Fact *> &inputs,
   if (!ok && !is_compound(eType)) {
     failed_stm = this;
   }
-  // if (!FactPointTo::is_valid_ptr("g_75", inputs))
-  //	Output(cout, fm);
   fm->remove_rv_facts(inputs);
   fm->map_accum_effect[this] = *(cg_context.get_effect_accum());
   fm->map_visited[this] = true;
@@ -597,8 +532,7 @@ bool Statement::stm_visit_facts(vector<const Fact *> &inputs,
 int Statement::find_typed_stmts(vector<const Statement *> &stms,
                                 const vector<int> &stmt_types) const {
   if (std::find(stmt_types.begin(), stmt_types.end(),
-                static_cast<int>(eType)) !=
-      stmt_types.end()) {
+                static_cast<int>(eType)) != stmt_types.end()) {
     stms.push_back(this);
   }
   vector<const Block *> blks;
@@ -610,22 +544,6 @@ int Statement::find_typed_stmts(vector<const Statement *> &stms,
     }
   }
   return stms.size();
-}
-
-bool Statement::is_1st_stm(void) const {
-  return parent && parent->stms.size() && parent->stms[0] == this;
-}
-
-bool Statement::is_jump_target_from_other_blocks(void) const {
-  vector<const StatementGoto *> gotos;
-  if (find_jump_sources(gotos)) {
-    for (size_t i = 0; i < gotos.size(); i++) {
-      if (gotos[i]->parent != this->parent) {
-        return true;
-      }
-    }
-  }
-  return false;
 }
 
 bool Statement::read_union_field(void) const {
@@ -709,8 +627,8 @@ bool Statement::contains_unfixed_goto(void) const {
         !fm->map_visited[edge->src] && !contains_stmt(edge->dest)) {
       return true;
     }
-    if (edge->src->eType == eStatementType::eGoto && fm->map_visited[edge->src] &&
-        contains_stmt(edge->dest)) {
+    if (edge->src->eType == eStatementType::eGoto &&
+        fm->map_visited[edge->src] && contains_stmt(edge->dest)) {
       // take care the special case caused by StatementGoto::visit_facts
       if (!fm->map_facts_out[edge->src].empty() &&
           fm->map_facts_in[edge->dest].empty()) {
@@ -824,8 +742,7 @@ void Statement::post_creation_analysis(vector<const Fact *> &pre_facts,
 /*
  * return: 1 means this is a goto target, 0 otherwise
  */
-int Statement::pre_output(std::ostream &out, FactMgr * /* fm */,
-                          int indent) const {
+int Statement::pre_output(std::ostream &out, FactMgr * /* fm */) const {
   // output label if this is a goto target
   vector<const StatementGoto *> gotos;
   if (find_jump_sources(gotos)) {
@@ -834,33 +751,16 @@ int Statement::pre_output(std::ostream &out, FactMgr * /* fm */,
     label_attr_generator.Output(out);
     out << endl;
     return 1;
-    // for (j=0; j<gotos.size(); j++) {
-    //	gotos[j]->output_skipped_var_inits(out, indent);
-    // }
   }
-  output_hash(out, indent);
   return 0;
 }
 
 void Statement::post_output(std::ostream &out, FactMgr *fm, int indent) const {
   // don't print facts after block because it would mess up "if ... else ..."
-  if (fm && CGOptions::paranoid() && !CGOptions::concise() && eType != eStatementType::eBlock) {
+  if (fm && CGOptions::paranoid() && !CGOptions::concise() &&
+      eType != eStatementType::eBlock) {
     fm->output_assertions(out, this, indent, true);
   }
 }
 
-void Statement::output_hash(std::ostream &out, int indent) const {
-  // compute checksum and print out the value
-  if (CGOptions::step_hash_by_stmt()) {
-    OutputMgr::OutputStepHashFuncInvocation(out, indent, stm_id);
-  }
-}
-
 ///////////////////////////////////////////////////////////////////////////////
-
-// Local Variables:
-// c-basic-offset: 4
-// tab-width: 4
-// End:
-
-// End of file.
