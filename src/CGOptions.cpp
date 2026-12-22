@@ -340,6 +340,10 @@ bool CGOptions::has_conflict(void) {
     conflict_msg_ = "max-stmt-depth must be at least 1";
     return true;
   }
+  if (CGOptions::max_params() < 1) {
+    conflict_msg_ = "max-params must be at least 1";
+    return true;
+  }
   if (CGOptions::max_block_size() < 1) {
     conflict_msg_ = "max-block-size must be at least 1";
     return true;

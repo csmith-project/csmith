@@ -278,6 +278,10 @@ static void print_help() {
           "to <num>  (default 10)."
        << endl
        << endl;
+  cout << "  --max-params <num>: limit the number of parameters of a function "
+          "to <num> (default 5)."
+       << endl
+       << endl;
   cout << "  --max-pointer-depth <depth>: limit the indirect depth of pointers "
           "to <depth> (default 5)."
        << endl
@@ -621,6 +625,17 @@ int main(int argc, char **argv) {
       if (!parse_int_arg(argv[i], &size))
         exit(-1);
       CGOptions::max_funcs(size);
+      continue;
+    }
+
+    if (strcmp(argv[i], "--max-params") == 0 ||
+        strcmp(argv[i], "--max_params") == 0) {
+      unsigned long num = 0;
+      i++;
+      arg_check(argc, i);
+      if (!parse_int_arg(argv[i], &num))
+        exit(-1);
+      CGOptions::max_params(num);
       continue;
     }
 
